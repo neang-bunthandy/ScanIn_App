@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/app_colors.dart';
-import '../../core/app_theme.dart';
 import '../../core/app_language.dart';
 import '../../core/api_config.dart';
 import '../../models/user_model.dart';
@@ -783,52 +782,6 @@ class _LecturerProfileScreenState extends State<LecturerProfileScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textCol),
                   ),
                   const SizedBox(height: 8),
-
-                  Material(
-                    color: Colors.transparent,
-                    child: Theme(
-                      data: Theme.of(context).copyWith(
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                      ),
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        leading: CircleAvatar(
-                          radius: 18,
-                          backgroundColor: avatarBg,
-                          child: Icon(
-                            isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                            size: 20,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        title: Text(
-                          AppLanguage.tr('មុខងារងងឹត (Dark Mode)', 'Dark Mode'),
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textCol),
-                        ),
-                        subtitle: Text(
-                          isDark
-                              ? AppLanguage.tr('កំពុងបើកប្រើពណ៌ងងឹត', 'Dark theme enabled')
-                              : AppLanguage.tr('កំពុងប្រើពណ៌ធម្មតា (Light)', 'Light theme enabled'),
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                        ),
-                        trailing: Switch(
-                          value: isDark,
-                          activeThumbColor: AppColors.primary,
-                          onChanged: (val) {
-                            AppTheme.toggleTheme(val);
-                            setState(() {});
-                          },
-                        ),
-                        onTap: () {
-                          AppTheme.toggleTheme(!isDark);
-                          setState(() {});
-                        },
-                      ),
-                    ),
-                  ),
-                  Divider(height: 12, color: dividerCol),
 
                   Material(
                     color: Colors.transparent,

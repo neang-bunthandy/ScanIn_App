@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/app_colors.dart';
-import '../../core/app_theme.dart';
 import '../../core/app_language.dart';
 import '../../core/api_config.dart';
 import '../../models/user_model.dart';
@@ -485,7 +484,6 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
     final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
     final borderCol = isDark ? const Color(0xFF334155) : AppColors.border;
     final textCol = isDark ? Colors.white : AppColors.textPrimary;
-    final subTextCol = isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
     final dividerCol = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
     final avatarBg = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
 
@@ -507,268 +505,285 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
 
-          Card(
-            color: cardBg,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20.0),
+            decoration: BoxDecoration(
+              color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              side: BorderSide(color: borderCol),
+              border: Border.all(color: borderCol),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: SizedBox(
-              width: double.infinity,
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
+            child: Column(
+              children: [
+                Stack(
+                  alignment: Alignment.bottomRight,
                   children: [
-                    Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        CircleAvatar(
-                          radius: 44,
-                          backgroundColor: AppColors.primaryLight,
-                          backgroundImage: student.avatarUrl != null && student.avatarUrl!.isNotEmpty
-                              ? NetworkImage(ApiConfig.resolveImageUrl(student.avatarUrl) ?? student.avatarUrl!)
-                              : null,
-                          child: _isUploadingAvatar
-                              ? const SizedBox(
-                                  width: 28,
-                                  height: 28,
-                                  child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
-                                )
-                              : (student.avatarUrl == null || student.avatarUrl!.isEmpty
-                                  ? const Icon(Icons.person, size: 52, color: AppColors.primary)
-                                  : null),
-                        ),
-                        InkWell(
-                          onTap: _isUploadingAvatar ? null : _showChangeAvatarSheet,
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                            child: const Icon(
-                              Icons.camera_alt_rounded,
-                              size: 14,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
+                    CircleAvatar(
+                      radius: 44,
+                      backgroundColor: AppColors.primaryLight,
+                      backgroundImage: student.avatarUrl != null && student.avatarUrl!.isNotEmpty
+                          ? NetworkImage(ApiConfig.resolveImageUrl(student.avatarUrl) ?? student.avatarUrl!)
+                          : null,
+                      child: _isUploadingAvatar
+                          ? const SizedBox(
+                              width: 28,
+                              height: 28,
+                              child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
+                            )
+                          : (student.avatarUrl == null || student.avatarUrl!.isEmpty
+                              ? const Icon(Icons.person, size: 52, color: AppColors.primary)
+                              : null),
                     ),
-                    const SizedBox(height: 14),
-                    Text(
-                      student.name,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: textCol,
-                      ),
-                    ),
-                    if (student.latinName != null && student.latinName!.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        student.latinName!,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
+                    InkWell(
+                      onTap: _isUploadingAvatar ? null : _showChangeAvatarSheet,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
                         ),
-                      ),
-                    ],
-                    const SizedBox(height: 4),
-                    Text(
-                      '${AppLanguage.tr('អត្តលេខ៖ ', 'ID: ')}${student.studentCode ?? 'STU001'}',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF0F172A) : AppColors.primaryLight.withValues(alpha: 0.4),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.school_rounded, size: 16, color: AppColors.primary),
-                          const SizedBox(width: 6),
-                          Text(
-                            student.department ?? AppLanguage.tr('ព័ត៌មានវិទ្យា (IT)', 'Information Technology (IT)'),
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
+                        child: const Icon(
+                          Icons.camera_alt_rounded,
+                          size: 14,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 14),
+                Text(
+                  student.name,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: textCol,
+                  ),
+                ),
+                if (student.latinName != null && student.latinName!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    student.latinName!,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 4),
+                Text(
+                  '${AppLanguage.tr('អត្តលេខ៖ ', 'ID: ')}${student.studentCode ?? 'STU001'}',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.school_rounded, size: 16, color: AppColors.primary),
+                      const SizedBox(width: 6),
+                      Text(
+                        student.department ?? AppLanguage.tr('ព័ត៌មានវិទ្យា (IT)', 'Information Technology (IT)'),
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
 
           const SizedBox(height: 16),
 
-          Card(
-            color: cardBg,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: borderCol),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: borderCol),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.analytics_outlined, size: 18, color: AppColors.primary),
-                      const SizedBox(width: 8),
-                      Text(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.analytics_outlined, size: 18, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
                         AppLanguage.tr('ស្ថិតិវត្តមានសរុប (ឆមាសនេះ)', 'Attendance Statistics (This Semester)'),
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textCol),
                       ),
-                      const Spacer(),
-                      Text(
-                        rateLabel,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: attendanceRate >= 80 ? AppColors.success : (totalRecorded == 0 ? subTextCol : AppColors.warning),
-                        ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      rateLabel,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: attendanceRate >= 80
+                            ? AppColors.success
+                            : (totalRecorded == 0 ? AppColors.textSecondary : AppColors.warning),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildMiniStatBox(
-                          title: AppLanguage.tr('វត្តមាន', 'Present'),
-                          count: '$presentCount',
-                          color: AppColors.success,
-                          icon: Icons.check_circle_rounded,
-                        ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildMiniStatBox(
+                        title: AppLanguage.tr('វត្តមាន', 'Present'),
+                        count: '$presentCount',
+                        color: AppColors.success,
+                        icon: Icons.check_circle_rounded,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _buildMiniStatBox(
-                          title: AppLanguage.tr('យឺត', 'Late'),
-                          count: '$lateCount',
-                          color: AppColors.warning,
-                          icon: Icons.access_time_filled_rounded,
-                        ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildMiniStatBox(
+                        title: AppLanguage.tr('យឺត', 'Late'),
+                        count: '$lateCount',
+                        color: AppColors.warning,
+                        icon: Icons.access_time_filled_rounded,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _buildMiniStatBox(
-                          title: AppLanguage.tr('អវត្តមាន', 'Absent'),
-                          count: '$absentCount',
-                          color: AppColors.error,
-                          icon: Icons.cancel_rounded,
-                        ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildMiniStatBox(
+                        title: AppLanguage.tr('អវត្តមាន', 'Absent'),
+                        count: '$absentCount',
+                        color: AppColors.error,
+                        icon: Icons.cancel_rounded,
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
 
           const SizedBox(height: 16),
 
-          Card(
-            color: cardBg,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: borderCol),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: borderCol),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLanguage.tr('ព័ត៌មានលម្អិតនៃការសិក្សា', 'Academic Details'),
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textCol),
-                  ),
-                  const SizedBox(height: 14),
-                  _buildProfileDetailRow(
-                    icon: Icons.person_outline_rounded,
-                    title: AppLanguage.tr('ឈ្មោះជាអក្សរខ្មែរ', 'Khmer Name'),
-                    value: student.name,
-                    isDark: isDark,
-                  ),
-                  if (student.latinName != null && student.latinName!.isNotEmpty) ...[
-                    Divider(height: 18, color: dividerCol),
-                    _buildProfileDetailRow(
-                      icon: Icons.translate_rounded,
-                      title: AppLanguage.tr('ឈ្មោះជាអក្សរឡាតាំង', 'Latin Name'),
-                      value: student.latinName!,
-                      isDark: isDark,
-                    ),
-                  ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLanguage.tr('ព័ត៌មានលម្អិតនៃការសិក្សា', 'Academic Details'),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textCol),
+                ),
+                const SizedBox(height: 14),
+                _buildProfileDetailRow(
+                  icon: Icons.person_outline_rounded,
+                  title: AppLanguage.tr('ឈ្មោះជាអក្សរខ្មែរ', 'Khmer Name'),
+                  value: student.name,
+                  isDark: isDark,
+                ),
+                if (student.latinName != null && student.latinName!.isNotEmpty) ...[
                   Divider(height: 18, color: dividerCol),
                   _buildProfileDetailRow(
-                    icon: Icons.email_outlined,
-                    title: AppLanguage.tr('អ៊ីមែល', 'Email'),
-                    value: student.email,
-                    isDark: isDark,
-                  ),
-                  Divider(height: 18, color: dividerCol),
-                  _buildProfileDetailRow(
-                    icon: Icons.phone_outlined,
-                    title: AppLanguage.tr('លេខទូរស័ព្ទ', 'Phone Number'),
-                    value: student.phone ?? '012 345 678',
-                    isDark: isDark,
-                  ),
-                  Divider(height: 18, color: dividerCol),
-                  _buildProfileDetailRow(
-                    icon: Icons.domain_rounded,
-                    title: AppLanguage.tr('មហាវិទ្យាល័យ / ដេប៉ាតឺម៉ង់', 'Faculty / Department'),
-                    value: student.department ?? AppLanguage.tr('វិទ្យាសាស្ត្រកុំព្យូទ័រ', 'Computer Science'),
-                    isDark: isDark,
-                  ),
-                  if (student.yearLevel != null) ...[
-                    Divider(height: 18, color: dividerCol),
-                    _buildProfileDetailRow(
-                      icon: Icons.stairs_rounded,
-                      title: AppLanguage.tr('ឆ្នាំទីបច្ចុប្បន្ន', 'Current Year Level'),
-                      value: AppLanguage.tr('ឆ្នាំទី ${student.yearLevel}', 'Year ${student.yearLevel}'),
-                      isDark: isDark,
-                    ),
-                  ],
-                  if (student.generation != null && student.generation!.isNotEmpty) ...[
-                    Divider(height: 18, color: dividerCol),
-                    _buildProfileDetailRow(
-                      icon: Icons.groups_outlined,
-                      title: AppLanguage.tr('ជំនាន់ / ចាប់ពីឆ្នាំ', 'Generation / Start Year'),
-                      value: [
-                        student.generation!,
-                        if (student.intakeYear != null && student.intakeYear!.isNotEmpty) 'ចាប់ពី ${student.intakeYear}',
-                      ].join(' · '),
-                      isDark: isDark,
-                    ),
-                  ],
-                  Divider(height: 18, color: dividerCol),
-                  _buildProfileDetailRow(
-                    icon: Icons.calendar_today_outlined,
-                    title: AppLanguage.tr('ឆ្នាំសិក្សា', 'Academic Year'),
-                    value: AppLanguage.tr('2026-2027 (ឆមាសទី ១)', '2026-2027 (Semester 1)'),
+                    icon: Icons.translate_rounded,
+                    title: AppLanguage.tr('ឈ្មោះជាអក្សរឡាតាំង', 'Latin Name'),
+                    value: student.latinName!,
                     isDark: isDark,
                   ),
                 ],
-              ),
+                Divider(height: 18, color: dividerCol),
+                _buildProfileDetailRow(
+                  icon: Icons.email_outlined,
+                  title: AppLanguage.tr('អ៊ីមែល', 'Email'),
+                  value: student.email,
+                  isDark: isDark,
+                ),
+                Divider(height: 18, color: dividerCol),
+                _buildProfileDetailRow(
+                  icon: Icons.phone_outlined,
+                  title: AppLanguage.tr('លេខទូរស័ព្ទ', 'Phone Number'),
+                  value: student.phone ?? '012 345 678',
+                  isDark: isDark,
+                ),
+                Divider(height: 18, color: dividerCol),
+                _buildProfileDetailRow(
+                  icon: Icons.domain_rounded,
+                  title: AppLanguage.tr('មហាវិទ្យាល័យ / ដេប៉ាតឺម៉ង់', 'Faculty / Department'),
+                  value: student.department ?? AppLanguage.tr('វិទ្យាសាស្ត្រកុំព្យូទ័រ', 'Computer Science'),
+                  isDark: isDark,
+                ),
+                if (student.yearLevel != null) ...[
+                  Divider(height: 18, color: dividerCol),
+                  _buildProfileDetailRow(
+                    icon: Icons.stairs_rounded,
+                    title: AppLanguage.tr('ឆ្នាំទីបច្ចុប្បន្ន', 'Current Year Level'),
+                    value: AppLanguage.tr('ឆ្នាំទី ${student.yearLevel}', 'Year ${student.yearLevel}'),
+                    isDark: isDark,
+                  ),
+                ],
+                if (student.generation != null && student.generation!.isNotEmpty) ...[
+                  Divider(height: 18, color: dividerCol),
+                  _buildProfileDetailRow(
+                    icon: Icons.groups_outlined,
+                    title: AppLanguage.tr('ជំនាន់ / ចាប់ពីឆ្នាំ', 'Generation / Start Year'),
+                    value: [
+                      student.generation!,
+                      if (student.intakeYear != null && student.intakeYear!.isNotEmpty) 'ចាប់ពី ${student.intakeYear}',
+                    ].join(' · '),
+                    isDark: isDark,
+                  ),
+                ],
+                Divider(height: 18, color: dividerCol),
+                _buildProfileDetailRow(
+                  icon: Icons.calendar_today_outlined,
+                  title: AppLanguage.tr('ឆ្នាំសិក្សា', 'Academic Year'),
+                  value: AppLanguage.tr('2026-2027 (ឆមាសទី ១)', '2026-2027 (Semester 1)'),
+                  isDark: isDark,
+                ),
+              ],
             ),
           ),
 
@@ -791,52 +806,6 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textCol),
                   ),
                   const SizedBox(height: 8),
-
-                  Material(
-                    color: Colors.transparent,
-                    child: Theme(
-                      data: Theme.of(context).copyWith(
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                      ),
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        leading: CircleAvatar(
-                          radius: 18,
-                          backgroundColor: avatarBg,
-                          child: Icon(
-                            isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                            size: 20,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        title: Text(
-                          AppLanguage.tr('មុខងារងងឹត (Dark Mode)', 'Dark Mode'),
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textCol),
-                        ),
-                        subtitle: Text(
-                          isDark
-                              ? AppLanguage.tr('កំពុងបើកប្រើពណ៌ងងឹត', 'Dark theme enabled')
-                              : AppLanguage.tr('កំពុងប្រើពណ៌ធម្មតា (Light)', 'Light theme enabled'),
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                        ),
-                        trailing: Switch(
-                          value: isDark,
-                          activeThumbColor: AppColors.primary,
-                          onChanged: (val) {
-                            AppTheme.toggleTheme(val);
-                            setState(() {});
-                          },
-                        ),
-                        onTap: () {
-                          AppTheme.toggleTheme(!isDark);
-                          setState(() {});
-                        },
-                      ),
-                    ),
-                  ),
-                  Divider(height: 12, color: dividerCol),
 
                   Material(
                     color: Colors.transparent,
@@ -1096,11 +1065,14 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
     required String title,
     required String value,
     bool isDark = false,
+    bool onGreen = false,
   }) {
+    final labelColor = onGreen ? Colors.white.withValues(alpha: 0.82) : AppColors.textSecondary;
+    final valColor = onGreen ? Colors.white : (isDark ? Colors.white : AppColors.textPrimary);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: AppColors.textSecondary),
+        Icon(icon, size: 20, color: labelColor),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -1108,8 +1080,8 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: labelColor,
                   fontSize: 12,
                 ),
               ),
@@ -1117,7 +1089,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
               Text(
                 value,
                 style: TextStyle(
-                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  color: valColor,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),

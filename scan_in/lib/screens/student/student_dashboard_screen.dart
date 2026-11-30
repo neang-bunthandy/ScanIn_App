@@ -50,7 +50,6 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
   Widget build(BuildContext context) {
     final student = widget.student;
     final classes = widget.classes;
-    final attendances = widget.attendances;
     final isLoading = widget.isLoading;
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -58,193 +57,159 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     final borderCol = isDark ? const Color(0xFF334155) : AppColors.border;
     final textCol = isDark ? Colors.white : AppColors.textPrimary;
     final subTextCol = isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
-    final avatarBg = isDark ? const Color(0xFF334155) : AppColors.primaryLight;
-
-    final presentCount = attendances.where((a) => a.isPresent).length;
-    final lateCount = attendances.where((a) => a.isLate).length;
-    final absentCount = attendances.where((a) => a.isAbsent).length;
 
     final dayClasses = classes.where((c) {
       return AppDateTime.matchesClassSchedule(c.dayOfWeek, c.classDate, _selectedDate);
     }).toList();
     final displayClasses = _showAllClasses ? classes : dayClasses;
 
-    final content = SingleChildScrollView(
+    final scrollBody = SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${AppLanguage.tr('សួស្តី, ', 'Hello, ')}${student.name} 👋',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: textCol,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      [
-                        if (student.department != null && student.department!.isNotEmpty) student.department!,
-                        if (student.yearLevel != null) 'ឆ្នាំទី ${student.yearLevel}',
-                        if (student.generation != null && student.generation!.isNotEmpty) student.generation!,
-                      ].isNotEmpty
-                          ? [
-                              if (student.department != null && student.department!.isNotEmpty) student.department!,
-                              if (student.yearLevel != null) 'ឆ្នាំទី ${student.yearLevel}',
-                              if (student.generation != null && student.generation!.isNotEmpty) student.generation!,
-                            ].join(' · ')
-                          : AppDateTime.formatHeaderDate(DateTime.now()),
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        color: subTextCol,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              InkWell(
-                onTap: widget.onGoToProfileTab,
-                borderRadius: BorderRadius.circular(24),
-                child: CircleAvatar(
-                  radius: 22,
-                  backgroundColor: avatarBg,
-                  backgroundImage: student.avatarUrl != null && student.avatarUrl!.isNotEmpty
-                      ? NetworkImage(ApiConfig.resolveImageUrl(student.avatarUrl) ?? student.avatarUrl!)
-                      : null,
-                  child: student.avatarUrl == null || student.avatarUrl!.isEmpty
-                      ? Text(
-                          student.name.isNotEmpty ? student.name.substring(0, 1) : 'S',
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
-                        )
-                      : null,
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 20),
-
-          SizedBox(
+          Container(
             width: double.infinity,
-            height: 64,
-            child: ElevatedButton(
-              onPressed: widget.onScanQr,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                elevation: 3,
-                shadowColor: AppColors.primary.withValues(alpha: 0.35),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.22),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.camera_alt_rounded, size: 28),
-                  const SizedBox(width: 12),
-                  Text(
-                    AppLanguage.tr('ស្កេនវត្តមាន', 'Scan Attendance'),
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.3,
+              ],
+            ),
+            child: Row(
+              children: [
+                InkWell(
+                  onTap: widget.onGoToProfileTab,
+                  borderRadius: BorderRadius.circular(10),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      width: 52,
+                      height: 60,
+                      color: Colors.white.withValues(alpha: 0.2),
+                      child: student.avatarUrl != null && student.avatarUrl!.isNotEmpty
+                          ? Image.network(
+                              ApiConfig.resolveImageUrl(student.avatarUrl) ?? student.avatarUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.person_rounded,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.person_rounded,
+                              color: Colors.white,
+                              size: 32,
+                            ),
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${AppLanguage.tr('សួស្តី ', 'Hello, ')}${student.name}',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          if (student.department != null && student.department!.isNotEmpty)
+                            '${AppLanguage.tr('មុខជំនាញ៖ ', 'Major: ')}${student.department!}',
+                          if (student.yearLevel != null) 'ឆ្នាំទី ${student.yearLevel}',
+                          if (student.generation != null && student.generation!.isNotEmpty) student.generation!,
+                        ].isNotEmpty
+                            ? [
+                                if (student.department != null && student.department!.isNotEmpty)
+                                  '${AppLanguage.tr('មុខជំនាញ៖ ', 'Major: ')}${student.department!}',
+                                if (student.yearLevel != null) 'ឆ្នាំទី ${student.yearLevel}',
+                                if (student.generation != null && student.generation!.isNotEmpty) student.generation!,
+                              ].join(' · ')
+                            : AppDateTime.formatHeaderDate(DateTime.now()),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.white.withValues(alpha: 0.9),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
 
-          Text(
-            AppLanguage.tr('វត្តមានខែនេះ៖', 'This Month\'s Attendance:'),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: textCol,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: borderCol),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: WeekDayStrip(
+              selectedDate: _selectedDate,
+              classes: classes,
+              onSelectDate: (d) {
+                setState(() {
+                  _selectedDate = d;
+                  _showAllClasses = false;
+                });
+              },
+              onResetToToday: () {
+                setState(() {
+                  _selectedDate = DateTime.now();
+                  _showAllClasses = false;
+                });
+              },
             ),
           ),
-          const SizedBox(height: 12),
 
-          Row(
-            children: [
+          const SizedBox(height: 16),
 
-              Expanded(
-                child: _buildStatCard(
-                  count: '$presentCount',
-                  label: AppLanguage.tr('មក', 'Present'),
-                  bgColor: isDark ? const Color(0xFF16A34A).withValues(alpha: 0.15) : const Color(0xFFF0FDF4),
-                  borderColor: isDark ? const Color(0xFF16A34A).withValues(alpha: 0.35) : const Color(0xFFBBF7D0),
-                  textColor: isDark ? const Color(0xFF4ADE80) : const Color(0xFF16A34A),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: borderCol),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
                 ),
-              ),
-              const SizedBox(width: 12),
-
-              Expanded(
-                child: _buildStatCard(
-                  count: '$lateCount',
-                  label: AppLanguage.tr('យឺត', 'Late'),
-                  bgColor: isDark ? const Color(0xFFD97706).withValues(alpha: 0.15) : const Color(0xFFFFFBEB),
-                  borderColor: isDark ? const Color(0xFFD97706).withValues(alpha: 0.35) : const Color(0xFFFDE68A),
-                  textColor: isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706),
-                ),
-              ),
-              const SizedBox(width: 12),
-
-              Expanded(
-                child: _buildStatCard(
-                  count: '$absentCount',
-                  label: AppLanguage.tr('អវត្តមាន', 'Absent'),
-                  bgColor: isDark ? const Color(0xFFDC2626).withValues(alpha: 0.15) : const Color(0xFFFEF2F2),
-                  borderColor: isDark ? const Color(0xFFDC2626).withValues(alpha: 0.35) : const Color(0xFFFECACA),
-                  textColor: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 24),
-
-          WeekDayStrip(
-            selectedDate: _selectedDate,
-            classes: classes,
-            onSelectDate: (d) {
-              setState(() {
-                _selectedDate = d;
-                _showAllClasses = false;
-              });
-            },
-            onResetToToday: () {
-              setState(() {
-                _selectedDate = DateTime.now();
-                _showAllClasses = false;
-              });
-            },
-          ),
-
-          const SizedBox(height: 24),
-
-          Row(
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
@@ -285,13 +250,11 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: _showAllClasses
-                          ? AppColors.primary.withValues(alpha: 0.15)
-                          : Colors.transparent,
+                          ? AppColors.primary
+                          : AppColors.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: _showAllClasses
-                            ? AppColors.primary
-                            : subTextCol.withValues(alpha: 0.3),
+                        color: AppColors.primary.withValues(alpha: _showAllClasses ? 1.0 : 0.3),
                       ),
                     ),
                     child: Row(
@@ -300,7 +263,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                         Icon(
                           _showAllClasses ? Icons.calendar_today_rounded : Icons.list_alt_rounded,
                           size: 13,
-                          color: _showAllClasses ? AppColors.primary : subTextCol,
+                          color: _showAllClasses ? Colors.white : AppColors.primary,
                         ),
                         const SizedBox(width: 5),
                         Text(
@@ -310,7 +273,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: _showAllClasses ? AppColors.primary : subTextCol,
+                            color: _showAllClasses ? Colors.white : AppColors.primary,
                           ),
                         ),
                       ],
@@ -414,7 +377,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                 return _buildClassCard(
                   context,
                   c,
-                  cardBg: cardBg,
+                  cardBg: const Color(0xFFF8FAFC),
                   borderCol: borderCol,
                   textCol: textCol,
                   subTextCol: subTextCol,
@@ -422,6 +385,9 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                 );
               },
             ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -430,48 +396,10 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
       return RefreshIndicator(
         color: AppColors.primary,
         onRefresh: widget.onRefresh!,
-        child: content,
+        child: scrollBody,
       );
     }
-    return content;
-  }
-
-  Widget _buildStatCard({
-    required String count,
-    required String label,
-    required Color bgColor,
-    required Color borderColor,
-    required Color textColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: borderColor, width: 1.2),
-      ),
-      child: Column(
-        children: [
-          Text(
-            count,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: textColor,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: textColor,
-            ),
-          ),
-        ],
-      ),
-    );
+    return scrollBody;
   }
 
   Widget _buildClassCard(
@@ -483,12 +411,6 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     required Color subTextCol,
     required bool isDark,
   }) {
-    final iconBg = isDark ? const Color(0xFF334155) : AppColors.primaryLight.withValues(alpha: 0.35);
-
-    final String sessionDateText = c.classDate != null && c.classDate!.isNotEmpty
-        ? AppDateTime.formatSessionDate(DateTime.tryParse(c.classDate!) ?? _selectedDate)
-        : (c.dayOfWeek.isNotEmpty ? c.dayOfWeek : AppDateTime.dayOfWeek(_selectedDate));
-
     final att = widget.attendances.where((a) => a.classId == c.id).firstOrNull;
     final now = DateTime.now();
     final todayDate = DateTime(now.year, now.month, now.day);
@@ -512,8 +434,8 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     } else if (isFuture) {
       statusBadge = _buildBadge(
         label: AppLanguage.tr('មិនទាន់ដល់ថ្ងៃ', 'Upcoming'),
-        color: const Color(0xFF0284C7),
-        bgColor: isDark ? const Color(0xFF0284C7).withValues(alpha: 0.15) : const Color(0xFFE0F2FE),
+        color: Colors.black,
+        bgColor: Colors.black.withValues(alpha: 0.08),
       );
     } else if (isPast) {
       statusBadge = _buildBadge(
@@ -534,22 +456,29 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => ClassDetailScreen(classModel: c, isStudentView: true),
+            builder: (context) => ClassDetailScreen(
+              classModel: c,
+              isStudentView: true,
+              onScanQr: widget.onScanQr,
+              onFaceCheckIn: widget.onFaceCheckIn,
+              attendance: att,
+              isToday: !isFuture && !isPast,
+            ),
           ),
         );
       },
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(24),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(color: borderCol),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -560,7 +489,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: iconBg,
+                color: AppColors.primary.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
@@ -585,43 +514,27 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                   ),
                   const SizedBox(height: 6),
 
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF16A34A).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.access_time_rounded, size: 11, color: Color(0xFF16A34A)),
-                            const SizedBox(width: 4),
-                            Text(
-                              c.time,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF16A34A),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          sessionDateText,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: subTextCol,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.access_time_rounded, size: 11, color: AppColors.primary),
+                        const SizedBox(width: 4),
+                        Text(
+                          c.time,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 6),
 
@@ -636,6 +549,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                           style: TextStyle(fontSize: 11.5, color: subTextCol),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
@@ -643,7 +557,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          c.room.isNotEmpty ? c.room : '-',
+                          '${AppLanguage.tr('បន្ទប់', 'Room')} ${c.room.isNotEmpty ? c.room : '-'}',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -655,26 +569,6 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                       statusBadge,
                     ],
                   ),
-                  if (!isFuture && !isPast && att == null && widget.onFaceCheckIn != null) ...[
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () => widget.onFaceCheckIn!(c),
-                        icon: const Icon(Icons.face_retouching_natural_rounded, size: 16),
-                        label: Text(
-                          AppLanguage.tr('កត់វត្តមានដោយ Face ID', 'Face ID Check-In'),
-                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF7C3AED),
-                          side: BorderSide(color: const Color(0xFF7C3AED).withValues(alpha: 0.45)),
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),

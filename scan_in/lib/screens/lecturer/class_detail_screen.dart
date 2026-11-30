@@ -3,17 +3,28 @@ import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/app_language.dart';
 import '../../models/class_model.dart';
+import '../../models/attendance_model.dart';
 import '../../services/class_service.dart';
 import '../../services/attendance_service.dart';
 
 class ClassDetailScreen extends StatefulWidget {
   final ClassModel? classModel;
   final bool isStudentView;
+  final VoidCallback? onScanQr;
+  final void Function(ClassModel)? onFaceCheckIn;
+  final VoidCallback? onShowQr;
+  final AttendanceModel? attendance;
+  final bool isToday;
 
   const ClassDetailScreen({
     super.key,
     this.classModel,
     this.isStudentView = false,
+    this.onScanQr,
+    this.onFaceCheckIn,
+    this.onShowQr,
+    this.attendance,
+    this.isToday = true,
   });
 
   @override
@@ -406,7 +417,167 @@ class _ClassDetailScreenState extends State<ClassDetailScreen> {
               const SizedBox(height: 20),
             ],
 
+            if (widget.isStudentView) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16.0),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: borderCol),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.verified_user_outlined,
+                          size: 18,
+                          color: isDark ? const Color(0xFF60A5FA) : AppColors.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          AppLanguage.tr('កត់វត្តមានចូលរៀន', 'Attendance Check-In'),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: textCol,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (widget.attendance != null &&
+                        (widget.attendance!.isPresent || widget.attendance!.isLate))
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: widget.attendance!.isPresent
+                              ? const Color(0xFF16A34A).withValues(alpha: 0.12)
+                              : const Color(0xFFD97706).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              widget.attendance!.isPresent
+                                  ? Icons.check_circle_rounded
+                                  : Icons.access_time_filled_rounded,
+                              color: widget.attendance!.isPresent
+                                  ? const Color(0xFF16A34A)
+                                  : const Color(0xFFD97706),
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                widget.attendance!.isPresent
+                                    ? AppLanguage.tr('អ្នកបានកត់វត្តមាន (Present) រួចរាល់ហើយ', 'You have already checked in (Present)')
+                                    : AppLanguage.tr('អ្នកបានកត់វត្តមានយឺត (Late) រួចរាល់ហើយ', 'You have already checked in (Late)'),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: widget.attendance!.isPresent
+                                      ? const Color(0xFF16A34A)
+                                      : const Color(0xFFD97706),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (!widget.isToday)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          AppLanguage.tr(
+                            'អាចស្កេន QR ឬ Face ID បានតែក្នុងថ្ងៃរៀនជាក់ស្ដែងប៉ុណ្ណោះ',
+                            'QR Scan & Face ID Check-In are only available on today\'s session',
+                          ),
+                          style: TextStyle(fontSize: 13, color: subTextCol, fontWeight: FontWeight.w500),
+                        ),
+                      )
+                    else
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: widget.onScanQr == null
+                                  ? null
+                                  : () {
+                                      Navigator.pop(context);
+                                      widget.onScanQr!();
+                                    },
+                              icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                              label: Text(AppLanguage.tr('ស្កេន QR', 'Scan QR')),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: widget.onFaceCheckIn == null
+                                  ? null
+                                  : () {
+                                      Navigator.pop(context);
+                                      widget.onFaceCheckIn!(c);
+                                    },
+                              icon: const Icon(Icons.face_retouching_natural_rounded, size: 18),
+                              label: Text(AppLanguage.tr('Face ID', 'Face ID')),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF7C3AED),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+
             if (!widget.isStudentView) ...[
+              if (widget.onShowQr != null) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      widget.onShowQr!();
+                    },
+                    icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                    label: Text(
+                      AppLanguage.tr('បង្ហាញ QR កត់វត្តមាន', 'Show Attendance QR'),
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

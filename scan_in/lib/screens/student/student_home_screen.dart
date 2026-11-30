@@ -1,5 +1,6 @@
 // Student bottom navigation shell, QR scan, and Face ID check-in.
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../core/app_colors.dart';
 import '../../core/app_language.dart';
 import '../../models/user_model.dart';
@@ -8,6 +9,7 @@ import '../../models/attendance_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/class_service.dart';
 import '../../services/attendance_service.dart';
+import '../../services/notification_service.dart';
 import 'student_dashboard_screen.dart';
 import 'student_history_screen.dart';
 import 'student_profile_screen.dart';
@@ -51,6 +53,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
   }
 
   Future<void> _loadBackendData() async {
+    final enabled = await NotificationService.isEnabled();
     final cached = await AuthService.getCurrentUser();
     if (cached != null && mounted) {
       setState(() => _cachedStudent = cached);
@@ -61,9 +64,11 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
       setState(() {
         _classes = remoteClasses;
         _attendances = remoteAttendances;
+        _notificationsEnabled = enabled;
         _isLoading = false;
       });
     }
+    await NotificationService.syncClassReminders(remoteClasses, enabled: enabled);
   }
 
   Future<void> _processScan(String qrToken) async {
@@ -597,13 +602,43 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
       valueListenable: AppLanguage.currentLanguage,
       builder: (context, currentLang, _) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
-        final scaffoldBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
+        const scaffoldBg = Color(0xFFC3E2D0);
         final navBg = isDark ? const Color(0xFF1E293B) : Colors.white;
         final navBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
         final unselectedCol = isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8);
 
         return Scaffold(
           backgroundColor: scaffoldBg,
+          appBar: AppBar(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            automaticallyImplyLeading: false,
+            centerTitle: true,
+            title: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'សាកលវិទ្យាល័យ',
+                  style: GoogleFonts.moul(
+                    fontSize: 16,
+                    color: Colors.white,
+                    height: 1.3,
+                  ),
+                ),
+                const Text(
+                  'University',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white70,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
           body: SafeArea(
             child: IndexedStack(
               index: _currentIndex,
@@ -627,8 +662,13 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                   attendances: _attendances,
                   notificationsEnabled: _notificationsEnabled,
                   selectedLanguage: _selectedLanguage,
-                  onToggleNotifications: (val) {
+                  onToggleNotifications: (val) async {
                     setState(() => _notificationsEnabled = val);
+                    await NotificationService.setEnabled(val);
+                    if (val) {
+                      await NotificationService.requestPermission();
+                    }
+                    await NotificationService.syncClassReminders(_classes, enabled: val);
                   },
                   onLanguageChanged: (lang) {
                     setState(() => _selectedLanguage = lang);

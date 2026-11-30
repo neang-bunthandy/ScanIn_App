@@ -29,14 +29,6 @@ class AppTheme {
     } catch (_) {}
   }
 
-  static Future<void> toggleTheme(bool value) async {
-    isDarkMode.value = value;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('is_dark_mode', value);
-    } catch (_) {}
-  }
-
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,

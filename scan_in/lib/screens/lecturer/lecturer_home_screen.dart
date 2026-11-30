@@ -8,6 +8,7 @@ import '../../models/attendance_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/class_service.dart';
 import '../../services/attendance_service.dart';
+import '../../services/notification_service.dart';
 import 'show_qr_screen.dart';
 import 'lecturer_dashboard_screen.dart';
 import 'lecturer_attendance_screen.dart';
@@ -56,6 +57,7 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
   }
 
   Future<void> _loadBackendData() async {
+    final enabled = await NotificationService.isEnabled();
     final cached = await AuthService.getCurrentUser();
     if (cached != null && mounted) {
       setState(() => _cachedLecturer = cached);
@@ -73,8 +75,15 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
         _classQrActive = {
           for (var c in _classes) c.id: c.isQrActive,
         };
+        _notificationsEnabled = enabled;
         _isLoading = false;
       });
+
+      await NotificationService.syncClassReminders(
+        filteredClasses,
+        enabled: enabled,
+        isLecturer: true,
+      );
 
       final List<AttendanceModel> allAttendances = [];
       for (var c in filteredClasses) {
@@ -574,8 +583,17 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
                   attendanceRecords: _attendanceRecords,
                   notificationsEnabled: _notificationsEnabled,
                   selectedLanguage: _selectedLanguage,
-                  onToggleNotifications: (val) {
+                  onToggleNotifications: (val) async {
                     setState(() => _notificationsEnabled = val);
+                    await NotificationService.setEnabled(val);
+                    if (val) {
+                      await NotificationService.requestPermission();
+                    }
+                    await NotificationService.syncClassReminders(
+                      _classes,
+                      enabled: val,
+                      isLecturer: true,
+                    );
                   },
                   onLanguageChanged: (lang) {
                     setState(() => _selectedLanguage = lang);

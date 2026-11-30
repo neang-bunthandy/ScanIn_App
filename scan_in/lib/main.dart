@@ -10,11 +10,12 @@ import 'screens/lecturer/lecturer_home_screen.dart';
 import 'core/app_theme.dart';
 import 'core/app_language.dart';
 import 'core/app_routes.dart';
+import 'services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await AppTheme.init();
   await AppLanguage.init();
+  await NotificationService.init();
   runApp(const ScanInApp());
 }
 
@@ -23,22 +24,15 @@ class ScanInApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: AppTheme.isDarkMode,
-      builder: (context, isDark, _) {
-        return ValueListenableBuilder<String>(
-          valueListenable: AppLanguage.currentLanguage,
-          builder: (context, lang, _) {
-            return MaterialApp(
-              title: 'ScanIn',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.lightTheme,
-              darkTheme: AppTheme.darkTheme,
-              themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
-              home: const AuthWrapper(),
-              routes: AppRoutes.routes,
-            );
-          },
+    return ValueListenableBuilder<String>(
+      valueListenable: AppLanguage.currentLanguage,
+      builder: (context, lang, _) {
+        return MaterialApp(
+          title: 'ScanIn',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          home: const AuthWrapper(),
+          routes: AppRoutes.routes,
         );
       },
     );

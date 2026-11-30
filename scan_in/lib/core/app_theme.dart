@@ -1,34 +1,17 @@
-// Light and Dark Material theme definitions.
+// Light Material theme definition.
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTheme {
-
-  static final ValueNotifier<bool> isDarkMode = ValueNotifier<bool>(false);
-
-  static Future<void> init() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      isDarkMode.value = prefs.getBool('is_dark_mode') ?? false;
-    } catch (_) {}
-  }
-
-  static Future<void> toggleTheme(bool value) async {
-    isDarkMode.value = value;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('is_dark_mode', value);
-    } catch (_) {}
-  }
-
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
     primaryColor: AppColors.primary,
-    scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+    scaffoldBackgroundColor: const Color(0xFFC3E2D0),
     cardColor: Colors.white,
     dividerColor: const Color(0xFFF1F5F9),
+    fontFamily: GoogleFonts.battambang().fontFamily,
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.white,
       foregroundColor: AppColors.textPrimary,
@@ -39,29 +22,6 @@ class AppTheme {
       primary: AppColors.primary,
       surface: Colors.white,
       onSurface: AppColors.textPrimary,
-    ),
-    listTileTheme: ListTileThemeData(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ),
-  );
-
-  static ThemeData darkTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.dark,
-    primaryColor: AppColors.primary,
-    scaffoldBackgroundColor: const Color(0xFF0F172A),
-    cardColor: const Color(0xFF1E293B),
-    dividerColor: const Color(0xFF334155),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Color(0xFF1E293B),
-      foregroundColor: Colors.white,
-      elevation: 0,
-      centerTitle: true,
-    ),
-    colorScheme: const ColorScheme.dark(
-      primary: AppColors.primary,
-      surface: Color(0xFF1E293B),
-      onSurface: Colors.white,
     ),
     listTileTheme: ListTileThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

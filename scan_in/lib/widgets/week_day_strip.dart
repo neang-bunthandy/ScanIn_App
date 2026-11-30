@@ -60,7 +60,7 @@ class _WeekDayStripState extends State<WeekDayStrip> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final cardBg = isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC);
     final borderCol = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
     final textCol = isDark ? Colors.white : AppColors.textPrimary;
     final subTextCol = isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
@@ -157,30 +157,14 @@ class _WeekDayStripState extends State<WeekDayStrip> {
                     width: 58,
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
-                      gradient: isSelected
-                          ? const LinearGradient(
-                              colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            )
-                          : null,
-                      color: isSelected ? null : cardBg,
+                      color: isSelected ? AppColors.primary : cardBg,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: isSelected
                             ? Colors.transparent
-                            : (isToday ? AppColors.primary.withValues(alpha: 0.8) : borderCol),
+                            : (isToday ? AppColors.primary : borderCol),
                         width: isToday ? 1.5 : 1,
                       ),
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: const Color(0xFF1D4ED8).withValues(alpha: 0.35),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ]
-                          : null,
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -214,9 +198,7 @@ class _WeekDayStripState extends State<WeekDayStrip> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: hasClasses
-                                ? (isSelected
-                                    ? Colors.white
-                                    : (isDark ? const Color(0xFF4ADE80) : const Color(0xFF16A34A)))
+                                ? (isSelected ? Colors.white : AppColors.primary)
                                 : (isToday && !isSelected
                                     ? AppColors.primary.withValues(alpha: 0.5)
                                     : Colors.transparent),
@@ -235,7 +217,7 @@ class _WeekDayStripState extends State<WeekDayStrip> {
 
         Row(
           children: [
-            Icon(Icons.event_note_rounded, size: 14, color: subTextCol),
+            const Icon(Icons.event_note_rounded, size: 14, color: AppColors.primary),
             const SizedBox(width: 5),
             Text(
               AppDateTime.formatTimetableDate(widget.selectedDate),

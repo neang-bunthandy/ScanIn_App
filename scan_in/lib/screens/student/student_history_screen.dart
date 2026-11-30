@@ -35,11 +35,6 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final borderCol = isDark ? const Color(0xFF334155) : AppColors.border;
-    final textCol = isDark ? Colors.white : AppColors.textPrimary;
-    final subTextCol = isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
 
     return Padding(
       padding: const EdgeInsets.all(20.0),
@@ -55,7 +50,7 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: textCol,
+                  color: AppColors.textPrimary,
                 ),
               ),
               IconButton(
@@ -87,7 +82,7 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
                                     Icon(
                                       Icons.history_rounded,
                                       size: 56,
-                                      color: subTextCol.withValues(alpha: 0.5),
+                                      color: AppColors.textSecondary.withValues(alpha: 0.5),
                                     ),
                                     const SizedBox(height: 12),
                                     Text(
@@ -97,7 +92,7 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
                                       ),
                                       style: TextStyle(
                                         fontSize: 15,
-                                        color: subTextCol,
+                                        color: AppColors.textSecondary,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -132,13 +127,12 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
                             return Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: cardBg,
+                                color: AppColors.cardBg,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: borderCol),
+                                border: Border.all(color: AppColors.border),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(
-                                        alpha: isDark ? 0.2 : 0.02),
+                                    color: Colors.black.withValues(alpha: 0.02),
                                     blurRadius: 6,
                                     offset: const Offset(0, 2),
                                   ),
@@ -155,10 +149,10 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
                                       children: [
                                         Text(
                                           title,
-                                          style: TextStyle(
+                                          style: const TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 15,
-                                            color: textCol,
+                                            color: AppColors.textPrimary,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -166,8 +160,8 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
                                         const SizedBox(height: 4),
                                         Text(
                                           '${AppLanguage.tr('កាលបរិច្ឆេទ៖ ', 'Date: ')}${item.date}',
-                                          style: TextStyle(
-                                            color: subTextCol,
+                                          style: const TextStyle(
+                                            color: AppColors.textSecondary,
                                             fontSize: 13,
                                           ),
                                         ),
@@ -179,12 +173,10 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
-                                      color: badgeColor.withValues(
-                                          alpha: isDark ? 0.22 : 0.12),
+                                      color: badgeColor.withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                        color: badgeColor.withValues(
-                                            alpha: isDark ? 0.4 : 0.2),
+                                        color: badgeColor.withValues(alpha: 0.2),
                                       ),
                                     ),
                                     child: Text(

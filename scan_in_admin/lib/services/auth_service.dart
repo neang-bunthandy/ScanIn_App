@@ -28,7 +28,6 @@ class AuthService {
   static String? _cachedToken;
 
   static UserModel? get cachedUser => _cachedUser;
-  static String? get cachedToken => _cachedToken;
 
   static Future<AuthResult> login({
     required String email,
