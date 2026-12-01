@@ -35,7 +35,7 @@ class NotificationService {
         macOS: darwinInit,
       );
 
-      await _plugin.initialize(settings: settings);
+      await _plugin.initialize(settings);
       _initialized = true;
     } catch (_) {}
   }
@@ -133,11 +133,11 @@ class NotificationService {
 
       try {
         await _plugin.zonedSchedule(
-          id: c.id,
-          title: title,
-          body: body,
-          scheduledDate: tzDate,
-          notificationDetails: details,
+          c.id,
+          title,
+          body,
+          tzDate,
+          details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
         scheduledCount++;
