@@ -117,10 +117,10 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0284C7).withValues(alpha: 0.15),
+                  color: AppColors.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.person_add_alt_1_rounded, color: Color(0xFF0284C7), size: 24),
+                child: const Icon(Icons.person_add_alt_1_rounded, color: AppColors.primary, size: 24),
               ),
               const SizedBox(width: 12),
               Text(
@@ -252,7 +252,7 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0284C7),
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
@@ -678,7 +678,7 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
                                   icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
                                   label: Text(AppLanguage.tr('+ បង្កើតគណនីគ្រូថ្មី', 'Add Lecturer')),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF0284C7),
+                                    backgroundColor: AppColors.primary,
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -844,12 +844,12 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFF0284C7).withValues(alpha: 0.12),
+                                                color: AppColors.primary.withValues(alpha: 0.12),
                                                 borderRadius: BorderRadius.circular(6),
                                               ),
                                               child: Text(
                                                 staffId.toString(),
-                                                style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0284C7)),
+                                                style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
                                               ),
                                             ),
                                           ),
@@ -859,7 +859,7 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
                                               children: [
                                                 CircleAvatar(
                                                   radius: 14,
-                                                  backgroundColor: const Color(0xFF0284C7),
+                                                  backgroundColor: AppColors.primary,
                                                   child: Text(
                                                     name.isNotEmpty ? name[0].toUpperCase() : 'L',
                                                     style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),

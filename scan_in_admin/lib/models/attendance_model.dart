@@ -41,6 +41,7 @@ class AttendanceModel {
   bool get isPresent => status == 'present';
   bool get isLate => status == 'late';
   bool get isAbsent => status == 'absent';
+  bool get isExcused => status == 'excused';
 
   String get statusKhmer {
     switch (status) {
@@ -50,6 +51,8 @@ class AttendanceModel {
         return 'យឺត';
       case 'absent':
         return 'អវត្តមាន';
+      case 'excused':
+        return 'មានច្បាប់';
       default:
         return status;
     }
@@ -64,6 +67,8 @@ class AttendanceModel {
           return 'Late';
         case 'absent':
           return 'Absent';
+        case 'excused':
+          return 'Excused';
         default:
           return status;
       }

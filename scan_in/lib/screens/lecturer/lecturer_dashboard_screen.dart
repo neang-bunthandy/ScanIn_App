@@ -64,7 +64,6 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
     final borderCol = isDark ? const Color(0xFF334155) : AppColors.border;
     final textCol = isDark ? Colors.white : AppColors.textPrimary;
     final subTextCol = isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
-    final avatarBg = isDark ? const Color(0xFF334155) : AppColors.primaryLight;
 
     final ClassModel? defaultClass = classes.isEmpty
         ? null
@@ -102,83 +101,103 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      () {
-                        final hasTitle = lecturer.name.startsWith('លោកគ្រូ') ||
-                            lecturer.name.startsWith('អ្នកគ្រូ') ||
-                            lecturer.name.startsWith('សាស') ||
-                            lecturer.name.toLowerCase().startsWith('lecturer');
-                        return hasTitle
-                            ? '${AppLanguage.tr('សួស្តី, ', 'Hello, ')}${lecturer.name} 👋'
-                            : '${AppLanguage.tr('សួស្តី, លោកគ្រូ ', 'Hello, Lecturer ')}${lecturer.name} 👋';
-                      }(),
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: textCol,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${AppDateTime.formatHeaderDate(DateTime.now())} • ${lecturer.department ?? AppLanguage.tr('ដេប៉ាតឺម៉ង់ IT', 'IT Department')}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: subTextCol,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.22),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
-              ),
-              InkWell(
-                onTap: widget.onGoToProfileTab,
-                borderRadius: BorderRadius.circular(24),
-                child: CircleAvatar(
-                  radius: 22,
-                  backgroundColor: avatarBg,
-                  backgroundImage: lecturer.avatarUrl != null && lecturer.avatarUrl!.isNotEmpty
-                      ? NetworkImage(ApiConfig.resolveImageUrl(lecturer.avatarUrl) ?? lecturer.avatarUrl!)
-                      : null,
-                  child: lecturer.avatarUrl == null || lecturer.avatarUrl!.isEmpty
-                      ? Text(
-                          lecturer.name.isNotEmpty ? lecturer.name.substring(0, 1) : 'L',
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
-                        )
-                      : null,
+              ],
+            ),
+            child: Row(
+              children: [
+                InkWell(
+                  onTap: widget.onGoToProfileTab,
+                  borderRadius: BorderRadius.circular(10),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      width: 52,
+                      height: 60,
+                      color: Colors.white.withValues(alpha: 0.2),
+                      child: lecturer.avatarUrl != null && lecturer.avatarUrl!.isNotEmpty
+                          ? Image.network(
+                              ApiConfig.resolveImageUrl(lecturer.avatarUrl) ?? lecturer.avatarUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.person_rounded,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.person_rounded,
+                              color: Colors.white,
+                              size: 32,
+                            ),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        () {
+                          final hasTitle = lecturer.name.startsWith('លោកគ្រូ') ||
+                              lecturer.name.startsWith('អ្នកគ្រូ') ||
+                              lecturer.name.startsWith('សាស') ||
+                              lecturer.name.toLowerCase().startsWith('lecturer');
+                          return hasTitle
+                              ? '${AppLanguage.tr('សួស្តី, ', 'Hello, ')}${lecturer.name}'
+                              : '${AppLanguage.tr('សួស្តី លោកគ្រូ ', 'Hello, Lecturer ')}${lecturer.name}';
+                        }(),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${AppDateTime.formatHeaderDate(DateTime.now())} • ${lecturer.department ?? AppLanguage.tr('ដេប៉ាតឺម៉ង់ IT', 'IT Department')}',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: Colors.white.withValues(alpha: 0.9),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF1976D2), Color(0xFF1565C0)],
+                colors: [AppColors.primary, AppColors.primaryDark],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(18),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.35),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
+                  color: AppColors.primary.withValues(alpha: 0.28),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
@@ -259,82 +278,118 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
             ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
 
-          Text(
-            AppLanguage.tr('ស្ថិតិបង្រៀន', 'Teaching Statistics'),
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: textCol,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: borderCol),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 12),
-
-          Row(
-            children: [
-
-              Expanded(
-                child: _buildStatCard(
-                  count: '$uniqueClassesCount',
-                  label: AppLanguage.tr('ថ្នាក់បង្រៀន', 'Classes'),
-                  bgColor: isDark ? const Color(0xFF1D4ED8).withValues(alpha: 0.15) : const Color(0xFFEFF6FF),
-                  borderColor: isDark ? const Color(0xFF1D4ED8).withValues(alpha: 0.35) : const Color(0xFFBFDBFE),
-                  textColor: isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8),
-                ),
-              ),
-              const SizedBox(width: 12),
-
-              Expanded(
-                child: _buildStatCard(
-                  count: '$totalStudents',
-                  label: AppLanguage.tr('សិស្សសរុប', 'Total Students'),
-                  bgColor: isDark ? const Color(0xFF7C3AED).withValues(alpha: 0.15) : const Color(0xFFF5F3FF),
-                  borderColor: isDark ? const Color(0xFF7C3AED).withValues(alpha: 0.35) : const Color(0xFFDDD6FE),
-                  textColor: isDark ? const Color(0xFFA78BFA) : const Color(0xFF7C3AED),
-                ),
-              ),
-              const SizedBox(width: 12),
-
-              Expanded(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: onGoToAttendanceTab,
-                    child: _buildStatCard(
-                      count: avgRateString,
-                      label: AppLanguage.tr('វត្តមានមធ្យម', 'Avg Attendance'),
-                      bgColor: isDark ? const Color(0xFF16A34A).withValues(alpha: 0.15) : const Color(0xFFF0FDF4),
-                      borderColor: isDark ? const Color(0xFF16A34A).withValues(alpha: 0.35) : const Color(0xFFBBF7D0),
-                      textColor: isDark ? const Color(0xFF4ADE80) : const Color(0xFF16A34A),
-                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLanguage.tr('ស្ថិតិបង្រៀន', 'Teaching Statistics'),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: textCol,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+
+                    Expanded(
+                      child: _buildStatCard(
+                        count: '$uniqueClassesCount',
+                        label: AppLanguage.tr('ថ្នាក់បង្រៀន', 'Classes'),
+                        bgColor: const Color(0xFFEFF6FF),
+                        borderColor: const Color(0xFFBFDBFE),
+                        textColor: const Color(0xFF1D4ED8),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+
+                    Expanded(
+                      child: _buildStatCard(
+                        count: '$totalStudents',
+                        label: AppLanguage.tr('សិស្សសរុប', 'Total Students'),
+                        bgColor: const Color(0xFFF5F3FF),
+                        borderColor: const Color(0xFFDDD6FE),
+                        textColor: const Color(0xFF7C3AED),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+
+                    Expanded(
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: onGoToAttendanceTab,
+                          child: _buildStatCard(
+                            count: avgRateString,
+                            label: AppLanguage.tr('វត្តមានមធ្យម', 'Avg Attendance'),
+                            bgColor: const Color(0xFFF0FDF4),
+                            borderColor: const Color(0xFFBBF7D0),
+                            textColor: const Color(0xFF16A34A),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
 
-          WeekDayStrip(
-            selectedDate: _selectedDate,
-            classes: classes,
-            onSelectDate: (d) {
-              setState(() {
-                _selectedDate = d;
-                _showAllClasses = false;
-              });
-            },
-            onResetToToday: () {
-              setState(() {
-                _selectedDate = DateTime.now();
-                _showAllClasses = false;
-              });
-            },
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: borderCol),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: WeekDayStrip(
+              selectedDate: _selectedDate,
+              classes: classes,
+              onSelectDate: (d) {
+                setState(() {
+                  _selectedDate = d;
+                  _showAllClasses = false;
+                });
+              },
+              onResetToToday: () {
+                setState(() {
+                  _selectedDate = DateTime.now();
+                  _showAllClasses = false;
+                });
+              },
+            ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
 
           () {
             final dayClasses = classes.where((c) {
@@ -342,9 +397,24 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
             }).toList();
             final displayClasses = _showAllClasses ? classes : dayClasses;
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+            return Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: borderCol),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -387,13 +457,11 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
                             color: _showAllClasses
-                                ? AppColors.primary.withValues(alpha: 0.15)
-                                : Colors.transparent,
+                                ? AppColors.primary
+                                : AppColors.primary.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: _showAllClasses
-                                  ? AppColors.primary
-                                  : subTextCol.withValues(alpha: 0.3),
+                              color: AppColors.primary.withValues(alpha: _showAllClasses ? 1.0 : 0.3),
                             ),
                           ),
                           child: Row(
@@ -402,7 +470,7 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                               Icon(
                                 _showAllClasses ? Icons.calendar_today_rounded : Icons.list_alt_rounded,
                                 size: 13,
-                                color: _showAllClasses ? AppColors.primary : subTextCol,
+                                color: _showAllClasses ? Colors.white : AppColors.primary,
                               ),
                               const SizedBox(width: 5),
                               Text(
@@ -412,7 +480,7 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
-                                  color: _showAllClasses ? AppColors.primary : subTextCol,
+                                  color: _showAllClasses ? Colors.white : AppColors.primary,
                                 ),
                               ),
                             ],
@@ -506,7 +574,7 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                       return _buildClassCard(
                         context,
                         c,
-                        cardBg: cardBg,
+                        cardBg: const Color(0xFFF8FAFC),
                         borderCol: borderCol,
                         textCol: textCol,
                         subTextCol: subTextCol,
@@ -514,7 +582,8 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                       );
                     },
                   ),
-              ],
+                ],
+              ),
             );
           }(),
         ],

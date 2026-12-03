@@ -1,5 +1,7 @@
 // Lecturer bottom navigation shell and QR controls.
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/app_colors.dart';
 import '../../core/app_language.dart';
 import '../../models/class_model.dart';
@@ -243,7 +245,7 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
                     Container(
                       width: 220,
                       height: 220,
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
@@ -256,70 +258,21 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
                           ),
                         ],
                       ),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  _buildQrFinderCorner(),
-                                  _buildQrFinderCorner(),
-                                ],
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  _buildQrDot(),
-                                  _buildQrDot(),
-                                  _buildQrDot(),
-                                  _buildQrDot(),
-                                ],
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  _buildQrFinderCorner(),
-                                  Container(
-                                    width: 44,
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF16A34A).withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: const Icon(
-                                      Icons.qr_code_2_rounded,
-                                      color: Color(0xFF16A34A),
-                                      size: 28,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                      child: Center(
+                        child: QrImageView(
+                          data: currentSheetToken,
+                          version: QrVersions.auto,
+                          size: 188,
+                          backgroundColor: Colors.white,
+                          eyeStyle: const QrEyeStyle(
+                            eyeShape: QrEyeShape.square,
+                            color: AppColors.textPrimary,
                           ),
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 3),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primary.withValues(alpha: 0.4),
-                                  blurRadius: 8,
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.school_rounded,
-                              color: Colors.white,
-                              size: 26,
-                            ),
+                          dataModuleStyle: const QrDataModuleStyle(
+                            dataModuleShape: QrDataModuleShape.square,
+                            color: AppColors.textPrimary,
                           ),
-                        ],
+                        ),
                       ),
                     ),
 
@@ -471,36 +424,6 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
     );
   }
 
-  static Widget _buildQrFinderCorner() {
-    return Container(
-      width: 44,
-      height: 44,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.transparent,
-        border: Border.all(color: AppColors.textPrimary, width: 4),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.textPrimary,
-          borderRadius: BorderRadius.circular(3),
-        ),
-      ),
-    );
-  }
-
-  static Widget _buildQrDot() {
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(
-        color: AppColors.textPrimary,
-        borderRadius: BorderRadius.circular(2),
-      ),
-    );
-  }
-
   void _updateAttendanceStatus(AttendanceModel item, String newStatus) {
     final note = newStatus == 'present'
         ? AppLanguage.tr('កែប្រែដោយគ្រូ', 'Updated by lecturer')
@@ -544,13 +467,43 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
       valueListenable: AppLanguage.currentLanguage,
       builder: (context, currentLang, _) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
-        final scaffoldBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
+        const scaffoldBg = Color(0xFFC3E2D0);
         final navBg = isDark ? const Color(0xFF1E293B) : Colors.white;
         final navBorder = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
         final unselectedCol = isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8);
 
         return Scaffold(
           backgroundColor: scaffoldBg,
+          appBar: AppBar(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            automaticallyImplyLeading: false,
+            centerTitle: true,
+            title: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'សាកលវិទ្យាល័យ',
+                  style: GoogleFonts.moul(
+                    fontSize: 16,
+                    color: Colors.white,
+                    height: 1.3,
+                  ),
+                ),
+                const Text(
+                  'University',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white70,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
           body: SafeArea(
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator(color: AppColors.primary))

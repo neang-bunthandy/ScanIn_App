@@ -108,7 +108,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgCol = isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9);
+    final bgCol = isDark ? const Color(0xFF0F172A) : const Color(0xFFC3E2D0);
     final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
     final textCol = isDark ? Colors.white : AppColors.textPrimary;
     final subTextCol = isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
@@ -190,7 +190,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
-                              color: !isAdminMode ? const Color(0xFF0284C7) : Colors.transparent,
+                              color: !isAdminMode ? AppColors.primary : Colors.transparent,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
@@ -230,10 +230,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: isAdminMode
-                            ? [AppColors.primary, const Color(0xFF6366F1)]
-                            : [const Color(0xFF0284C7), const Color(0xFF06B6D4)],
+                      gradient: const LinearGradient(
+                        colors: [AppColors.primary, AppColors.primaryDark],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -333,7 +331,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 ElevatedButton(
                   onPressed: _isLoading ? null : _handleLogin,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isAdminMode ? AppColors.primary : const Color(0xFF0284C7),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

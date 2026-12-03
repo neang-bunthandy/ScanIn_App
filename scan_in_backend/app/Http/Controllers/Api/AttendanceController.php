@@ -139,7 +139,16 @@ class AttendanceController extends Controller
 
         $today = Carbon::today()->toDateString();
         $now = Carbon::now();
-        $recordDate = $class->class_date ?: $today;
+        if (!empty($class->class_date)) {
+            $classDateStr = \Carbon\Carbon::parse($class->class_date)->toDateString();
+            if ($classDateStr !== $today) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'ថ្នាក់រៀននេះសម្រាប់ថ្ងៃទី ' . $classDateStr . ' (មិនមែនថ្ងៃនេះទេ)!',
+                ], 403);
+            }
+        }
+        $recordDate = !empty($class->class_date) ? \Carbon\Carbon::parse($class->class_date)->toDateString() : $today;
 
         $campus = CampusSetting::current();
         $scanLat = $request->filled('latitude') ? (float)$request->latitude : null;
@@ -318,7 +327,7 @@ class AttendanceController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:present,late,absent',
+            'status' => 'required|in:present,late,absent,excused',
             'note' => 'nullable|string',
         ]);
 
@@ -346,12 +355,14 @@ class AttendanceController extends Controller
                 $attendance->note = 'កែប្រែដោយគ្រូ';
             } elseif ($request->status === 'late') {
                 $attendance->note = 'មកយឺត';
+            } elseif ($request->status === 'excused') {
+                $attendance->note = 'មានច្បាប់';
             } else {
                 $attendance->note = 'អវត្តមាន';
             }
         }
 
-        if ($request->status === 'absent') {
+        if (in_array($request->status, ['absent', 'excused'], true)) {
             $attendance->scanned_at = null;
         } elseif (!$attendance->scanned_at) {
             $attendance->scanned_at = Carbon::now();
@@ -379,7 +390,7 @@ class AttendanceController extends Controller
         $request->validate([
             'class_id' => 'required|exists:classes,id',
             'student_id' => 'required|exists:users,id',
-            'status' => 'required|in:present,late,absent,reset',
+            'status' => 'required|in:present,late,absent,excused,reset',
             'date' => 'nullable|date',
             'note' => 'nullable|string',
         ]);
@@ -429,9 +440,15 @@ class AttendanceController extends Controller
 
         $note = $request->filled('note')
             ? $request->note
-            : ($targetStatus === 'present' ? 'កែសម្រួលដោយគ្រូ (មករៀន)' : ($targetStatus === 'late' ? 'កែសម្រួលដោយគ្រូ (មកយឺត)' : 'កែសម្រួលដោយគ្រូ (អវត្តមាន)'));
+            : ($targetStatus === 'present'
+                ? 'កែសម្រួលដោយគ្រូ (មករៀន)'
+                : ($targetStatus === 'late'
+                    ? 'កែសម្រួលដោយគ្រូ (មកយឺត)'
+                    : ($targetStatus === 'excused'
+                        ? 'កែសម្រួលដោយគ្រូ (មានច្បាប់)'
+                        : 'កែសម្រួលដោយគ្រូ (អវត្តមាន)')));
 
-        $scannedAt = ($targetStatus === 'absent') ? null : Carbon::now();
+        $scannedAt = in_array($targetStatus, ['absent', 'excused'], true) ? null : Carbon::now();
 
         $attendance = Attendance::updateOrCreate(
             [

@@ -1,0 +1,132 @@
+====================================================================
+SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
+====================================================================
+
+1. CORE BUSINESS TABLES (4 TABLES)
+--------------------------------------------------------------------
+
+[1] users
+    Description: Stores all user accounts (student, lecturer, admin, sub_admin).
+    Columns:
+      - id                (bigint, PK, auto_increment)
+      - name              (varchar)              -- Khmer full name
+      - latin_name        (varchar, nullable)    -- Latin full name
+      - email             (varchar, unique)
+      - email_verified_at (timestamp, nullable)
+      - password          (varchar)
+      - role              (varchar)              -- 'student' | 'lecturer' | 'admin' | 'sub_admin'
+      - student_code      (varchar, nullable)    -- Student ID (e.g. IT20-001)
+      - gender            (varchar, nullable)
+      - date_of_birth     (date, nullable)
+      - staff_id          (varchar, nullable)    -- Lecturer/Staff ID
+      - department        (varchar, nullable)    -- Faculty / Department
+      - generation        (varchar, nullable)    -- Batch / Generation
+      - intake_year       (varchar, nullable)    -- Start year
+      - year_level        (tinyint, nullable)    -- Year 1 to 5
+      - status            (varchar)              -- 'active' | 'graduated' | 'inactive'
+      - phone             (varchar, nullable)
+      - avatar_url        (varchar, nullable)
+      - device_id         (varchar, nullable)    -- Bound device ID for Face ID / QR
+      - remember_token    (varchar, nullable)
+      - created_at        (timestamp, nullable)
+      - updated_at        (timestamp, nullable)
+
+[2] classes
+    Description: Stores courses / subjects assigned to a lecturer.
+    Columns:
+      - id                 (bigint, PK, auto_increment)
+      - user_id            (bigint, FK -> users.id) -- Assigned lecturer
+      - subject_name       (varchar)
+      - subject_code       (varchar)
+      - department         (varchar, nullable)
+      - generation         (varchar, nullable)
+      - year_level         (tinyint, nullable)     -- Year 1 to 5
+      - room               (varchar, nullable)
+      - day_of_week        (varchar, nullable)
+      - time               (varchar, nullable)     -- e.g. '07:00 - 08:30'
+      - class_date         (date, nullable)
+      - semester           (varchar)
+      - academic_year      (varchar)
+      - student_count      (int)
+      - completed_sessions (int)
+      - total_sessions     (int)
+      - description        (text, nullable)
+      - is_qr_active       (tinyint)               -- 1 = active, 0 = inactive
+      - qr_token           (varchar, nullable)
+      - created_at         (timestamp, nullable)
+      - updated_at         (timestamp, nullable)
+
+[3] attendances
+    Description: Stores student attendance records per class and date.
+    Columns:
+      - id              (bigint, PK, auto_increment)
+      - class_id        (bigint, FK -> classes.id)
+      - user_id         (bigint, FK -> users.id)    -- Student who checked in
+      - status          (enum)                      -- 'present' | 'late' | 'absent' | 'excused'
+      - check_in_method (varchar)                   -- 'qr_code' | 'face_id' | 'manual'
+      - date            (date)
+      - scanned_at      (timestamp, nullable)
+      - note            (varchar, nullable)
+      - scan_lat        (decimal, nullable)         -- GPS latitude at scan time
+      - scan_lng        (decimal, nullable)         -- GPS longitude at scan time
+      - distance_meters (int, nullable)             -- Distance from campus (meters)
+      - created_at      (timestamp, nullable)
+      - updated_at      (timestamp, nullable)
+
+[4] campus_settings
+    Description: Stores global campus GPS geofencing & Face ID check-in settings.
+    Columns:
+      - id                    (bigint, PK, auto_increment)
+      - campus_name           (varchar)
+      - campus_lat            (decimal, nullable)
+      - campus_lng            (decimal, nullable)
+      - allowed_radius_meters (int)
+      - enforce_gps           (tinyint)             -- 1 = enforce geofencing, 0 = off
+      - allow_face_id_checkin (tinyint)             -- 1 = allow Face ID, 0 = off
+      - created_at            (timestamp, nullable)
+      - updated_at            (timestamp, nullable)
+
+
+2. AUTHENTICATION & LARAVEL SYSTEM TABLES
+--------------------------------------------------------------------
+
+[5] personal_access_tokens (Laravel Sanctum API Tokens)
+    Columns:
+      - id             (bigint, PK)
+      - tokenable_type (varchar)
+      - tokenable_id   (bigint)                    -- Polymorphic FK -> users.id
+      - name           (text)
+      - token          (varchar)
+      - abilities      (text, nullable)
+      - last_used_at   (timestamp, nullable)
+      - expires_at     (timestamp, nullable)
+      - created_at     (timestamp, nullable)
+      - updated_at     (timestamp, nullable)
+
+Other Laravel framework tables:
+  - password_reset_tokens
+  - sessions
+  - cache / cache_locks
+  - jobs / job_batches / failed_jobs
+
+
+3. RELATIONSHIPS (FOR ERD)
+--------------------------------------------------------------------
+  - users (1) ----< classes (N)
+      FK: classes.user_id -> users.id
+      Meaning: One lecturer teaches many classes.
+
+  - classes (1) ----< attendances (N)
+      FK: attendances.class_id -> classes.id
+      Meaning: One class has many attendance records.
+
+  - users (1) ----< attendances (N)
+      FK: attendances.user_id -> users.id
+      Meaning: One student has many attendance records.
+
+  - users (1) ----< personal_access_tokens (N)
+      Polymorphic: personal_access_tokens.tokenable_id -> users.id
+      Meaning: One user can have API authentication tokens.
+
+  - campus_settings (Standalone)
+      Meaning: Single-row system configuration for GPS geofencing & Face ID.

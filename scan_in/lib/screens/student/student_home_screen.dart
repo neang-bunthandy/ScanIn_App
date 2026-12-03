@@ -1,7 +1,9 @@
 // Student bottom navigation shell, QR scan, and Face ID check-in.
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../core/app_colors.dart';
+import '../../core/app_datetime.dart';
 import '../../core/app_language.dart';
 import '../../models/user_model.dart';
 import '../../models/class_model.dart';
@@ -320,8 +322,14 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
     final inputBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
     final borderCol = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
 
-    final activeClasses = _classes.where((c) => c.isQrActive || (c.qrToken != null && c.qrToken!.isNotEmpty)).toList();
+    final now = DateTime.now();
+    final activeClasses = _classes.where((c) {
+      return c.isQrActive &&
+          AppDateTime.matchesClassSchedule(c.dayOfWeek, c.classDate, now);
+    }).toList();
     final tokenController = TextEditingController();
+    final scannerController = MobileScannerController();
+    bool hasScanned = false;
 
     showModalBottomSheet(
       context: context,
@@ -375,68 +383,85 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
 
                     const SizedBox(height: 12),
 
-                    Container(
-                      width: double.infinity,
-                      height: 170,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.primary, width: 2),
-                      ),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        width: double.infinity,
+                        height: 230,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F172A),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.primary, width: 2),
+                        ),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            MobileScanner(
+                              controller: scannerController,
+                              onDetect: (capture) {
+                                if (hasScanned) return;
+                                for (final barcode in capture.barcodes) {
+                                  final code = barcode.rawValue?.trim();
+                                  if (code != null && code.isNotEmpty) {
+                                    hasScanned = true;
+                                    Navigator.pop(sheetContext);
+                                    _processScan(code);
+                                    break;
+                                  }
+                                }
+                              },
+                            ),
+                            Positioned(
+                              top: 12,
+                              left: 12,
+                              child: _buildCornerWidget(isTop: true, isLeft: true),
+                            ),
+                            Positioned(
+                              top: 12,
+                              right: 12,
+                              child: _buildCornerWidget(isTop: true, isLeft: false),
+                            ),
+                            Positioned(
+                              bottom: 12,
+                              left: 12,
+                              child: _buildCornerWidget(isTop: false, isLeft: true),
+                            ),
+                            Positioned(
+                              bottom: 12,
+                              right: 12,
+                              child: _buildCornerWidget(isTop: false, isLeft: false),
+                            ),
+                            Positioned(
+                              bottom: 10,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.1),
-                                  shape: BoxShape.circle,
+                                  color: Colors.black.withValues(alpha: 0.55),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Icon(
-                                  Icons.qr_code_scanner_rounded,
-                                  size: 44,
-                                  color: Colors.greenAccent,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                AppLanguage.tr(
-                                  'ដាក់កាមេរ៉ាឱ្យចំ QR Code របស់គ្រូ',
-                                  'Point camera at the teacher\'s QR code',
-                                ),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
+                                child: Text(
+                                  AppLanguage.tr('ដាក់កាមេរ៉ាឱ្យចំ QR Code របស់គ្រូ', 'Point camera at QR code'),
+                                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w500),
                                 ),
                               ),
-                            ],
-                          ),
-
-                          Positioned(
-                            top: 12,
-                            left: 12,
-                            child: _buildCornerWidget(isTop: true, isLeft: true),
-                          ),
-                          Positioned(
-                            top: 12,
-                            right: 12,
-                            child: _buildCornerWidget(isTop: true, isLeft: false),
-                          ),
-                          Positioned(
-                            bottom: 12,
-                            left: 12,
-                            child: _buildCornerWidget(isTop: false, isLeft: true),
-                          ),
-                          Positioned(
-                            bottom: 12,
-                            right: 12,
-                            child: _buildCornerWidget(isTop: false, isLeft: false),
-                          ),
-                        ],
+                            ),
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Material(
+                                color: Colors.black.withValues(alpha: 0.5),
+                                shape: const CircleBorder(),
+                                child: IconButton(
+                                  icon: const Icon(Icons.flash_on_rounded, color: Colors.white, size: 18),
+                                  tooltip: AppLanguage.tr('បើកភ្លើង', 'Flash'),
+                                  onPressed: () => scannerController.toggleTorch(),
+                                  constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                                  padding: EdgeInsets.zero,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
 
@@ -593,7 +618,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
           },
         );
       },
-    );
+    ).whenComplete(() => scannerController.dispose());
   }
 
   @override

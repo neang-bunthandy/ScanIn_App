@@ -865,7 +865,7 @@ class _AdminSubAdminsScreenState extends State<AdminSubAdminsScreen> {
                                             children: [
                                               IconButton(
                                                 tooltip: AppLanguage.tr('កែប្រែ', 'Edit'),
-                                                icon: const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF0284C7)),
+                                                icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
                                                 onPressed: () => _openEditSubAdminDialog(s),
                                               ),
                                               IconButton(

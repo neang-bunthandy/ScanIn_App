@@ -86,7 +86,7 @@
 2. **`classes` (ថ្នាក់រៀន/មុខវិជ្ជា)៖**
    * `id`, `user_id` (ID គ្រូបង្រៀនដែល Admin បានចាត់តាំង), `subject_name`, `subject_code`, `department` (ដេប៉ាតឺម៉ង់), `generation` (ជំនាន់), `year_level` (ឆ្នាំទី ១–៤), `room`, `day_of_week`, `time`, `semester`, `academic_year`, `student_count`, `completed_sessions`, `total_sessions` (Default 15 - កែសម្រួលបាន 1–60), `is_qr_active`, `qr_token`
 3. **`attendances` (ទិន្នន័យកត់វត្តមាន)៖**
-   * `id`, `class_id` (ID ថ្នាក់), `user_id` (ID សិស្ស), `status` (`present` / `late` / `absent`), `date`, `scanned_at`, `note`
+   * `id`, `class_id` (ID ថ្នាក់), `user_id` (ID សិស្ស), `status` (`present` / `late` / `absent` / `excused`), `check_in_method` (`qr` / `face_id`), `date`, `scanned_at`, `note`, `scan_lat`, `scan_lng`, `distance_meters`
 
 ---
 
@@ -486,6 +486,18 @@
     - **Mobile Home Avatar & Tap-to-Profile (`scan_in`) ៖**
       - បង្ហាញរូបភាព Avatar ពិតលើជ្រុងខាងស្ដាំខាងលើនៃ Home Screen ទាំងសិស្ស (`student_dashboard_screen.dart`) និងគ្រូ (`lecturer_dashboard_screen.dart`) ព្រមទាំងចុចលើរូប Avatar នោះដើម្បីប្ដូរទៅ Tab «ខ្ញុំ (Profile)» ភ្លាមៗ។
 
+23. **កិច្ចការទី ២៣ (Task 23 — 02 ធ្នូ 2026 — រួចរាល់ ១០០% ✅) ៖ Real Scannable QR Code, តម្រងថ្ងៃនេះសម្រាប់ Quick Scan, Profile Dropdown (GPS/PW/Logout) និងស្ថានភាព «មានច្បាប់ (Excused)»**
+    - **Real Scannable QR Code (`qr_flutter: ^4.1.0`) & Live Camera (`mobile_scanner`) ៖**
+      - ដំឡើង `qr_flutter: ^4.1.0` ទាំងក្នុង `scan_in_admin` និង `scan_in` ហើយប្តូរផ្ទាំងបង្ហាញ QR ទាំង ៣ កន្លែងពីរូប Icon តុបតែង មកជា `QrImageView` ពិតប្រាកដដែលកាមេរ៉ាស្កេនអាន `_currentToken` បាន (`admin_classes_screen.dart`, `show_qr_screen.dart`, `lecturer_home_screen.dart`)។
+      - ទំព័រស្កេនសិស្ស (`student_home_screen.dart`) ប្រើកាមេរ៉ាផ្ទាល់ `MobileScanner` និងតម្រង Quick Scan ឱ្យបង្ហាញតែថ្នាក់រៀន **ថ្ងៃនេះប៉ុណ្ណោះ** (ផ្ទៀងផ្ទាត់ `class_date` ជាមួយ Backend `AttendanceController.php` ដើម្បីការពារការស្កេនថ្នាក់ថ្ងៃផ្សេង)។
+    - **Web Admin Theme, Profile Dropdown Menu & ផ្លាស់ទី GPS Settings (`scan_in_admin`) ៖**
+      - កែលម្អផ្ទៃពណ៌ឯកភាព (`#C3E2D0` content background, Sidebar/Cards ពណ៌សស្អាត)។
+      - បង្កើត **Profile Dropdown Menu (`PopupMenuButton`)** នៅជ្រុងខាងស្ដាំខាងលើក្នុង `admin_scaffold.dart` ដោយប្រមូលផ្តុំមុខងារគណនី៖ **ប្តូររូបថត Profile**, **កំណត់ GPS សាលា** (សម្រាប់ `admin`/`sub_admin`), **ប្តូរពាក្យសម្ងាត់**, និង **ចាកចេញ (Logout)** ហើយដកប៊ូតុងជាន់គ្នាចេញពី Sidebar ខាងក្រោម និងដកប៊ូតុង `កំណត់ GPS` ចេញពីទំព័ររបាយការណ៍វត្តមាន (`admin_attendances_screen.dart`)។
+    - **ស្ថានភាពវត្តមាន «មានច្បាប់ (Excused)» (Full-Stack) ៖**
+      - **Database Migration (`scan_in_backend`) ៖** បង្កើត និង Run `2026_12_02_000001_add_excused_to_attendances_status.php` បន្ថែម `'excused'` ចូលក្នុង `attendances.status` ENUM (`present`, `late`, `absent`, `excused`)។
+      - **Backend API (`AttendanceController.php`) ៖** អនុញ្ញាត `'excused'` ក្នុង `update()` និង `manual()` endpoints។
+      - **Web Admin (`scan_in_admin`) ៖** បន្ថែម `isExcused` ក្នុង `AttendanceModel`, បន្ថែមប្រអប់ជម្រើស **«មានច្បាប់ (Excused)»** ពណ៌ខៀវ (`#2563EB`) ក្នុងផ្ទាំងកែប្រែស្ថានភាពវត្តមាន និងបង្ហាញ Badge ក្នុងតារាងវត្តមាន (`admin_attendances_screen.dart`)។
+
 ---
 
 ### 🧹 ការត្រួតពិនិត្យ និងសម្អាត File, Folder & Code (Project Hygiene & Zero Dead Code - FFC Audit)
@@ -495,11 +507,18 @@
    - **Laravel Backend Test Suite ៖** `php artisan test` ទទួលបានលទ្ធផល **៤៧ passed, ២៥៣ assertions (១០០% PASS)**។
    - **Flutter Web Admin (`scan_in_admin`) ៖** `flutter analyze` ទទួលបាន **No issues found! (0 warnings, 0 errors)**។
    - **Flutter Mobile App (`scan_in`) ៖** `flutter analyze` ទទួលបាន **No issues found! (0 warnings, 0 errors)**។
-   - **Database Service ៖** MySQL / MariaDB ដំណើរការយ៉ាងរលូនលើ Port 3306 (`TcpTestSucceeded : True`)។
+   - **Database Service ៖** MySQL / MariaDB ដំណើរការយ៉ាងរលូនលើ Port 3306 (`TcpTestSucceeded : True`) និងបាន Migrate ដល់ `2026_12_02_000001_add_excused_to_attendances_status`។
 - **Git & Backup ៖**
    - Commit និង Push ទៅកាន់ `origin/main` (GitHub) ព្រមទាំង Robocopy Sync ទៅកាន់ Backup Mirror `C:\Users\Jitsu Window\Scan_In_App_Backup\`។
 
 ---
 
-### 📋 ផែនការការងារជំហានបន្ទាប់ (Next Steps Roadmap)
-- មុខងារស្នូល និងសុវត្ថិភាពកម្រិតខ្ពស់ទាំងអស់ (Multi-Role Auth, Smart Auto-Fill, Export Excel/PDF, Live Projector Feed, GPS Geofencing, Face ID & Device Binding) ត្រូវបានបញ្ចប់ ១០០%! ត្រៀមសម្រាប់ការតេស្តជាក់ស្ដែងលើឧបករណ៍ពិតក្នុងបរិវេណសាលា។
+### 📋 ផែនការការងារជំហានបន្ទាប់សម្រាប់ថ្ងៃស្អែក (Next Steps Roadmap)
+1. **សាកល្បងលើ Web Chrome (`scan_in_admin`) ៖**
+   - Refresh / Hot Restart `scan_in_admin` ដើម្បីតេស្ត៖
+     - បញ្ចាំង QR Code ពិតប្រាកដ (`QrImageView`) និងឱ្យទូរស័ព្ទសិស្សស្កេនកាមេរ៉ាផ្ទាល់។
+     - ចុចលើ Profile Dropdown ខាងលើស្ដាំ (`ប្តូររូបថត`, `កំណត់ GPS សាលា`, `ប្តូរពាក្យសម្ងាត់`, `Logout`)។
+     - កែប្រែស្ថានភាពវត្តមានសិស្សទៅជា **មានច្បាប់ (Excused)** ក្នុង `admin_attendances_screen.dart`។
+2. **សាកល្បង Mobile App (`scan_in`) ៖**
+   - ប្រសិនបើត្រូវការតេស្តបញ្ចាំង QR Code ចេញពី App គ្រូលើទូរស័ព្ទដៃពិត (`show_qr_screen.dart`, `lecturer_home_screen.dart`) សូម Build និង Install APK ថ្មីចូលទូរស័ព្ទ (`DEPZBAHISGSKNNNZ`)។
+   - ពិនិត្យមើលថាតើចង់បន្ថែមជម្រើស `មានច្បាប់ (Excused)` នៅលើ Mobile App គ្រូ (`attendance_list_screen.dart`) ផងដែរឬទេ។

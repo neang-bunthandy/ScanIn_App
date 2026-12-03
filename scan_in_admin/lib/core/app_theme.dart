@@ -33,7 +33,7 @@ class AppTheme {
     useMaterial3: true,
     brightness: Brightness.light,
     primaryColor: AppColors.primary,
-    scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+    scaffoldBackgroundColor: const Color(0xFFC3E2D0),
     cardColor: Colors.white,
     dividerColor: const Color(0xFFF1F5F9),
     appBarTheme: const AppBarTheme(

@@ -9,6 +9,7 @@ import '../core/app_language.dart';
 import '../core/app_routes.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
+import '../services/campus_setting_service.dart';
 import '../services/class_service.dart';
 import '../utils/web_export_helper.dart';
 
@@ -536,11 +537,220 @@ class _AdminScaffoldState extends State<AdminScaffold> {
     confirmPasswordCtrl.dispose();
   }
 
+  /// ផ្ទាំងកំណត់ទីតាំង GPS សាលា (Campus Geofencing Settings) សម្រាប់ Admin / Sub-Admin
+  Future<void> _showCampusGpsDialog() async {
+    final current = await CampusSettingService.getSettings();
+    if (!mounted) return;
+
+    final nameCtrl = TextEditingController(
+      text: current?.campusName ?? 'សាកលវិទ្យាល័យ (Main Campus)',
+    );
+    final pasteCtrl = TextEditingController(
+      text: (current?.campusLat != null && current?.campusLng != null)
+          ? '${current!.campusLat}, ${current.campusLng}'
+          : '',
+    );
+    final latCtrl = TextEditingController(
+      text: current?.campusLat?.toString() ?? '',
+    );
+    final lngCtrl = TextEditingController(
+      text: current?.campusLng?.toString() ?? '',
+    );
+    final radiusCtrl = TextEditingController(
+      text: (current?.allowedRadiusMeters ?? 65).toString(),
+    );
+    bool enforceGps = current?.enforceGps ?? false;
+    bool isSaving = false;
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            title: Row(
+              children: [
+                const Icon(Icons.location_on_rounded, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Text(
+                  AppLanguage.tr('កំណត់ទីតាំង GPS សាលា (Geofencing)', 'Campus GPS Geofencing'),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              width: 480,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: nameCtrl,
+                      decoration: InputDecoration(
+                        labelText: AppLanguage.tr('ឈ្មោះទីតាំង / សាខា', 'Campus Name'),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: pasteCtrl,
+                      decoration: InputDecoration(
+                        labelText: AppLanguage.tr(
+                          'Paste ពី Google Maps (ឧ. 13.095742, 103.202218)',
+                          'Paste from Google Maps (e.g. 13.095742, 103.202218)',
+                        ),
+                        prefixIcon: const Icon(Icons.map_rounded, size: 18),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      onChanged: (val) {
+                        final parts = val.split(',');
+                        if (parts.length == 2) {
+                          final lat = double.tryParse(parts[0].trim());
+                          final lng = double.tryParse(parts[1].trim());
+                          if (lat != null && lng != null) {
+                            setDialogState(() {
+                              latCtrl.text = lat.toString();
+                              lngCtrl.text = lng.toString();
+                            });
+                          }
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: latCtrl,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                            decoration: InputDecoration(
+                              labelText: 'Latitude',
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TextField(
+                            controller: lngCtrl,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                            decoration: InputDecoration(
+                              labelText: 'Longitude',
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: radiusCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: AppLanguage.tr('កាំរង្វង់អនុញ្ញាត (ម៉ែត្រ)', 'Allowed Radius (meters)'),
+                        suffixText: 'm',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final preset in [
+                          (65, '65m (45×75m)'),
+                          (80, '80m'),
+                          (100, '100m'),
+                          (150, '150m'),
+                        ])
+                          ActionChip(
+                            label: Text(preset.$2, style: const TextStyle(fontSize: 12)),
+                            onPressed: () => setDialogState(() => radiusCtrl.text = preset.$1.toString()),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        AppLanguage.tr('បើកការផ្ទៀងផ្ទាត់ GPS ពេលស្កេន QR', 'Enforce GPS Check on QR Scan'),
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                      ),
+                      subtitle: Text(
+                        AppLanguage.tr(
+                          'សិស្សនៅក្រៅកាំរង្វង់សាលា ឬប្រើ Fake GPS នឹងមិនអាចស្កេនបានឡើយ',
+                          'Reject scans outside campus radius or using Fake GPS',
+                        ),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      value: enforceGps,
+                      onChanged: (v) => setDialogState(() => enforceGps = v),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: isSaving ? null : () => Navigator.pop(ctx),
+                child: Text(AppLanguage.tr('បោះបង់', 'Cancel')),
+              ),
+              ElevatedButton.icon(
+                icon: isSaving
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Icon(Icons.save_rounded, size: 16),
+                label: Text(AppLanguage.tr('រក្សាទុក', 'Save')),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: isSaving
+                    ? null
+                    : () async {
+                        final lat = double.tryParse(latCtrl.text.trim());
+                        final lng = double.tryParse(lngCtrl.text.trim());
+                        final rad = int.tryParse(radiusCtrl.text.trim()) ?? 65;
+
+                        setDialogState(() => isSaving = true);
+                        final res = await CampusSettingService.updateSettings(
+                          campusName: nameCtrl.text,
+                          campusLat: lat,
+                          campusLng: lng,
+                          allowedRadiusMeters: rad,
+                          enforceGps: enforceGps,
+                        );
+                        if (!ctx.mounted) return;
+                        setDialogState(() => isSaving = false);
+
+                        if (res['success'] == true) {
+                          Navigator.pop(ctx);
+                        }
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(res['message'] as String),
+                            backgroundColor: res['success'] == true ? AppColors.success : AppColors.error,
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final sidebarBg = isDark ? const Color(0xFF0F172A) : const Color(0xFF1E293B);
-    final contentBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
+    final sidebarBg = Colors.white;
+    final contentBg = const Color(0xFFC3E2D0);
     final topBarBg = isDark ? const Color(0xFF1E293B) : Colors.white;
     final borderCol = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
     final textCol = isDark ? Colors.white : AppColors.textPrimary;
@@ -560,7 +770,10 @@ class _AdminScaffoldState extends State<AdminScaffold> {
           ClipRect(
             child: Container(
               width: sidebarWidth,
-              color: sidebarBg,
+              decoration: BoxDecoration(
+                color: sidebarBg,
+                border: Border(right: BorderSide(color: borderCol)),
+              ),
               child: Column(
               children: [
 
@@ -571,9 +784,7 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                   ),
                   decoration: BoxDecoration(
                     border: Border(
-                      bottom: BorderSide(
-                        color: isDark ? const Color(0xFF334155) : Colors.white.withValues(alpha: 0.12),
-                      ),
+                      bottom: BorderSide(color: borderCol),
                     ),
                   ),
                   alignment: Alignment.center,
@@ -585,10 +796,8 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                               width: 40,
                               height: 40,
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: isLecturer
-                                      ? [const Color(0xFF0284C7), const Color(0xFF06B6D4)]
-                                      : [AppColors.primary, const Color(0xFF6366F1)],
+                                gradient: const LinearGradient(
+                                  colors: [AppColors.primary, AppColors.primaryDark],
                                 ),
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -614,10 +823,8 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                                   width: 40,
                                   height: 40,
                                   decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: isLecturer
-                                          ? [const Color(0xFF0284C7), const Color(0xFF06B6D4)]
-                                          : [AppColors.primary, const Color(0xFF6366F1)],
+                                    gradient: const LinearGradient(
+                                      colors: [AppColors.primary, AppColors.primaryDark],
                                     ),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -645,7 +852,7 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                          color: Colors.white,
+                                          color: AppColors.textPrimary,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 15,
                                           height: 1.2,
@@ -661,7 +868,7 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                          color: Color(0xFF94A3B8),
+                                          color: AppColors.textSecondary,
                                           fontSize: 11,
                                           height: 1.2,
                                         ),
@@ -739,65 +946,7 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                   ),
                 ),
 
-                Container(
-                  padding: EdgeInsets.all(isCompact ? 10 : 14),
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
-                  ),
-                  child: isCompact
-                      ? Column(
-                          children: [
-                            IconButton(
-                              tooltip: AppLanguage.tr('ប្តូរពាក្យសម្ងាត់', 'Change Password'),
-                              icon: const Icon(Icons.key_rounded, color: Color(0xFFF59E0B), size: 19),
-                              onPressed: _showChangePasswordDialog,
-                            ),
-                            const SizedBox(height: 4),
-                            IconButton(
-                              tooltip: AppLanguage.tr('ចាកចេញ (Sign Out)', 'Sign Out'),
-                              icon: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 20),
-                              onPressed: _handleLogout,
-                            ),
-                          ],
-                        )
-                      : Column(
-                          children: [
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton.icon(
-                                onPressed: _showChangePasswordDialog,
-                                icon: const Icon(Icons.key_rounded, color: Color(0xFFF59E0B), size: 17),
-                                label: Text(
-                                  AppLanguage.tr('ប្តូរពាក្យសម្ងាត់', 'Change Password'),
-                                  style: const TextStyle(color: Color(0xFFF59E0B), fontWeight: FontWeight.bold, fontSize: 13),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton.icon(
-                                onPressed: _handleLogout,
-                                icon: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 18),
-                                label: Text(
-                                  AppLanguage.tr('ចាកចេញ (Logout)', 'Logout'),
-                                  style: const TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.bold, fontSize: 13),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(color: const Color(0xFFEF4444).withValues(alpha: 0.35)),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                ),
+                const SizedBox(height: 12),
               ],
             ),
           ),
@@ -840,91 +989,187 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                                   margin: const EdgeInsets.only(right: 10),
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF0284C7).withValues(alpha: 0.12),
+                                    color: AppColors.primary.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.tv_rounded, color: Color(0xFF0284C7), size: 16),
+                                      const Icon(Icons.tv_rounded, color: AppColors.primary, size: 16),
                                       if (!isCompact) ...[
                                         const SizedBox(width: 6),
                                         const Text(
                                           'Projector Mode Ready',
-                                          style: TextStyle(color: Color(0xFF0284C7), fontSize: 12, fontWeight: FontWeight.bold),
+                                          style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
                                         ),
                                       ],
                                     ],
                                   ),
                                 ),
 
-                              InkWell(
-                                onTap: _handleUploadAvatar,
-                                borderRadius: BorderRadius.circular(24),
-                                child: Tooltip(
-                                  message: AppLanguage.tr('ចុចដើម្បីប្តូររូបថត Profile', 'Click to change profile photo'),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Stack(
-                                          alignment: Alignment.bottomRight,
-                                          children: [
-                                            CircleAvatar(
-                                              radius: 17,
-                                              backgroundColor: isLecturer ? const Color(0xFF0284C7) : AppColors.primary,
-                                              backgroundImage: _currentUser?.avatarUrl != null && _currentUser!.avatarUrl!.isNotEmpty
-                                                  ? NetworkImage(ApiConfig.resolveImageUrl(_currentUser!.avatarUrl) ?? _currentUser!.avatarUrl!)
-                                                  : null,
-                                              child: _currentUser?.avatarUrl == null || _currentUser!.avatarUrl!.isEmpty
-                                                  ? Text(
-                                                      _currentUser?.name.isNotEmpty == true ? _currentUser!.name[0].toUpperCase() : 'A',
-                                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                                                    )
-                                                  : null,
+                              PopupMenuButton<String>(
+                                tooltip: AppLanguage.tr('ម៉ឺនុយគណនី', 'Account Menu'),
+                                offset: const Offset(0, 48),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                elevation: 8,
+                                color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                                onSelected: (value) {
+                                  switch (value) {
+                                    case 'avatar':
+                                      _handleUploadAvatar();
+                                      break;
+                                    case 'gps':
+                                      _showCampusGpsDialog();
+                                      break;
+                                    case 'password':
+                                      _showChangePasswordDialog();
+                                      break;
+                                    case 'logout':
+                                      _handleLogout();
+                                      break;
+                                  }
+                                },
+                                itemBuilder: (ctx) {
+                                  final canSetGps = _currentUser?.role == 'admin' || _currentUser?.role == 'sub_admin';
+                                  return [
+                                    PopupMenuItem<String>(
+                                      value: 'avatar',
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primary.withValues(alpha: 0.1),
+                                              borderRadius: BorderRadius.circular(8),
                                             ),
+                                            child: const Icon(Icons.camera_alt_outlined, size: 18, color: AppColors.primary),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Text(
+                                            AppLanguage.tr('ប្តូររូបថត Profile', 'Change Profile Photo'),
+                                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textCol),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    if (canSetGps)
+                                      PopupMenuItem<String>(
+                                        value: 'gps',
+                                        child: Row(
+                                          children: [
                                             Container(
-                                              padding: const EdgeInsets.all(2),
+                                              padding: const EdgeInsets.all(6),
                                               decoration: BoxDecoration(
-                                                color: topBarBg,
-                                                shape: BoxShape.circle,
+                                                color: const Color(0xFF0EA5E9).withValues(alpha: 0.12),
+                                                borderRadius: BorderRadius.circular(8),
                                               ),
-                                              child: const Icon(Icons.camera_alt_rounded, size: 10, color: AppColors.primary),
+                                              child: const Icon(Icons.location_on_outlined, size: 18, color: Color(0xFF0EA5E9)),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Text(
+                                              AppLanguage.tr('កំណត់ GPS សាលា', 'Campus GPS Settings'),
+                                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textCol),
                                             ),
                                           ],
                                         ),
-                                        if (!isCompact) ...[
+                                      ),
+                                    PopupMenuItem<String>(
+                                      value: 'password',
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: const Icon(Icons.key_rounded, size: 18, color: Color(0xFFF59E0B)),
+                                          ),
                                           const SizedBox(width: 10),
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                _currentUser?.name ?? (isLecturer ? 'សាស្រ្តាចារ្យ' : 'អ្នកគ្រប់គ្រង'),
-                                                style: TextStyle(color: textCol, fontSize: 13, fontWeight: FontWeight.bold),
-                                              ),
-                                              Text(
-                                                isLecturer
-                                                    ? 'គ្រូបង្រៀន (Lecturer)'
-                                                    : (_currentUser?.isSubAdmin == true
-                                                        ? 'ការិយាល័យសិក្សា (Sub-Admin)'
-                                                        : 'Master Admin'),
-                                                style: TextStyle(
-                                                  color: isLecturer
-                                                      ? const Color(0xFF0284C7)
-                                                      : (_currentUser?.isSubAdmin == true
-                                                          ? const Color(0xFF10B981)
-                                                          : AppColors.primary),
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
+                                          Text(
+                                            AppLanguage.tr('ប្តូរពាក្យសម្ងាត់', 'Change Password'),
+                                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textCol),
                                           ),
                                         ],
-                                      ],
+                                      ),
                                     ),
+                                    const PopupMenuDivider(),
+                                    PopupMenuItem<String>(
+                                      value: 'logout',
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: const Icon(Icons.logout_rounded, size: 18, color: Color(0xFFEF4444)),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Text(
+                                            AppLanguage.tr('ចាកចេញ (Logout)', 'Logout'),
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFFEF4444),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ];
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 17,
+                                        backgroundColor: AppColors.primary,
+                                        backgroundImage: _currentUser?.avatarUrl != null && _currentUser!.avatarUrl!.isNotEmpty
+                                            ? NetworkImage(ApiConfig.resolveImageUrl(_currentUser!.avatarUrl) ?? _currentUser!.avatarUrl!)
+                                            : null,
+                                        child: _currentUser?.avatarUrl == null || _currentUser!.avatarUrl!.isEmpty
+                                            ? Text(
+                                                _currentUser?.name.isNotEmpty == true ? _currentUser!.name[0].toUpperCase() : 'A',
+                                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                              )
+                                            : null,
+                                      ),
+                                      if (!isCompact) ...[
+                                        const SizedBox(width: 10),
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              _currentUser?.name ?? (isLecturer ? 'សាស្រ្តាចារ្យ' : 'អ្នកគ្រប់គ្រង'),
+                                              style: TextStyle(color: textCol, fontSize: 13, fontWeight: FontWeight.bold),
+                                            ),
+                                            Text(
+                                              isLecturer
+                                                  ? 'គ្រូបង្រៀន (Lecturer)'
+                                                  : (_currentUser?.isSubAdmin == true
+                                                      ? 'ការិយាល័យសិក្សា (Sub-Admin)'
+                                                      : 'Master Admin'),
+                                              style: const TextStyle(
+                                                color: AppColors.primary,
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                          size: 18,
+                                          color: isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary,
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                 ),
                               ),
@@ -968,13 +1213,13 @@ class _AdminScaffoldState extends State<AdminScaffold> {
             ? Center(
                 child: Icon(
                   icon,
-                  color: isActive ? Colors.white : const Color(0xFFCBD5E1),
+                  color: isActive ? Colors.white : AppColors.textSecondary,
                   size: 20,
                 ),
               )
             : Row(
                 children: [
-                  Icon(icon, color: isActive ? Colors.white : const Color(0xFFCBD5E1), size: 20),
+                  Icon(icon, color: isActive ? Colors.white : AppColors.textSecondary, size: 20),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -982,9 +1227,9 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: isActive ? Colors.white : const Color(0xFFCBD5E1),
+                        color: isActive ? Colors.white : AppColors.textPrimary,
                         fontSize: 14,
-                        fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -1036,14 +1281,14 @@ class _AdminScaffoldState extends State<AdminScaffold> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: isReportRoute ? AppColors.primary.withValues(alpha: 0.18) : Colors.transparent,
+              color: isReportRoute ? AppColors.primary.withValues(alpha: 0.12) : Colors.transparent,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.bar_chart_rounded,
-                  color: isReportRoute ? Colors.white : const Color(0xFFCBD5E1),
+                  color: isReportRoute ? AppColors.primary : AppColors.textSecondary,
                   size: 20,
                 ),
                 const SizedBox(width: 12),
@@ -1053,15 +1298,15 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: isReportRoute ? Colors.white : const Color(0xFFCBD5E1),
+                      color: isReportRoute ? AppColors.primary : AppColors.textPrimary,
                       fontSize: 14,
-                      fontWeight: isReportRoute ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isReportRoute ? FontWeight.bold : FontWeight.w500,
                     ),
                   ),
                 ),
                 Icon(
                   _reportsExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                  color: const Color(0xFF94A3B8),
+                  color: AppColors.textSecondary,
                   size: 20,
                 ),
               ],

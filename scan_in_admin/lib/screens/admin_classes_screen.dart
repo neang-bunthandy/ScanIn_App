@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import '../core/app_colors.dart';
 import '../core/app_language.dart';
 import '../core/app_routes.dart';
@@ -1689,6 +1690,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                   );
                 }
 
+                final dialogScrollCtrl = ScrollController();
                 return StatefulBuilder(
                   builder: (sCtx, setDlgState) {
                     return Column(
@@ -1719,8 +1721,10 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                     ),
                     Expanded(
                       child: Scrollbar(
+                        controller: dialogScrollCtrl,
                         thumbVisibility: true,
                         child: SingleChildScrollView(
+                          controller: dialogScrollCtrl,
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: DataTable(
@@ -2409,7 +2413,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                                              icon: const Icon(Icons.tv_rounded, size: 16),
                                              label: Text(AppLanguage.tr('បញ្ចាំង QR', 'Project QR')),
                                              style: ElevatedButton.styleFrom(
-                                               backgroundColor: const Color(0xFF0284C7),
+                                               backgroundColor: AppColors.primary,
                                                foregroundColor: Colors.white,
                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -2846,55 +2850,34 @@ class _ProjectorDialogState extends State<_ProjectorDialog> {
                                 ),
                               )
                             else
-                              Container(
-                                width: 220,
-                                height: 220,
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: const Color(0xFF0F172A), width: 3),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        _buildQrCorner(),
-                                        _buildQrCorner(),
-                                      ],
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  QrImageView(
+                                    data: _currentToken,
+                                    version: QrVersions.auto,
+                                    size: 210,
+                                    backgroundColor: Colors.white,
+                                    eyeStyle: const QrEyeStyle(
+                                      eyeShape: QrEyeShape.square,
+                                      color: Color(0xFF0F172A),
                                     ),
-                                    Column(
-                                      children: [
-                                        const Icon(Icons.qr_code_2_rounded, size: 74, color: Color(0xFF0F172A)),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          _currentToken,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontFamily: 'monospace',
-                                            fontSize: 11,
-                                            color: Color(0xFF0F172A),
-                                          ),
-                                        ),
-                                      ],
+                                    dataModuleStyle: const QrDataModuleStyle(
+                                      dataModuleShape: QrDataModuleShape.square,
+                                      color: Color(0xFF0F172A),
                                     ),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        _buildQrCorner(),
-                                        Container(
-                                          width: 20,
-                                          height: 20,
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFF0284C7),
-                                            borderRadius: BorderRadius.circular(4),
-                                          ),
-                                        ),
-                                      ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    _currentToken,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'monospace',
+                                      fontSize: 12,
+                                      color: Color(0xFF0F172A),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                           ],
                         ),
@@ -2980,24 +2963,6 @@ class _ProjectorDialogState extends State<_ProjectorDialog> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQrCorner() {
-    return Container(
-      width: 44,
-      height: 44,
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFF0F172A), width: 4),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFF0F172A),
-          borderRadius: BorderRadius.circular(3),
         ),
       ),
     );

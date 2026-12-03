@@ -66,7 +66,7 @@ III. មុខងារសម្រាប់គ្រូបង្រៀន (Lect
      Pause/Resume) អមដោយផ្ទាំង **Live Check-in Feed (Auto-Refresh រៀងរាល់ ៣ វិនាទី)**។
 
 ៣. ការគ្រប់គ្រង និងកែប្រែវត្តមានសិស្ស (Manual Update & Export):
-   - កែប្រែស្ថានភាពវត្តមានសិស្សដោយផ្ទាល់ (`Present`, `Late`, `Absent`, `Reset`) ជាមួយ Note
+   - កែប្រែស្ថានភាពវត្តមានសិស្សដោយផ្ទាល់ (`Present`, `Late`, `Absent`, `Excused / មានច្បាប់`, `Reset`) ជាមួយ Note
      ទាំងលើ Mobile App (`class_detail_screen`, `attendance_list_screen`) និង Web (`admin_attendances_screen`)។
    - ទាញយករបាយការណ៍វត្តមានជា **Excel (.csv UTF-8 BOM)** ឬ **Print / Save as PDF** ។
 
@@ -76,7 +76,7 @@ IV. មុខងារសម្រាប់ផ្នែកគ្រប់គ្�
 ១. ការបែងចែកសិទ្ធិ ៣ កម្រិតលើ Web (Strict Role Guard):
    - **Master Admin (`admin`) ៖** សិទ្ធិពេញលេញ ១០០% រួមទាំងការគ្រប់គ្រង Sub-Admin។
    - **Sub-Admin (`sub_admin`) ៖** គ្រប់គ្រងគ្រូ, សិស្ស, ថ្នាក់រៀន, វត្តមាន និងរបាយការណ៍ (គ្មានសិទ្ធិប៉ះពាល់ Master Admin)។
-   - **Top-Right Profile & Interactive Crop ៖** ឈ្មោះ និង Avatar នៅជ្រុងខាងស្ដាំខាងលើ អាចចុច Upload & Crop/Zoom រូបភាព Profile ផ្ទាល់ ព្រមទាំងប៊ូតុង Change Password & Logout នៅខាងក្រោម Sidebar។
+   - **Top-Right Profile Dropdown Menu (`admin_scaffold.dart`) ៖** ចុចលើឈ្មោះ/Avatar នៅជ្រុងខាងស្ដាំខាងលើ ដើម្បីបើក Dropdown Menu រួមមាន៖ ប្តូររូបថត Profile (Interactive Crop/Zoom), កំណត់ GPS សាលា (សម្រាប់ Admin/Sub-Admin), ប្តូរពាក្យសម្ងាត់ និង ចាកចេញ (Logout)។
 
 ២. គ្រប់គ្រងសិស្ស/និស្សិត (`admin_students_screen.dart`):
    - គាំទ្រឈ្មោះ ២ ភាសា (ខ្មែរ + ឡាតាំង), ភេទ, ថ្ងៃខែឆ្នាំកំណើត, ដេប៉ាតឺម៉ង់, ជំនាន់, ឆ្នាំចូលរៀន, ឆ្នាំទី (១-៤) និងស្ថានភាព (`active`, `graduated`, `inactive`)។
@@ -93,8 +93,8 @@ IV. មុខងារសម្រាប់ផ្នែកគ្រប់គ្�
    - គាំទ្រ Live Search Bar, Filter និង Grouped Class Sessions ។
 
 ៥. វត្តមាន, GPS Geofencing & របាយការណ៍ (`admin_attendances_screen.dart`, `admin_student_stats_screen.dart`):
-   - **កំណត់ GPS សាលា (Campus GPS Settings) ៖** Paste `Lat, Lng` ពី Google Maps, កំណត់កាំរង្វង់ (`allowed_radius_meters`), និងបើក/បិទ `enforce_gps`។
-   - បង្ហាញផ្លាកវិធីស្កេន (`QR` / `Face ID`) និងចម្ងាយ (`📍 Xm`) ក្នុងតារាងវត្តមាន។
+   - **កំណត់ GPS សាលា (Campus GPS Settings ក្នុង Profile Dropdown) ៖** Paste `Lat, Lng` ពី Google Maps, កំណត់កាំរង្វង់ (`allowed_radius_meters`), និងបើក/បិទ `enforce_gps`។
+   - កែប្រែស្ថានភាពវត្តមាន (`Present`, `Late`, `Absent`, `មានច្បាប់ / Excused`), បង្ហាញផ្លាកវិធីស្កេន (`QR` / `Face ID`) និងចម្ងាយ (`📍 Xm`) ក្នុងតារាងវត្តមាន។
    - **Export Excel (`.csv` UTF-8 BOM) & Print/PDF A4** គាំទ្រអក្សរខ្មែរ ១០០%។
    - **របាយការណ៍ស្ថិតិនិស្សិត ៖** សង្ខេបចំនួននិស្សិតតាមឆ្នាំចូលរៀន, ដេប៉ាតឺម៉ង់, ជំនាន់ និងស្ថានភាព។
 
@@ -102,9 +102,9 @@ IV. មុខងារសម្រាប់ផ្នែកគ្រប់គ្�
 V. ស្ថាបត្យកម្មបច្ចេកវិទ្យា (Tech Stack, Endpoints & Database)
 --------------------------------------------------------------------------------
 1. Frontend Mobile: Flutter (Dart) — `scan_in` (Android & iOS)
-   Packages: `http`, `shared_preferences`, `image_picker`, `geolocator`, `local_auth`
+   Packages: `http`, `shared_preferences`, `image_picker`, `geolocator`, `local_auth`, `mobile_scanner`, `qr_flutter`
 2. Frontend Web Admin: Flutter for Web (Dart) — `scan_in_admin`
-   Packages: `http`, `shared_preferences`, `web`, `excel`
+   Packages: `http`, `shared_preferences`, `web`, `excel`, `qr_flutter`
 3. Backend Server: Laravel 12 (PHP) + Sanctum Token Auth (`scan_in_backend`)
    - Auth & Profile: `POST /api/login`, `GET /api/me`, `POST /api/logout`,
      `POST /api/user/change-password`, `POST /api/profile/avatar`, `GET /api/avatars/{filename}`
@@ -128,13 +128,13 @@ V. ស្ថាបត្យកម្មបច្ចេកវិទ្យា (Tec
    - `classes`: `id`, `user_id`, `subject_name`, `subject_code`, `department`, `generation`, `year_level`,
      `room`, `day_of_week`, `time`, `class_date`, `semester`, `academic_year`, `student_count`,
      `completed_sessions`, `total_sessions`, `is_qr_active`, `qr_token`, `created_at`, `updated_at`
-   - `attendances`: `id`, `class_id`, `user_id`, `status` (`present`/`late`/`absent`),
+   - `attendances`: `id`, `class_id`, `user_id`, `status` (`present`/`late`/`absent`/`excused`),
      `check_in_method` (`qr`/`face_id`), `date`, `scanned_at`, `note`,
      `scan_lat`, `scan_lng`, `distance_meters`, `created_at`, `updated_at`
    - `campus_settings`: `id`, `campus_name`, `campus_lat`, `campus_lng`,
      `allowed_radius_meters`, `enforce_gps`, `allow_face_id_checkin`, `created_at`, `updated_at`
 
 ================================================================================
-កាលបរិច្ឆេទធ្វើបច្ចុប្បន្នភាព៖ 27 វិច្ឆិកា 2026
+កាលបរិច្ឆេទធ្វើបច្ចុប្បន្នភាព៖ 02 ធ្នូ 2026
 ScanIn Attendance System - រក្សាសិទ្ធិគ្រប់យ៉ាង
 ================================================================================

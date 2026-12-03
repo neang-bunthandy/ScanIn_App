@@ -32,16 +32,13 @@ class ScanInAdminApp extends StatelessWidget {
       title: 'ScanIn Web Admin',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme.copyWith(
-        scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+        scaffoldBackgroundColor: const Color(0xFFC3E2D0),
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.primary,
           primary: AppColors.primary,
         ),
       ),
-      darkTheme: AppTheme.darkTheme.copyWith(
-        scaffoldBackgroundColor: const Color(0xFF0F172A),
-      ),
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.light,
       initialRoute: initialRoute,
       routes: AppRoutes.routes,
     );

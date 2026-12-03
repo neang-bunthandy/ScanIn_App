@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/app_colors.dart';
 import '../../core/app_language.dart';
 import '../../models/class_model.dart';
@@ -258,79 +259,18 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildQrCorner(),
-                              _buildQrCorner(),
-                            ],
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              _buildQrDot(),
-                              _buildQrDot(),
-                              _buildQrDot(),
-                              _buildQrDot(),
-                              _buildQrDot(),
-                            ],
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              _buildQrDot(),
-                              _buildQrDot(),
-                              _buildQrDot(),
-                              _buildQrDot(),
-                              _buildQrDot(),
-                            ],
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildQrCorner(),
-                              Container(
-                                width: 56,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  color: Colors.blue.shade50,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Icon(
-                                  Icons.qr_code_2_rounded,
-                                  color: AppColors.primary,
-                                  size: 40,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.15),
-                              blurRadius: 10,
-                            ),
-                          ],
+                      QrImageView(
+                        data: _currentToken,
+                        version: QrVersions.auto,
+                        size: 266,
+                        backgroundColor: Colors.white,
+                        eyeStyle: const QrEyeStyle(
+                          eyeShape: QrEyeShape.square,
+                          color: AppColors.textPrimary,
                         ),
-                        child: const CircleAvatar(
-                          radius: 22,
-                          backgroundColor: AppColors.primary,
-                          child: Icon(
-                            Icons.school_rounded,
-                            color: Colors.white,
-                            size: 24,
-                          ),
+                        dataModuleStyle: const QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.square,
+                          color: AppColors.textPrimary,
                         ),
                       ),
 
@@ -604,33 +544,4 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
     ),
   );
 }
-
-  Widget _buildQrCorner() {
-    return Container(
-      width: 56,
-      height: 56,
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.textPrimary, width: 5),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.textPrimary,
-          borderRadius: BorderRadius.circular(4),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQrDot() {
-    return Container(
-      width: 12,
-      height: 12,
-      decoration: BoxDecoration(
-        color: AppColors.textPrimary,
-        borderRadius: BorderRadius.circular(3),
-      ),
-    );
-  }
 }
