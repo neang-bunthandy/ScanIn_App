@@ -99,6 +99,11 @@ class ClassController extends Controller
                 (int)($sessionCounts[$c->id] ?? 0)
             );
 
+            if ($c->is_qr_active && $c->isSessionEnded()) {
+                $c->is_qr_active = false;
+                $c->save();
+            }
+
             return [
                 'id' => $c->id,
                 'lecturer_id' => $c->user_id,
@@ -247,6 +252,34 @@ class ClassController extends Controller
             'is_qr_active' => 'required|boolean',
             'qr_token' => 'nullable|string',
         ]);
+
+        if ($request->boolean('is_qr_active')) {
+            if (!empty($class->class_date) && \Carbon\Carbon::parse($class->class_date)->startOfDay()->lt(\Carbon\Carbon::today())) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'ថ្នាក់រៀននេះផុតថ្ងៃកំណត់ហើយ មិនអាចបើក QR សម្រាប់ស្កេនបានទៀតទេ!',
+                ], 422);
+            }
+
+            if ($class->isSessionEnded()) {
+                if ($class->is_qr_active) {
+                    $class->is_qr_active = false;
+                    $class->save();
+                }
+                return response()->json([
+                    'status' => false,
+                    'message' => 'ម៉ោងរៀនសម្រាប់ថ្នាក់នេះបានបញ្ចប់ហើយ (' . $class->time . ') មិនអាចបើក QR សម្រាប់ស្កេនបានទៀតទេ!',
+                ], 422);
+            }
+
+            $earlyMessage = $class->tooEarlyMessage(null, 15);
+            if ($earlyMessage !== null) {
+                return response()->json([
+                    'status' => false,
+                    'message' => $earlyMessage,
+                ], 422);
+            }
+        }
 
         $class->is_qr_active = $request->is_qr_active;
 

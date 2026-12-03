@@ -50,6 +50,8 @@ II. មុខងារសម្រាប់សិស្ស / និស្សិ�
      * ប្រើនៅពេលគ្រូបើក QR យឺត ឬសិស្សកំពុងនៅក្នុងបរិវេណសាលា (ឧ. នៅកង់ទីន)។
      * ផ្ទៀងផ្ទាត់ Face ID / Biometric (`local_auth`) + GPS Geofencing + Device ID ភ្លាមៗ។
 
+   - ទាញយកការកំណត់រង្វង់ GPS សាលា (`GET /api/campus-settings`) មកបង្ហាញផ្ទាំង **ស្ថានភាពទីតាំង GPS & ផែនទីរង្វង់សាលា (`មើលទីតាំង` ដោយប្រើ `flutter_map` + OpenStreetMap)** ក្នុងទំព័រព័ត៌មានថ្នាក់រៀន ដើម្បីឱ្យសិស្សដឹងថាខ្លួននៅក្នុងឬក្រៅរង្វង់អនុញ្ញាត។
+
 ៤. ប្រវត្តិវត្តមានផ្ទាល់ខ្លួន (Attendance History):
    - មើលកំណត់ត្រាវត្តមានទាំងអស់តាមកាលបរិច្ឆេទ មុខវិជ្ជា ម៉ោងស្កេន ស្ថានភាព និង Note។
 
@@ -64,6 +66,8 @@ III. មុខងារសម្រាប់គ្រូបង្រៀន (Lect
 ២. ការបញ្ចាំង Dynamic QR Code & Projector Mode (Web & Mobile):
    - Projector Mode (Web): ប្លង់ ២ ជួរឈរ បង្ហាញ QR Code ទំហំធំ (Countdown ៤ នាទី, Regenerate,
      Pause/Resume) អមដោយផ្ទាំង **Live Check-in Feed (Auto-Refresh រៀងរាល់ ៣ វិនាទី)**។
+
+   - ផ្ទៀងផ្ទាត់ថ្ងៃរៀន និងម៉ោងរៀនជាក់ស្ដែង (`Asia/Phnom_Penh`): អាចបើក QR ឬស្កេនបានចន្លោះ **១៥ នាទីមុនម៉ោងចូលរៀន រហូតដល់ម៉ោងបញ្ចប់ថ្នាក់** បើផុតថ្ងៃឬផុតម៉ោងប្រព័ន្ធបិទស្វ័យប្រវត្តិ (`ផុតថ្ងៃរៀន` / `ផុតម៉ោងរៀន`)។
 
 ៣. ការគ្រប់គ្រង និងកែប្រែវត្តមានសិស្ស (Manual Update & Export):
    - កែប្រែស្ថានភាពវត្តមានសិស្សដោយផ្ទាល់ (`Present`, `Late`, `Absent`, `Excused / មានច្បាប់`, `Reset`) ជាមួយ Note
@@ -102,7 +106,7 @@ IV. មុខងារសម្រាប់ផ្នែកគ្រប់គ្�
 V. ស្ថាបត្យកម្មបច្ចេកវិទ្យា (Tech Stack, Endpoints & Database)
 --------------------------------------------------------------------------------
 1. Frontend Mobile: Flutter (Dart) — `scan_in` (Android & iOS)
-   Packages: `http`, `shared_preferences`, `image_picker`, `geolocator`, `local_auth`, `mobile_scanner`, `qr_flutter`
+   Packages: `http`, `shared_preferences`, `image_picker`, `geolocator`, `local_auth`, `mobile_scanner`, `qr_flutter`, `flutter_map`, `latlong2`
 2. Frontend Web Admin: Flutter for Web (Dart) — `scan_in_admin`
    Packages: `http`, `shared_preferences`, `web`, `excel`, `qr_flutter`
 3. Backend Server: Laravel 12 (PHP) + Sanctum Token Auth (`scan_in_backend`)
@@ -135,6 +139,6 @@ V. ស្ថាបត្យកម្មបច្ចេកវិទ្យា (Tec
      `allowed_radius_meters`, `enforce_gps`, `allow_face_id_checkin`, `created_at`, `updated_at`
 
 ================================================================================
-កាលបរិច្ឆេទធ្វើបច្ចុប្បន្នភាព៖ 02 ធ្នូ 2026
+កាលបរិច្ឆេទធ្វើបច្ចុប្បន្នភាព៖ 03 ធ្នូ 2026
 ScanIn Attendance System - រក្សាសិទ្ធិគ្រប់យ៉ាង
 ================================================================================

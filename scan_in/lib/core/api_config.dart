@@ -71,4 +71,5 @@ class ApiConfig {
   static String get scanAttendanceUrl => '$baseUrl/attendances/scan';
   static String get faceCheckInUrl => '$baseUrl/attendances/face-checkin';
   static String get studentAttendancesUrl => '$baseUrl/student/attendances';
+  static String get campusSettingsUrl => '$baseUrl/campus-settings';
 }

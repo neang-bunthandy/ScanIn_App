@@ -55,8 +55,6 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
     final lecturer = widget.lecturer;
     final classes = widget.classes;
     final attendances = widget.attendances;
-    final classQrActive = widget.classQrActive;
-    final onShowQr = widget.onShowQr;
     final onGoToAttendanceTab = widget.onGoToAttendanceTab;
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -64,13 +62,6 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
     final borderCol = isDark ? const Color(0xFF334155) : AppColors.border;
     final textCol = isDark ? Colors.white : AppColors.textPrimary;
     final subTextCol = isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
-
-    final ClassModel? defaultClass = classes.isEmpty
-        ? null
-        : classes.firstWhere(
-            (c) => (classQrActive[c.id] ?? false),
-            orElse: () => classes.first,
-          );
 
     final Set<String> uniqueCourseCodes = {};
     int totalStudents = 0;
@@ -82,11 +73,6 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
       }
     }
     final int uniqueClassesCount = uniqueCourseCodes.length;
-
-    int activeQrCount = 0;
-    for (var active in classQrActive.values) {
-      if (active) activeQrCount++;
-    }
 
     final int totalAttendances = attendances.length;
     final int presentAttendances = attendances.where((a) => a.isPresent || a.isLate).length;
@@ -179,102 +165,6 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                   ),
                 ),
               ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryDark],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.28),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  if (defaultClass != null) {
-                    onShowQr(defaultClass);
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          AppLanguage.tr(
-                            'សាលាមិនទាន់បានចាត់តាំងថ្នាក់បង្រៀនជូនលោកគ្រូនៅឡើយទេ',
-                            'No teaching classes assigned by Admin yet',
-                          ),
-                        ),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  }
-                },
-                borderRadius: BorderRadius.circular(18),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.qr_code_scanner_rounded,
-                          color: Colors.white,
-                          size: 30,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              AppLanguage.tr('បង្ហាញ QR កត់វត្តមាន', 'Show Attendance QR Code'),
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                                letterSpacing: 0.2,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              activeQrCount > 0
-                                  ? (AppLanguage.tr('កំពុងបើក QR សម្រាប់ $activeQrCount ថ្នាក់ (ចុចមើល)', 'Active QR for $activeQrCount classes (tap to view)'))
-                                  : AppLanguage.tr('ចុចដើម្បីបង្ហាញ QR សម្រាប់និស្សិតស្កេន', 'Tap to show QR code for students to scan'),
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.white.withValues(alpha: 0.85),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        size: 16,
-                        color: Colors.white,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ),
           ),
 
@@ -707,17 +597,17 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                 ),
 
                 InkWell(
-                  onTap: () => widget.onToggleQr(c),
+                  onTap: !c.canOpenOrScanNow ? null : () => widget.onToggleQr(c),
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isQrActive
+                      color: (c.canOpenOrScanNow && isQrActive)
                           ? (isDark ? const Color(0xFF16A34A).withValues(alpha: 0.2) : const Color(0xFFF0FDF4))
                           : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: isQrActive
+                        color: (c.canOpenOrScanNow && isQrActive)
                             ? (isDark ? const Color(0xFF16A34A).withValues(alpha: 0.4) : const Color(0xFFBBF7D0))
                             : (isDark ? const Color(0xFF475569) : Colors.grey.shade300),
                       ),
@@ -728,15 +618,21 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                         Icon(
                           Icons.circle,
                           size: 7,
-                          color: isQrActive ? const Color(0xFF16A34A) : Colors.grey,
+                          color: (c.canOpenOrScanNow && isQrActive) ? const Color(0xFF16A34A) : Colors.grey,
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          isQrActive ? AppLanguage.tr('បើក QR', 'Active QR') : AppLanguage.tr('បិទ QR', 'Inactive QR'),
+                          c.isPastDate
+                              ? AppLanguage.tr('ផុតថ្ងៃរៀន', 'Expired')
+                              : c.isEndedToday
+                                  ? AppLanguage.tr('ផុតម៉ោងរៀន', 'Time Ended')
+                                  : !c.canOpenOrScanNow
+                                      ? AppLanguage.tr('មិនទាន់ដល់ម៉ោង', 'Upcoming')
+                                      : (isQrActive ? AppLanguage.tr('បើក QR', 'Active QR') : AppLanguage.tr('បិទ QR', 'Inactive QR')),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: isQrActive ? const Color(0xFF16A34A) : subTextCol,
+                            color: (c.canOpenOrScanNow && isQrActive) ? const Color(0xFF16A34A) : subTextCol,
                           ),
                         ),
                       ],
@@ -749,7 +645,7 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   onSelected: (val) {
-                    if (val == 'fullscreen_qr') {
+                    if (val == 'fullscreen_qr' && c.canOpenOrScanNow) {
                       final activeClass = c.copyWith(isQrActive: isQrActive);
                       Navigator.push<bool>(
                         context,
@@ -771,8 +667,9 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                     }
                   },
                   itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: 'fullscreen_qr',
+                    if (c.canOpenOrScanNow)
+                      PopupMenuItem(
+                        value: 'fullscreen_qr',
                       child: Row(
                         children: [
                           const Icon(Icons.fullscreen_rounded, size: 18, color: AppColors.primary),
@@ -889,9 +786,22 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
 
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () => widget.onShowQr(c),
-                    icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-                    label: Text(AppLanguage.tr('បង្ហាញ QR', 'Show QR')),
+                    onPressed: !c.canOpenOrScanNow ? null : () => widget.onShowQr(c),
+                    icon: Icon(
+                      c.isPastSession
+                          ? Icons.event_busy_rounded
+                          : (!c.canOpenOrScanNow ? Icons.schedule_rounded : Icons.qr_code_2_rounded),
+                      size: 18,
+                    ),
+                    label: Text(
+                      c.isPastDate
+                          ? AppLanguage.tr('ផុតថ្ងៃរៀន', 'Expired')
+                          : c.isEndedToday
+                              ? AppLanguage.tr('ផុតម៉ោងរៀន', 'Time Ended')
+                              : !c.canOpenOrScanNow
+                                  ? AppLanguage.tr('មិនទាន់ដល់ម៉ោង', 'Upcoming')
+                                  : AppLanguage.tr('បង្ហាញ QR', 'Show QR'),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isQrActive ? AppColors.primary : const Color(0xFF0F766E),
                       foregroundColor: Colors.white,

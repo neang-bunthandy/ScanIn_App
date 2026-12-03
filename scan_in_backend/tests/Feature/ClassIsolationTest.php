@@ -80,6 +80,20 @@ class ClassIsolationTest extends TestCase
             ->assertStatus(200);
         $this->actingAs($dara)->postJson("/api/classes/{$daraClass->id}/toggle-qr", ['is_qr_active' => true])
             ->assertStatus(200);
+
+        $pastClass = ClassModel::create([
+            'user_id' => $dara->id,
+            'subject_name' => 'Past Subject',
+            'subject_code' => 'PAST01',
+            'room' => 'R103',
+            'class_date' => now()->subDay()->toDateString(),
+            'qr_token' => 'TOKEN-PAST-1',
+            'is_qr_active' => false,
+        ]);
+
+        $this->actingAs($dara)->postJson("/api/classes/{$pastClass->id}/toggle-qr", ['is_qr_active' => true])
+            ->assertStatus(422)
+            ->assertJson(['status' => false]);
     }
 
     public function test_admin_can_create_class_with_class_date_and_filter_by_date(): void

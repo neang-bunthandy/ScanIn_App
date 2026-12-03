@@ -1394,6 +1394,9 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final session = grouped.sessions[index];
+                    final isPast = session.isPastSession;
+                    final isUpcomingLocked = !isPast && !session.canOpenOrScanNow;
+                    final isLocked = isPast || isUpcomingLocked;
                     final dateLabel = (session.classDate != null && session.classDate!.isNotEmpty)
                         ? session.classDate!
                         : (session.dayOfWeek.isNotEmpty ? session.dayOfWeek : '-');
@@ -1401,7 +1404,9 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                     return Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                        color: isLocked
+                            ? (isDark ? const Color(0xFF0F172A).withValues(alpha: 0.5) : const Color(0xFFF1F5F9))
+                            : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC)),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: borderCol),
                       ),
@@ -1410,12 +1415,18 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.1),
+                              color: isLocked
+                                  ? Colors.grey.withValues(alpha: 0.15)
+                                  : AppColors.primary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               '#${index + 1}',
-                              style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary, fontSize: 12),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: isLocked ? subTextCol : AppColors.primary,
+                                fontSize: 12,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -1425,11 +1436,15 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                               children: [
                                 Row(
                                   children: [
-                                    Icon(Icons.calendar_today_rounded, size: 13, color: textCol),
+                                    Icon(Icons.calendar_today_rounded, size: 13, color: isLocked ? subTextCol : textCol),
                                     const SizedBox(width: 5),
                                     Text(
                                       dateLabel,
-                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: textCol),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                        color: isLocked ? subTextCol : textCol,
+                                      ),
                                     ),
                                     if (session.dayOfWeek.isNotEmpty) ...[
                                       const SizedBox(width: 6),
@@ -1445,21 +1460,35 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                                     Text(session.time, style: TextStyle(fontSize: 11, color: subTextCol)),
                                     const SizedBox(width: 8),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                       decoration: BoxDecoration(
-                                        color: session.isQrActive
-                                            ? const Color(0xFF16A34A).withValues(alpha: 0.15)
-                                            : const Color(0xFFDC2626).withValues(alpha: 0.15),
+                                        color: isPast
+                                            ? const Color(0xFF64748B).withValues(alpha: 0.15)
+                                            : isUpcomingLocked
+                                                ? const Color(0xFF0284C7).withValues(alpha: 0.12)
+                                                : (session.isQrActive
+                                                    ? const Color(0xFF16A34A).withValues(alpha: 0.15)
+                                                    : const Color(0xFFDC2626).withValues(alpha: 0.15)),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
-                                        session.isQrActive
-                                            ? AppLanguage.tr('● QR បើក', '● Active')
-                                            : AppLanguage.tr('○ QR បិទ', '○ Closed'),
+                                        session.isPastDate
+                                            ? AppLanguage.tr('ផុតថ្ងៃរៀន', 'Expired')
+                                            : session.isEndedToday
+                                                ? AppLanguage.tr('ផុតម៉ោងរៀន', 'Time Ended')
+                                                : isUpcomingLocked
+                                                    ? AppLanguage.tr('មិនទាន់ដល់ម៉ោង', 'Upcoming')
+                                                    : (session.isQrActive
+                                                        ? AppLanguage.tr('● QR បើក', '● Active')
+                                                        : AppLanguage.tr('○ QR បិទ', '○ Closed')),
                                         style: TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
-                                          color: session.isQrActive ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+                                          color: isPast
+                                              ? const Color(0xFF64748B)
+                                              : isUpcomingLocked
+                                                  ? const Color(0xFF0284C7)
+                                                  : (session.isQrActive ? const Color(0xFF16A34A) : const Color(0xFFDC2626)),
                                         ),
                                       ),
                                     ),
@@ -1469,14 +1498,40 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                             ),
                           ),
 
-                          IconButton(
-                            tooltip: AppLanguage.tr('បញ្ចាំង QR', 'Project QR'),
-                            icon: const Icon(Icons.tv_rounded, size: 20, color: Color(0xFF0284C7)),
-                            onPressed: () {
-                              Navigator.pop(dCtx);
-                              _openProjectorModal(session);
-                            },
-                          ),
+                          if (isLocked)
+                            Tooltip(
+                              message: session.isPastDate
+                                  ? AppLanguage.tr(
+                                      'ផុតថ្ងៃរៀនហើយ មិនអាចបើក QR សម្រាប់ស្កេនបានទៀតទេ',
+                                      'Class date has passed - QR scanning disabled',
+                                    )
+                                  : session.isEndedToday
+                                      ? AppLanguage.tr(
+                                          'ម៉ោងរៀនបានបញ្ចប់ហើយ (${session.time}) មិនអាចបើក QR បានទៀតទេ',
+                                          'Session ended (${session.time}) - QR disabled',
+                                        )
+                                      : AppLanguage.tr(
+                                          'មិនទាន់ដល់ម៉ោងរៀនទេ (អាចបើក QR មុនម៉ោងចូលរៀន ១៥ នាទី)',
+                                          'Opens 15 minutes before class start time',
+                                        ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                child: Icon(
+                                  isPast ? Icons.tv_off_rounded : Icons.schedule_rounded,
+                                  size: 20,
+                                  color: Colors.grey.shade400,
+                                ),
+                              ),
+                            )
+                          else
+                            IconButton(
+                              tooltip: AppLanguage.tr('បញ្ចាំង QR', 'Project QR'),
+                              icon: const Icon(Icons.tv_rounded, size: 20, color: Color(0xFF0284C7)),
+                              onPressed: () {
+                                Navigator.pop(dCtx);
+                                _openProjectorModal(session);
+                              },
+                            ),
 
                           IconButton(
                             tooltip: AppLanguage.tr('វត្តមាន', 'Attendance'),
@@ -1515,11 +1570,12 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
   }
 
   void _handleProjectQr(_GroupedClass grouped) {
+    final openableSessions = grouped.sessions.where((s) => s.canOpenOrScanNow).toList();
     if (grouped.sessions.length == 1) {
       _openProjectorModal(grouped.sessions.first);
       return;
     }
-    final active = grouped.sessions.where((s) => s.isQrActive).firstOrNull;
+    final active = openableSessions.where((s) => s.isQrActive).firstOrNull;
     if (active != null) {
       _openProjectorModal(active);
       return;
@@ -1596,6 +1652,30 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
   }
 
   void _openProjectorModal(ClassModel c) {
+    if (!c.canOpenOrScanNow) {
+      final msg = c.isPastDate
+          ? AppLanguage.tr(
+              'ថ្នាក់រៀននេះផុតថ្ងៃកំណត់ហើយ មិនអាចបើក QR សម្រាប់ស្កេនបានទៀតទេ!',
+              'Class date has passed — QR scanning can no longer be opened!',
+            )
+          : c.isEndedToday
+              ? AppLanguage.tr(
+                  'ម៉ោងរៀនសម្រាប់ថ្នាក់នេះបានបញ្ចប់ហើយ (${c.time}) មិនអាចបើក QR បានទៀតទេ!',
+                  'Session time ended (${c.time}) — QR scanning can no longer be opened!',
+                )
+              : AppLanguage.tr(
+                  'មិនទាន់ដល់ម៉ោងរៀនទេ (${c.time})! អាចបើក QR បានមុនម៉ោងចូលរៀន ១៥ នាទី។',
+                  'Not class time yet (${c.time})! QR opens 15 minutes before start time.',
+                );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     showDialog(
       context: context,
       builder: (ctx) => _ProjectorDialog(
@@ -2387,17 +2467,23 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                                        Container(
                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                          decoration: BoxDecoration(
-                                           color: grouped.isQrActive
-                                               ? const Color(0xFF16A34A).withValues(alpha: 0.15)
-                                               : const Color(0xFFDC2626).withValues(alpha: 0.15),
+                                           color: grouped.allSessionsPast
+                                               ? const Color(0xFF64748B).withValues(alpha: 0.15)
+                                               : (grouped.isQrActive
+                                                   ? const Color(0xFF16A34A).withValues(alpha: 0.15)
+                                                   : const Color(0xFFDC2626).withValues(alpha: 0.15)),
                                            borderRadius: BorderRadius.circular(6),
                                          ),
                                          child: Text(
-                                           grouped.isQrActive
-                                               ? AppLanguage.tr('● កំពុងបើក', '● Active')
-                                               : AppLanguage.tr('○ បានបិទ', '○ Closed'),
+                                           grouped.allSessionsPast
+                                               ? AppLanguage.tr('ផុតថ្ងៃរៀន', 'Expired')
+                                               : (grouped.isQrActive
+                                                   ? AppLanguage.tr('● កំពុងបើក', '● Active')
+                                                   : AppLanguage.tr('○ បានបិទ', '○ Closed')),
                                            style: TextStyle(
-                                             color: grouped.isQrActive ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+                                             color: grouped.allSessionsPast
+                                                 ? const Color(0xFF64748B)
+                                                 : (grouped.isQrActive ? const Color(0xFF16A34A) : const Color(0xFFDC2626)),
                                              fontSize: 12,
                                              fontWeight: FontWeight.bold,
                                            ),
@@ -2410,8 +2496,23 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                                          children: [
 
                                            ElevatedButton.icon(
-                                             icon: const Icon(Icons.tv_rounded, size: 16),
-                                             label: Text(AppLanguage.tr('បញ្ចាំង QR', 'Project QR')),
+                                             icon: Icon(
+                                               grouped.allSessionsPast
+                                                   ? Icons.tv_off_rounded
+                                                   : (grouped.sessions.length == 1 && !grouped.sessions.first.canOpenOrScanNow
+                                                       ? Icons.schedule_rounded
+                                                       : Icons.tv_rounded),
+                                               size: 16,
+                                             ),
+                                             label: Text(
+                                               grouped.allSessionsPast
+                                                   ? (grouped.sessions.any((s) => s.isEndedToday)
+                                                       ? AppLanguage.tr('ផុតម៉ោងរៀន', 'Time Ended')
+                                                       : AppLanguage.tr('ផុតថ្ងៃរៀន', 'Expired'))
+                                                   : (grouped.sessions.length == 1 && !grouped.sessions.first.canOpenOrScanNow
+                                                       ? AppLanguage.tr('មិនទាន់ដល់ម៉ោង', 'Upcoming')
+                                                       : AppLanguage.tr('បញ្ចាំង QR', 'Project QR')),
+                                             ),
                                              style: ElevatedButton.styleFrom(
                                                backgroundColor: AppColors.primary,
                                                foregroundColor: Colors.white,
@@ -2419,7 +2520,10 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                                elevation: 0,
                                              ),
-                                             onPressed: () => _handleProjectQr(grouped),
+                                             onPressed: (grouped.allSessionsPast ||
+                                                     (grouped.sessions.length == 1 && !grouped.sessions.first.canOpenOrScanNow))
+                                                 ? null
+                                                 : () => _handleProjectQr(grouped),
                                            ),
                                            const SizedBox(width: 8),
 
@@ -3000,14 +3104,18 @@ class _GroupedClass {
     required this.sessions,
   });
 
-  bool get isQrActive => sessions.any((s) => s.isQrActive);
+  bool get allSessionsPast => sessions.isNotEmpty && sessions.every((s) => s.isPastSession);
+
+  bool get isQrActive => sessions.any((s) => s.isQrActive && s.canOpenOrScanNow);
 
   ClassModel get primarySession {
-    final active = sessions.where((s) => s.isQrActive).firstOrNull;
+    final active = sessions.where((s) => s.isQrActive && s.canOpenOrScanNow).firstOrNull;
     if (active != null) return active;
     final todayStr = DateTime.now().toIso8601String().split('T').first;
-    final today = sessions.where((s) => (s.classDate ?? '').startsWith(todayStr)).firstOrNull;
+    final today = sessions.where((s) => (s.classDate ?? '').startsWith(todayStr) && !s.isPastSession).firstOrNull;
     if (today != null) return today;
+    final upcoming = sessions.where((s) => !s.isPastSession).firstOrNull;
+    if (upcoming != null) return upcoming;
     return sessions.first;
   }
 }

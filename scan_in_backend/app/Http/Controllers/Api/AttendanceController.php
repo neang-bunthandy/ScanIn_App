@@ -148,6 +148,26 @@ class AttendanceController extends Controller
                 ], 403);
             }
         }
+
+        if ($class->isSessionEnded($now)) {
+            if ($class->is_qr_active) {
+                $class->is_qr_active = false;
+                $class->save();
+            }
+            return response()->json([
+                'status' => false,
+                'message' => 'ម៉ោងរៀនសម្រាប់ថ្នាក់នេះបានបញ្ចប់ហើយ (' . $class->time . ') មិនអាចស្កេនកត់វត្តមានបានទៀតទេ!',
+            ], 403);
+        }
+
+        $earlyMessage = $class->tooEarlyMessage($now, 15);
+        if ($earlyMessage !== null) {
+            return response()->json([
+                'status' => false,
+                'message' => $earlyMessage,
+            ], 403);
+        }
+
         $recordDate = !empty($class->class_date) ? \Carbon\Carbon::parse($class->class_date)->toDateString() : $today;
 
         $campus = CampusSetting::current();
@@ -189,16 +209,10 @@ class AttendanceController extends Controller
         $status = 'present';
         $note = $method === 'face_id' ? 'បានកត់វត្តមានដោយ Face ID' : 'បានស្កេនតាម QR Code';
 
-        if (!empty($class->time) && preg_match('/(\d{1,2}:\d{2})/', $class->time, $m)) {
-            try {
-                $startTime = Carbon::createFromFormat('Y-m-d H:i', $today . ' ' . $m[1]);
-                if ($now->greaterThan($startTime->copy()->addMinutes(15))) {
-                    $status = 'late';
-                    $note = ($method === 'face_id' ? 'Face ID យឺត' : 'ស្កេនយឺត') . ' (ម៉ោង ' . $now->format('H:i') . ' លើស ១៥ នាទី)';
-                }
-            } catch (\Exception $e) {
-
-            }
+        $bounds = $class->parseTimeBounds($today);
+        if ($bounds !== null && $now->greaterThan($bounds['start']->copy()->addMinutes(15))) {
+            $status = 'late';
+            $note = ($method === 'face_id' ? 'Face ID យឺត' : 'ស្កេនយឺត') . ' (ម៉ោង ' . $now->format('H:i') . ' លើស ១៥ នាទី)';
         }
 
         $attendance = Attendance::updateOrCreate(

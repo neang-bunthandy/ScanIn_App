@@ -180,19 +180,19 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                   _showAllClasses = false;
                 });
               },
-              onResetToToday: () {
-                setState(() {
-                  _selectedDate = DateTime.now();
-                  _showAllClasses = false;
-                });
-              },
+                onResetToToday: () {
+                  setState(() {
+                    _selectedDate = DateTime.now();
+                    _showAllClasses = false;
+                  });
+                },
+              ),
             ),
-          ),
 
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          Container(
-            width: double.infinity,
+            Container(
+              width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -437,11 +437,19 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
         color: Colors.black,
         bgColor: Colors.black.withValues(alpha: 0.08),
       );
-    } else if (isPast) {
+    } else if (isPast || c.isEndedToday) {
       statusBadge = _buildBadge(
-        label: AppLanguage.tr('អវត្តមាន', 'Absent'),
+        label: isPast
+            ? AppLanguage.tr('អវត្តមាន', 'Absent')
+            : AppLanguage.tr('ផុតម៉ោងស្កេន', 'Time Ended'),
         color: const Color(0xFFDC2626),
         bgColor: isDark ? const Color(0xFFDC2626).withValues(alpha: 0.15) : const Color(0xFFFEE2E2),
+      );
+    } else if (c.isTooEarlyToday) {
+      statusBadge = _buildBadge(
+        label: AppLanguage.tr('មិនទាន់ដល់ម៉ោង', 'Starts Soon'),
+        color: const Color(0xFF0284C7),
+        bgColor: isDark ? const Color(0xFF0284C7).withValues(alpha: 0.15) : const Color(0xFFE0F2FE),
       );
     } else {
       statusBadge = _buildBadge(

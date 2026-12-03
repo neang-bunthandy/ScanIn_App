@@ -1,4 +1,5 @@
 // Lecturer bottom navigation shell and QR controls.
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -101,6 +102,30 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
   void _toggleQrForClass(ClassModel c, {bool? forceStatus}) {
     final currentStatus = _classQrActive[c.id] ?? false;
     final newStatus = forceStatus ?? !currentStatus;
+    if (newStatus && !c.canOpenOrScanNow) {
+      final msg = c.isPastDate
+          ? AppLanguage.tr(
+              'ថ្នាក់រៀននេះផុតថ្ងៃកំណត់ហើយ មិនអាចបើក QR សម្រាប់ស្កេនបានទៀតទេ!',
+              'Class date has passed — QR scanning can no longer be opened!',
+            )
+          : c.isEndedToday
+              ? AppLanguage.tr(
+                  'ម៉ោងរៀនសម្រាប់ថ្នាក់នេះបានបញ្ចប់ហើយ (${c.time}) មិនអាចបើក QR បានទៀតទេ!',
+                  'Session time ended (${c.time}) — QR scanning is closed!',
+                )
+              : AppLanguage.tr(
+                  'មិនទាន់ដល់ម៉ោងរៀនទេ (${c.time})! អាចបើក QR បានមុនម៉ោងចូលរៀន ១៥ នាទី។',
+                  'Not class time yet (${c.time})! QR opens 15 min before start time.',
+                );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     setState(() {
       _classQrActive[c.id] = newStatus;
       final idx = _classes.indexWhere((item) => item.id == c.id);
@@ -139,6 +164,30 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
   }
 
   void _showQrBottomSheet(ClassModel c) {
+    if (!c.canOpenOrScanNow) {
+      final msg = c.isPastDate
+          ? AppLanguage.tr(
+              'ថ្នាក់រៀននេះផុតថ្ងៃកំណត់ហើយ មិនអាចបើក QR សម្រាប់ស្កេនបានទៀតទេ!',
+              'Class date has passed — QR scanning can no longer be opened!',
+            )
+          : c.isEndedToday
+              ? AppLanguage.tr(
+                  'ម៉ោងរៀនសម្រាប់ថ្នាក់នេះបានបញ្ចប់ហើយ (${c.time}) មិនអាចបើក QR បានទៀតទេ!',
+                  'Session time ended (${c.time}) — QR scanning is closed!',
+                )
+              : AppLanguage.tr(
+                  'មិនទាន់ដល់ម៉ោងរៀនទេ (${c.time})! អាចបើក QR បានមុនម៉ោងចូលរៀន ១៥ នាទី។',
+                  'Not class time yet (${c.time})! QR opens 15 min before start time.',
+                );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sheetBg = isDark ? const Color(0xFF1E293B) : Colors.white;
     final textCol = isDark ? Colors.white : AppColors.textPrimary;
@@ -156,6 +205,31 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
 
     ClassService.toggleQr(c.id, true, qrToken: currentSheetToken);
 
+    int scannedCount = 0;
+    int totalStudents = c.studentCount;
+    bool isSheetOpen = true;
+    StateSetter? sheetSetter;
+
+    Future<void> refreshLiveCount() async {
+      final students = await ClassService.getClassStudents(c.id);
+      if (!isSheetOpen || !mounted) return;
+      final scanned = students.where((s) {
+        final status = (s['today_status'] ?? '').toString();
+        return status == 'present' || status == 'late';
+      }).length;
+      sheetSetter?.call(() {
+        scannedCount = scanned;
+        if (students.isNotEmpty) {
+          totalStudents = students.length;
+        }
+      });
+    }
+
+    refreshLiveCount();
+    final sheetTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      refreshLiveCount();
+    });
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -166,7 +240,7 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setSheetState) {
-            final scannedCount = (c.studentCount * 0.8).round();
+            sheetSetter = setSheetState;
 
             return SafeArea(
               child: Padding(
@@ -333,7 +407,7 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
                                 ],
                               ),
                               Text(
-                                '$scannedCount / ${c.studentCount} ${AppLanguage.tr('នាក់', 'students')}',
+                                '$scannedCount / $totalStudents ${AppLanguage.tr('នាក់', 'students')}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -346,7 +420,7 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(6),
                             child: LinearProgressIndicator(
-                              value: scannedCount / (c.studentCount > 0 ? c.studentCount : 1),
+                              value: totalStudents > 0 ? (scannedCount / totalStudents).clamp(0.0, 1.0) : 0.0,
                               backgroundColor: isDark ? const Color(0xFF334155) : Colors.grey.shade200,
                               valueColor: const AlwaysStoppedAnimation<Color>(AppColors.success),
                               minHeight: 8,
@@ -421,7 +495,10 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      isSheetOpen = false;
+      sheetTimer.cancel();
+    });
   }
 
   void _updateAttendanceStatus(AttendanceModel item, String newStatus) {

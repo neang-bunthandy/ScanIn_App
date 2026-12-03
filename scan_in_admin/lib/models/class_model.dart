@@ -50,6 +50,76 @@ class ClassModel {
     this.createdAt,
   });
 
+  (DateTime, DateTime)? _todayTimeBounds([DateTime? now]) {
+    final raw = time.trim();
+    if (raw.isEmpty) return null;
+    final regex = RegExp(r'(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)?');
+    final matches = regex.allMatches(raw).toList();
+    if (matches.isEmpty) return null;
+
+    final ref = now ?? DateTime.now();
+    DateTime parseMatch(RegExpMatch m) {
+      int hour = int.parse(m.group(1)!);
+      final int minute = int.parse(m.group(2)!);
+      final ampm = (m.group(3) ?? '').toUpperCase();
+      if (ampm == 'PM' && hour < 12) hour += 12;
+      if (ampm == 'AM' && hour == 12) hour = 0;
+      return DateTime(ref.year, ref.month, ref.day, hour, minute);
+    }
+
+    final start = parseMatch(matches.first);
+    var end = matches.length > 1 ? parseMatch(matches[1]) : start.add(const Duration(minutes: 90));
+    if (!end.isAfter(start)) {
+      end = end.add(const Duration(days: 1));
+    }
+    return (start, end);
+  }
+
+  DateTime? get _parsedClassDay {
+    final raw = classDate?.trim() ?? '';
+    if (raw.isEmpty) return null;
+    final datePart = raw.split('T').first.split(' ').first;
+    final parsed = DateTime.tryParse(datePart);
+    if (parsed == null) return null;
+    return DateTime(parsed.year, parsed.month, parsed.day);
+  }
+
+  bool get isPastDate {
+    final sessionDay = _parsedClassDay;
+    if (sessionDay == null) return false;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return sessionDay.isBefore(today);
+  }
+
+  bool get isFutureDate {
+    final sessionDay = _parsedClassDay;
+    if (sessionDay == null) return false;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return sessionDay.isAfter(today);
+  }
+
+  bool get isEndedToday {
+    if (isPastDate || isFutureDate) return false;
+    final now = DateTime.now();
+    final bounds = _todayTimeBounds(now);
+    if (bounds == null) return false;
+    return now.isAfter(bounds.$2);
+  }
+
+  bool get isTooEarlyToday {
+    if (isPastDate || isFutureDate) return false;
+    final now = DateTime.now();
+    final bounds = _todayTimeBounds(now);
+    if (bounds == null) return false;
+    return now.isBefore(bounds.$1.subtract(const Duration(minutes: 15)));
+  }
+
+  bool get isPastSession => isPastDate || isEndedToday;
+
+  bool get canOpenOrScanNow => !isPastSession && !isFutureDate && !isTooEarlyToday;
+
   factory ClassModel.fromJson(Map<String, dynamic> json) {
     return ClassModel(
       id: json['id'] as int,

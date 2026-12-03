@@ -124,15 +124,42 @@ class AttendanceFeatureTest extends TestCase
         $lecturer = $this->createLecturer();
         $student = $this->createStudent();
 
-        $pastStartTime = Carbon::now()->subHours(2)->format('H:i');
-        $pastEndTime = Carbon::now()->subHours(1)->format('H:i');
-        $class = $this->createClass($lecturer, "{$pastStartTime} - {$pastEndTime}");
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 7, 25, 0));
+        try {
+            $class = $this->createClass($lecturer, '07:00 - 08:30');
 
-        $response = $this->actingAs($student)->postJson('/api/attendances/scan', [
-            'qr_token' => $class->qr_token,
-        ]);
+            $response = $this->actingAs($student)->postJson('/api/attendances/scan', [
+                'qr_token' => $class->qr_token,
+            ]);
 
-        $response->assertStatus(200);
-        $this->assertEquals('late', $response->json('attendance.status'));
+            $response->assertStatus(200);
+            $this->assertEquals('late', $response->json('attendance.status'));
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_scan_rejected_when_session_ended_or_too_early(): void
+    {
+        $lecturer = $this->createLecturer();
+        $student = $this->createStudent();
+        $class = $this->createClass($lecturer, '07:00 - 08:30');
+
+        // After 08:30 -> rejected
+        Carbon::setTestNow(Carbon::create(2026, 12, 3, 13, 40, 0));
+        try {
+            $this->actingAs($student)->postJson('/api/attendances/scan', [
+                'qr_token' => $class->qr_token,
+            ])->assertStatus(403);
+
+            // Too early (06:10, more than 15 minutes before 07:00) -> rejected
+            $class->refresh()->update(['is_qr_active' => true]);
+            Carbon::setTestNow(Carbon::create(2026, 12, 3, 6, 10, 0));
+            $this->actingAs($student)->postJson('/api/attendances/scan', [
+                'qr_token' => $class->qr_token,
+            ])->assertStatus(403);
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

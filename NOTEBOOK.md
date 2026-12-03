@@ -498,27 +498,34 @@
       - **Backend API (`AttendanceController.php`) ៖** អនុញ្ញាត `'excused'` ក្នុង `update()` និង `manual()` endpoints។
       - **Web Admin (`scan_in_admin`) ៖** បន្ថែម `isExcused` ក្នុង `AttendanceModel`, បន្ថែមប្រអប់ជម្រើស **«មានច្បាប់ (Excused)»** ពណ៌ខៀវ (`#2563EB`) ក្នុងផ្ទាំងកែប្រែស្ថានភាពវត្តមាន និងបង្ហាញ Badge ក្នុងតារាងវត្តមាន (`admin_attendances_screen.dart`)។
 
+24. **កិច្ចការទី ២៤ (Task 24 — 03 ធ្នូ 2026 — រួចរាល់ ១០០% ✅) ៖ ចាក់សោថ្នាក់ផុតថ្ងៃ/ផុតម៉ោងរៀន (`Asia/Phnom_Penh`), ផែនទីរង្វង់ GPS សម្រាប់សិស្ស និងជួសជុលតួលេខស្កេនផ្ទាល់**
+    - **Timezone `Asia/Phnom_Penh` & ត្រួតពិនិត្យថ្ងៃ/ម៉ោងរៀនជាក់ស្ដែង (`scan_in_backend`, `scan_in_admin`, `scan_in`) ៖**
+      - កែ `config/app.php` ពី `UTC` មក `env('APP_TIMEZONE', 'Asia/Phnom_Penh')` ដើម្បីឱ្យម៉ោងស្កេន និងការគណនាម៉ោងយឺតត្រូវនឹងម៉ោងកម្ពុជាពិត (UTC+7)។
+      - បន្ថែម `parseTimeBounds()`, `isSessionEnded()`, និង `tooEarlyMessage()` ក្នុង `ClassModel.php` និងកែ `ClassController::index` / `toggleQr` ព្រមទាំង `AttendanceController::processCheckIn` ឱ្យបិទ QR ដោយស្វ័យប្រវត្តិ និងបដិសេធការបើក QR ឬស្កេននៅពេល **ផុតថ្ងៃរៀន**, **ផុតម៉ោងបញ្ចប់ថ្នាក់**, ឬ **មុនម៉ោងចូលរៀនលើស ១៥ នាទី**។
+      - ធ្វើសមកាលកម្ម UI ទាំងលើ `scan_in_admin` (`class_model.dart`, `admin_classes_screen.dart`) និង `scan_in` (`class_model.dart`, `lecturer_dashboard_screen.dart`, `lecturer_home_screen.dart`, `student_dashboard_screen.dart`, `student_home_screen.dart`, `class_detail_screen.dart`)។
+    - **ផ្ទាំងស្ថានភាព GPS & ផែនទីរង្វង់សាលាសម្រាប់សិស្ស (`scan_in`) ៖**
+      - ដំឡើង `flutter_map: ^8.4.0` និង `latlong2: ^0.10.1`, បង្កើត `CampusSettingService` (`GET /api/campus-settings`) និង Widget `StudentCampusLocationCard` (`lib/widgets/student_campus_location_card.dart`)។
+      - បង្ហាញក្នុងទំព័រព័ត៌មានថ្នាក់រៀន (`class_detail_screen.dart`) ឱ្យសិស្សឃើញស្ថានភាព GPS (ក្នុង/ក្រៅរង្វង់ + ចម្ងាយម៉ែត្រ) និងចុច **`មើលទីតាំង`** បើកផែនទី OpenStreetMap ដែលគូសរង្វង់បៃតងតាមការកំណត់របស់ Admin និងទីតាំងពិតរបស់សិស្ស។
+    - **ជួសជុល UI & តួលេខស្កេនផ្ទាល់លើ App គ្រូ (`scan_in`) ៖**
+      - លុបកូដគណនាសាកល្បង `(c.studentCount * 0.8).round()` ចេញពី QR Bottom Sheet ក្នុង `lecturer_home_screen.dart` ហើយជំនួសដោយចំនួនសិស្សស្កេនពិតពី Database (Auto-Refresh ៤ វិនាទី)។
+      - ដកផ្ទាំង Banner បៃតងខាងលើក្នុង `lecturer_dashboard_screen.dart` ចេញតាមសំណូមពរ ដោយរក្សាមុខងារបង្ហាញ QR លើកាតថ្នាក់នីមួយៗដដែល។
+    - **ឯកសារណែនាំ IP តភ្ជាប់ (`README.md`) ៖**
+      - បន្ថែមការណែនាំលម្អិតអំពីការតភ្ជាប់ Server IP សម្រាប់ Emulator (`10.0.2.2`), ទូរស័ព្ទដៃពិតតាម USB (`adb reverse tcp:8000 tcp:8000` + `127.0.0.1`), ទូរស័ព្ទដៃពិតតាម Wi-Fi (`ipconfig` + `--host=0.0.0.0`), និង Chrome Web។
+
 ---
 
 ### 🧹 ការត្រួតពិនិត្យ និងសម្អាត File, Folder & Code (Project Hygiene & Zero Dead Code - FFC Audit)
 - **ការត្រួតពិនិត្យឯកសារ និងថត (Files & Folders) ៖**
    - គ្មានឯកសារបណ្តោះអាសន្ន 0-byte ឬ Scratch Scripts សេសសល់ក្នុង Repository ឡើយ។
 - **សុពលភាពកូដ និងការធ្វើតេស្ត (Code Quality & Verification) ៖**
-   - **Laravel Backend Test Suite ៖** `php artisan test` ទទួលបានលទ្ធផល **៤៧ passed, ២៥៣ assertions (១០០% PASS)**។
+   - **Laravel Backend Test Suite ៖** `php artisan test` ទទួលបានលទ្ធផល **៤៨ passed, ២៥៧ assertions (១០០% PASS)**។
    - **Flutter Web Admin (`scan_in_admin`) ៖** `flutter analyze` ទទួលបាន **No issues found! (0 warnings, 0 errors)**។
    - **Flutter Mobile App (`scan_in`) ៖** `flutter analyze` ទទួលបាន **No issues found! (0 warnings, 0 errors)**។
    - **Database Service ៖** MySQL / MariaDB ដំណើរការយ៉ាងរលូនលើ Port 3306 (`TcpTestSucceeded : True`) និងបាន Migrate ដល់ `2026_12_02_000001_add_excused_to_attendances_status`។
 - **Git & Backup ៖**
-   - Commit និង Push ទៅកាន់ `origin/main` (GitHub) ព្រមទាំង Robocopy Sync ទៅកាន់ Backup Mirror `C:\Users\Jitsu Window\Scan_In_App_Backup\`។
+   - Commit និង Push ទៅកាន់ `origin/main` (GitHub)។
 
 ---
 
 ### 📋 ផែនការការងារជំហានបន្ទាប់សម្រាប់ថ្ងៃស្អែក (Next Steps Roadmap)
-1. **សាកល្បងលើ Web Chrome (`scan_in_admin`) ៖**
-   - Refresh / Hot Restart `scan_in_admin` ដើម្បីតេស្ត៖
-     - បញ្ចាំង QR Code ពិតប្រាកដ (`QrImageView`) និងឱ្យទូរស័ព្ទសិស្សស្កេនកាមេរ៉ាផ្ទាល់។
-     - ចុចលើ Profile Dropdown ខាងលើស្ដាំ (`ប្តូររូបថត`, `កំណត់ GPS សាលា`, `ប្តូរពាក្យសម្ងាត់`, `Logout`)។
-     - កែប្រែស្ថានភាពវត្តមានសិស្សទៅជា **មានច្បាប់ (Excused)** ក្នុង `admin_attendances_screen.dart`។
-2. **សាកល្បង Mobile App (`scan_in`) ៖**
-   - ប្រសិនបើត្រូវការតេស្តបញ្ចាំង QR Code ចេញពី App គ្រូលើទូរស័ព្ទដៃពិត (`show_qr_screen.dart`, `lecturer_home_screen.dart`) សូម Build និង Install APK ថ្មីចូលទូរស័ព្ទ (`DEPZBAHISGSKNNNZ`)។
-   - ពិនិត្យមើលថាតើចង់បន្ថែមជម្រើស `មានច្បាប់ (Excused)` នៅលើ Mobile App គ្រូ (`attendance_list_screen.dart`) ផងដែរឬទេ។
+1. Build & Install APK ថ្មីរបស់ `scan_in` ចូលទូរស័ព្ទដៃពិត (ឬតេស្តលើ Emulator) ដើម្បីផ្ទៀងផ្ទាត់ផែនទីរង្វង់ GPS (`flutter_map`), ការចាក់សោម៉ោងរៀនពិត (`Asia/Phnom_Penh`), និងចំនួនសិស្សស្កេនពិតក្នុងផ្ទាំង QR គ្រូ។

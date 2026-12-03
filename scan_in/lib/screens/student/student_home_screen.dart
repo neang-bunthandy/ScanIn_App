@@ -325,6 +325,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
     final now = DateTime.now();
     final activeClasses = _classes.where((c) {
       return c.isQrActive &&
+          c.canOpenOrScanNow &&
           AppDateTime.matchesClassSchedule(c.dayOfWeek, c.classDate, now);
     }).toList();
     final tokenController = TextEditingController();

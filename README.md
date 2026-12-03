@@ -95,16 +95,71 @@ flutter run
 
 ---
 
-## 🌐 ការកំណត់ Server IP សម្រាប់តេស្តគ្រប់ឧបករណ៍ (Server IP Setup)
+## 🌐 របៀបភ្ជាប់ Server IP គ្រប់ឧបករណ៍ (Emulator, ទូរស័ព្ទពិត & Web)
 
-នៅលើ Mobile App មានប្រអប់ **"កំណត់ Server IP"** ងាយស្រួលចុចប្តូរដោយមិនបាច់កែកូដ៖
-* **Android Emulator ៖** ជ្រើសរើស `Emulator (10.0.2.2)`
-* **ទូរស័ព្ទដៃពិត (Physical Phone / APK) ៖** ភ្ជាប់ Wi-Fi តែមួយជាមួយ PC, Run `php artisan serve --host=0.0.0.0 --port=8000`, រកមើល IPv4 តាម `ipconfig` រួចបញ្ចូលក្នុងប៊ូតុង **`Wi-Fi PC`**។
-* **Windows Desktop ឬ Chrome Web ៖** ជ្រើសរើស `Localhost (127.0.0.1)`។
+នៅលើទំព័រ Login របស់ Mobile App (`scan_in`) មានរូប Icon **`⚙️` / `🌐` (កំណត់ Server IP)** សម្រាប់ចុចប្តូរ IP ដោយមិនបាច់កែកូដឡើយ។
+
+### តារាងសង្ខេបការជ្រើសរើស IP តាមឧបករណ៍
+
+| ឧបករណ៍តេស្ត | ជម្រើសក្នុងប្រអប់ «កំណត់ Server IP» | ពាក្យបញ្ជា Backend Server | លក្ខខណ្ឌតម្រូវ |
+| :--- | :--- | :--- | :--- |
+| **🖥️ Web Chrome (`scan_in_admin`)** | ស្វ័យប្រវត្តិ (`127.0.0.1`) | `php artisan serve --host=0.0.0.0 --port=8000` | បើក MySQL ក្នុង XAMPP (Port 3306) |
+| **📱 Android Emulator** | **`Emulator (10.0.2.2)`** | `php artisan serve` ឬ `--host=0.0.0.0 --port=8000` | Emulator តភ្ជាប់មក Host PC តាម `10.0.2.2:8000` |
+| **📲 ទូរស័ព្ទដៃពិតតាមខ្សែ USB (ណែនាំ)** | **`Localhost (127.0.0.1)`** | `php artisan serve` ឬ `--host=0.0.0.0 --port=8000` | បើក USB Debugging + Run `adb reverse tcp:8000 tcp:8000` |
+| **📶 ទូរស័ព្ទដៃពិតតាម Wi-Fi (គ្មានខ្សែ)** | **`Wi-Fi PC`** ឬវាយ IPv4 (ឧ. `192.168.1.25`) | `php artisan serve --host=0.0.0.0 --port=8000` | ទូរស័ព្ទ & កុំព្យូទ័រភ្ជាប់ Wi-Fi តែមួយ + បើក Port 8000 ក្នុង Firewall |
+
+---
+
+### ១. របៀបភ្ជាប់ Android Emulator (ឧ. `10.0.2.2`)
+1. បើក Backend៖ `php artisan serve` (ឬ `php artisan serve --host=0.0.0.0 --port=8000`)។
+2. ក្នុង Mobile App លើ Emulator ចុច Icon **កំណត់ Server IP** ➔ ចុច **`Emulator (10.0.2.2)`** ➔ **រក្សាទុក**។
+
+---
+
+### ២. របៀបភ្ជាប់ទូរស័ព្ទដៃពិតតាមខ្សែ USB (`adb reverse` — លឿន និងមិនស្ទះ Wi-Fi)
+ប្រើវិធីនេះនៅពេលដោតខ្សែ USB ជាមួយកុំព្យូទ័រ (អាចប្រើជាមួយ `php artisan serve` ធម្មតាបានភ្លាមៗ)៖
+1. បើក **Developer Options ➔ USB Debugging** នៅលើទូរស័ព្ទ រួចដោតខ្សែ USB ភ្ជាប់កុំព្យូទ័រ (ចុច Allow USB Debugging បើសួរ)។
+2. ពិនិត្យលេខសម្គាល់ឧបករណ៍ (Device ID) និងភ្ជាប់ Port `8000` តាម Terminal៖
+   ```powershell
+   adb devices
+   ```
+   *(ឧទាហរណ៍ ឃើញបញ្ជីមានទាំង Emulator `emulator-5554` និងទូរស័ព្ទ `DEPZBAHISGSKNNNZ`)*
+   - **បើភ្ជាប់តែទូរស័ព្ទ ១ គ្រឿង៖**
+     ```powershell
+     adb reverse tcp:8000 tcp:8000
+     ```
+   - **បើបើកទាំង Emulator និងទូរស័ព្ទព្រមគ្នា ត្រូវបញ្ជាក់ `-s <Device_ID>` របស់ទូរស័ព្ទ៖**
+     ```powershell
+     adb -s DEPZBAHISGSKNNNZ reverse tcp:8000 tcp:8000
+     ```
+   - ផ្ទៀងផ្ទាត់ថាភ្ជាប់ជោគជ័យ (`tcp:8000 tcp:8000`)៖
+     ```powershell
+     adb -s DEPZBAHISGSKNNNZ reverse --list
+     ```
+3. ក្នុង Mobile App លើទូរស័ព្ទ ចុច Icon **កំណត់ Server IP** ➔ ចុច **`Localhost (127.0.0.1)`** ➔ **រក្សាទុក** រួច Login ជាការស្រេច។
+   > **ចំណាំ៖** រាល់ពេលដកខ្សែ USB ឬ Restart ទូរស័ព្ទ ត្រូវ Run `adb -s <Device_ID> reverse tcp:8000 tcp:8000` ម្ដងទៀត។
+
+---
+
+### ៣. របៀបភ្ជាប់ទូរស័ព្ទដៃពិតតាម Wi-Fi (មិនបាច់ដោតខ្សែ USB)
+1. ភ្ជាប់កុំព្យូទ័រ និងទូរស័ព្ទទៅ **Wi-Fi / Hotspot តែមួយ**។
+2. រកមើល IPv4 Address របស់កុំព្យូទ័រក្នុង Terminal៖
+   ```powershell
+   ipconfig
+   ```
+   *(មើលត្រង់ `Wireless LAN adapter Wi-Fi` ➔ `IPv4 Address` ឧ. `192.168.1.25` ឬ `192.168.42.165`)*
+3. បើក Backend ដោយដាក់ `--host=0.0.0.0` ដាច់ខាត (កុំប្រើ `php artisan serve` ទទេ ព្រោះវាស្ដាប់តែ `127.0.0.1`)៖
+   ```powershell
+   cd scan_in_backend
+   php artisan serve --host=0.0.0.0 --port=8000
+   ```
+4. ក្នុង Mobile App លើទូរស័ព្ទ ចុច Icon **កំណត់ Server IP** ➔ វាយលេខ **IPv4 របស់កុំព្យូទ័រ** (ឧ. `192.168.1.25`) ➔ **រក្សាទុក**។
+   > **បើនៅតែ Login មិនចូលតាម Wi-Fi៖** សូមពិនិត្យ Windows Defender Firewall និងបើក Port `8000` (Inbound TCP Port 8000) ឬប្ដូរ Network Profile នៅលើ Windows ទៅជា **Private Network**។
 
 ---
 
 ## 📚 ឯកសារយោងបន្ថែម (Documentation)
 
-* 📘 **[NOTEBOOK.md](file:///C:/Flutter_Project/Scan_In_App/NOTEBOOK.md)** ៖ កំណត់ត្រាការងារលម្អិតគ្រប់ដំណាក់កាល (Tasks 1–22) និង FFC Audit History។
+* 📘 **[NOTEBOOK.md](file:///C:/Flutter_Project/Scan_In_App/NOTEBOOK.md)** ៖ កំណត់ត្រាការងារលម្អិតគ្រប់ដំណាក់កាល (Tasks 1–24) និង FFC Audit History។
 * 📄 **[APP_OVERVIEW.txt](file:///C:/Flutter_Project/Scan_In_App/APP_OVERVIEW.txt)** ៖ ទិដ្ឋភាពទូទៅនៃប្រព័ន្ធ គោលបំណងចម្បង ការបែងចែកសិទ្ធិតាម Role និងបញ្ជី Endpoints ទាំងអស់។
+* 🗄️ **[DATABASE_SCHEMA.txt](file:///C:/Flutter_Project/Scan_In_App/DATABASE_SCHEMA.txt)** ៖ រចនាសម្ព័ន្ធតារាង Database ទាំងអស់ (`users`, `classes`, `attendances`, `campus_settings`)។

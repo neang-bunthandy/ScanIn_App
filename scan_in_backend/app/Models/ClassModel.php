@@ -76,4 +76,95 @@ class ClassModel extends Model
     {
         return $this->hasMany(Attendance::class, 'class_id');
     }
+
+    /**
+     * Parse start and end Carbon timestamps for this class's `time` string (e.g. "07:00 - 08:30") on $dateStr.
+     *
+     * @return array{start: \Carbon\Carbon, end: \Carbon\Carbon}|null
+     */
+    public function parseTimeBounds(?string $dateStr = null): ?array
+    {
+        $raw = trim((string)($this->time ?? ''));
+        if ($raw === '') {
+            return null;
+        }
+
+        if (!preg_match_all('/(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)?/', $raw, $matches, PREG_SET_ORDER)) {
+            return null;
+        }
+
+        $baseDate = $dateStr ?: \Carbon\Carbon::today()->toDateString();
+
+        $toCarbon = function (array $m) use ($baseDate): \Carbon\Carbon {
+            $hour = (int)$m[1];
+            $minute = (int)$m[2];
+            $ampm = isset($m[3]) ? strtoupper(trim($m[3])) : '';
+            if ($ampm === 'PM' && $hour < 12) {
+                $hour += 12;
+            } elseif ($ampm === 'AM' && $hour === 12) {
+                $hour = 0;
+            }
+            return \Carbon\Carbon::createFromFormat('Y-m-d H:i', sprintf('%s %02d:%02d', $baseDate, $hour, $minute));
+        };
+
+        try {
+            $start = $toCarbon($matches[0]);
+            $end = isset($matches[1]) ? $toCarbon($matches[1]) : $start->copy()->addMinutes(90);
+            if ($end->lte($start)) {
+                $end->addDay();
+            }
+            return ['start' => $start, 'end' => $end];
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+
+    /**
+     * Returns true if the class's scheduled date is in the past OR today's session end time has passed.
+     */
+    public function isSessionEnded(?\Carbon\Carbon $now = null): bool
+    {
+        $now = $now ?? \Carbon\Carbon::now();
+        $today = $now->copy()->startOfDay();
+
+        if (!empty($this->class_date)) {
+            $sessionDay = \Carbon\Carbon::parse($this->class_date)->startOfDay();
+            if ($sessionDay->lt($today)) {
+                return true;
+            }
+            if ($sessionDay->gt($today)) {
+                return false;
+            }
+        }
+
+        $bounds = $this->parseTimeBounds($now->toDateString());
+        if ($bounds !== null && $now->gt($bounds['end'])) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns a Khmer error message if it is too early to open QR or scan (more than $earlyMinutes before start, or future date).
+     */
+    public function tooEarlyMessage(?\Carbon\Carbon $now = null, int $earlyMinutes = 15): ?string
+    {
+        $now = $now ?? \Carbon\Carbon::now();
+        $today = $now->copy()->startOfDay();
+
+        if (!empty($this->class_date)) {
+            $sessionDay = \Carbon\Carbon::parse($this->class_date)->startOfDay();
+            if ($sessionDay->gt($today)) {
+                return 'មិនទាន់ដល់ថ្ងៃរៀនទេ (ថ្ងៃទី ' . $sessionDay->toDateString() . ')!';
+            }
+        }
+
+        $bounds = $this->parseTimeBounds($now->toDateString());
+        if ($bounds !== null && $now->lt($bounds['start']->copy()->subMinutes($earlyMinutes))) {
+            return 'មិនទាន់ដល់ម៉ោងរៀនទេ (' . $this->time . ')! អាចបើក ឬស្កេន QR បានមុនម៉ោងចូលរៀន ' . $earlyMinutes . ' នាទី។';
+        }
+
+        return null;
+    }
 }

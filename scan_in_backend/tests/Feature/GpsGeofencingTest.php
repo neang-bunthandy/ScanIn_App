@@ -47,7 +47,7 @@ class GpsGeofencingTest extends TestCase
             'year_level' => 4,
             'room' => '112',
             'day_of_week' => 'សៅរ៍ (Sat)',
-            'time' => '07:00 - 08:30',
+            'time' => '00:00 - 23:59',
             'is_qr_active' => true,
             'qr_token' => 'QR-GPS-' . Str::random(8),
         ]);

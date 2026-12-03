@@ -6,6 +6,7 @@ import '../../models/class_model.dart';
 import '../../models/attendance_model.dart';
 import '../../services/class_service.dart';
 import '../../services/attendance_service.dart';
+import '../../widgets/student_campus_location_card.dart';
 
 class ClassDetailScreen extends StatefulWidget {
   final ClassModel? classModel;
@@ -255,12 +256,17 @@ class _ClassDetailScreenState extends State<ClassDetailScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: c.isQrActive ? AppColors.success : Colors.white24,
+                          color: (c.isQrActive && c.canOpenOrScanNow) ? AppColors.success : Colors.white24,
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          c.isQrActive
-                              ? AppLanguage.tr('● QR កំពុងបើក', '● Active QR')
-                              : AppLanguage.tr('○ QR បិទ', '○ Inactive QR'),
+                          c.isPastDate
+                              ? AppLanguage.tr('ផុតថ្ងៃរៀន', 'Expired')
+                              : c.isEndedToday
+                                  ? AppLanguage.tr('ផុតម៉ោងរៀន', 'Time Ended')
+                                  : ((c.isQrActive && c.canOpenOrScanNow)
+                                      ? AppLanguage.tr('● QR កំពុងបើក', '● Active QR')
+                                      : AppLanguage.tr('○ QR បិទ', '○ Inactive QR')),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -487,20 +493,36 @@ class _ClassDetailScreenState extends State<ClassDetailScreen> {
                           ],
                         ),
                       )
-                    else if (!widget.isToday)
+                    else if (!widget.isToday || c.isPastSession || c.isTooEarlyToday)
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9),
+                          color: c.isEndedToday
+                              ? const Color(0xFFDC2626).withValues(alpha: 0.1)
+                              : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          AppLanguage.tr(
-                            'អាចស្កេន QR ឬ Face ID បានតែក្នុងថ្ងៃរៀនជាក់ស្ដែងប៉ុណ្ណោះ',
-                            'QR Scan & Face ID Check-In are only available on today\'s session',
+                          c.isEndedToday
+                              ? AppLanguage.tr(
+                                  'ម៉ោងរៀនបានបញ្ចប់ហើយ (${c.time}) — មិនអាចស្កេនកត់វត្តមានបានទៀតទេ',
+                                  'Class session has ended (${c.time}) — check-in is closed',
+                                )
+                              : c.isTooEarlyToday
+                                  ? AppLanguage.tr(
+                                      'មិនទាន់ដល់ម៉ោងរៀនទេ (${c.time}) — អាចស្កេនបានមុនម៉ោងចូលរៀន ១៥ នាទី',
+                                      'Class has not started yet (${c.time}) — opens 15 min before start',
+                                    )
+                                  : AppLanguage.tr(
+                                      'អាចស្កេន QR ឬ Face ID បានតែក្នុងថ្ងៃរៀនជាក់ស្ដែងប៉ុណ្ណោះ',
+                                      'QR Scan & Face ID Check-In are only available on today\'s session',
+                                    ),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: c.isEndedToday ? const Color(0xFFDC2626) : subTextCol,
+                            fontWeight: FontWeight.w600,
                           ),
-                          style: TextStyle(fontSize: 13, color: subTextCol, fontWeight: FontWeight.w500),
                         ),
                       )
                     else
@@ -550,6 +572,8 @@ class _ClassDetailScreenState extends State<ClassDetailScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 14),
+              const StudentCampusLocationCard(),
               const SizedBox(height: 20),
             ],
 
