@@ -112,13 +112,6 @@ class AppDateTime {
     return '$y-$m-$d';
   }
 
-  static String formatDateShort(DateTime dt) {
-    if (AppLanguage.isKhmer) {
-      return '${dt.day} ${monthName(dt)} ${dt.year}';
-    }
-    return '${monthName(dt)} ${dt.day}, ${dt.year}';
-  }
-
   static String formatHeaderDate(DateTime dt) {
     if (AppLanguage.isKhmer) {
       return 'ថ្ងៃ${dayOfWeek(dt)} ${dt.day} ${monthName(dt)} ${dt.year}';

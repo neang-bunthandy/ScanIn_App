@@ -21,15 +21,6 @@ class AppLanguage {
     } catch (_) {}
   }
 
-  static Future<void> changeLanguage(String code) async {
-    if (code != 'km' && code != 'en') return;
-    currentLanguage.value = code;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('app_language', code);
-    } catch (_) {}
-  }
-
   static String tr(String km, String en) {
     return isKhmer ? km : en;
   }

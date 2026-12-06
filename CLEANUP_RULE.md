@@ -1,9 +1,15 @@
 
-# ច្បាប់សម្រាក & សម្អាត Project (Cleanup Checklist)
+# ច្បាប់សម្រាក & សម្អាត Project (FFCF Cleanup & Basic Coding Style)
 
-នៅពេលណាអ្នកប្រើប្រាស់និយាយថា **«សម្រាក»** ត្រូវតែអនុវត្តការងារទាំងនេះជាចាំបាច់មុននឹងបិទបញ្ចប់៖
+## គោលការណ៍សរសេរកូដ (Beginner / Basic Friendly Coding Style)
+- សរសេរកូដដោយប្រើ **Logic សាមញ្ញងាយយល់ (Beginner / Basic)**៖ ប្រើ `if / else`, `for` loop ធម្មតា, ឈ្មោះអថេរច្បាស់លាស់។
+- កាត់បន្ថយការប្រើកូដកម្រិតខ្ពស់ដែលពិបាកមើលសម្រាប់ Beginner (ដូចជា Nested Ternary ច្រើនជាន់, `switch` expression ស្មុគស្មាញ, ឬ Dart null-aware map element `'k': ?v`)។
 
-1. **ពិនិត្យសុខភាព Project ទាំង ៣ ផ្នែក (`ffc` / Check All Projects)**
+---
+
+នៅពេលណាអ្នកប្រើប្រាស់និយាយថា **«សម្រាក»** ត្រូវតែអនុវត្ត **FFCF (`File, Folder, Code, Function`)** និងការងារទាំងនេះជាចាំបាច់មុននឹងបិទបញ្ចប់៖
+
+1. **ពិនិត្យសុខភាព Project ទាំង ៣ ផ្នែក (`FFCF` Audit)**
    - `scan_in_backend`: Run `php artisan test` ឱ្យជាប់ ១០០%។
    - `scan_in_admin`: Run `flutter analyze` ឱ្យគ្មាន Error/Warning។
    - `scan_in`: Run `flutter analyze` ឱ្យគ្មាន Error/Warning។

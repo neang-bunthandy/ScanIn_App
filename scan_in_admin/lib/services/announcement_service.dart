@@ -80,17 +80,23 @@ class AnnouncementService {
     String? targetGeneration,
   }) async {
     try {
-      final payload = <String, dynamic>{
+      final Map<String, dynamic> payload = {
         'title': title.trim(),
         'body': body.trim(),
         'target_role': targetRole,
-        if (targetDepartment != null && targetDepartment.trim().isNotEmpty)
-          'target_department': targetDepartment.trim(),
-        'target_year_level': ?targetYearLevel,
-        'target_class_id': ?targetClassId,
-        if (targetGeneration != null && targetGeneration.trim().isNotEmpty)
-          'target_generation': targetGeneration.trim(),
       };
+      if (targetDepartment != null && targetDepartment.trim().isNotEmpty) {
+        payload['target_department'] = targetDepartment.trim();
+      }
+      if (targetYearLevel != null) {
+        payload['target_year_level'] = targetYearLevel;
+      }
+      if (targetClassId != null) {
+        payload['target_class_id'] = targetClassId;
+      }
+      if (targetGeneration != null && targetGeneration.trim().isNotEmpty) {
+        payload['target_generation'] = targetGeneration.trim();
+      }
       final response = await http
           .post(
             Uri.parse(ApiConfig.announcementsUrl),

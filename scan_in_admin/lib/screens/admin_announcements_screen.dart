@@ -131,11 +131,14 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
   }
 
   String _targetLabel(AnnouncementModel a) {
-    final roleLabel = switch (a.targetRole) {
-      'student' => AppLanguage.tr('សិស្ស', 'Students'),
-      'lecturer' => AppLanguage.tr('គ្រូបង្រៀន', 'Lecturers'),
-      _ => AppLanguage.tr('ទាំងអស់គ្នា', 'All Users'),
-    };
+    String roleLabel;
+    if (a.targetRole == 'student') {
+      roleLabel = AppLanguage.tr('សិស្ស', 'Students');
+    } else if (a.targetRole == 'lecturer') {
+      roleLabel = AppLanguage.tr('គ្រូបង្រៀន', 'Lecturers');
+    } else {
+      roleLabel = AppLanguage.tr('ទាំងអស់គ្នា', 'All Users');
+    }
     final parts = <String>[roleLabel];
     if (a.targetClassName != null && a.targetClassName!.isNotEmpty) {
       parts.add('${AppLanguage.tr('ថ្នាក់', 'Class')}: ${a.targetClassName!}');

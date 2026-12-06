@@ -41,7 +41,6 @@ class ApiConfig {
   static String get baseUrl => 'http://$host:$port/api';
 
   static String get loginUrl => '$baseUrl/login';
-  static String get meUrl => '$baseUrl/me';
   static String get logoutUrl => '$baseUrl/logout';
   static String get changePasswordUrl => '$baseUrl/user/change-password';
   static String get uploadAvatarUrl => '$baseUrl/profile/avatar';
@@ -58,14 +57,10 @@ class ApiConfig {
   }
 
   static String get classesUrl => '$baseUrl/classes';
-  static String get lecturersUrl => '$baseUrl/lecturers';
-  static String get studentsUrl => '$baseUrl/students';
-  static String classDetailUrl(int id) => '$baseUrl/classes/$id';
   static String classStudentsUrl(int id) => '$baseUrl/classes/$id/students';
   static String classToggleQrUrl(int id) => '$baseUrl/classes/$id/toggle-qr';
   static String get studentClassesUrl => '$baseUrl/student/classes';
 
-  static String get attendancesUrl => '$baseUrl/attendances';
   static String classAttendancesUrl(int classId) => '$baseUrl/classes/$classId/attendances';
   static String updateAttendanceUrl(int id) => '$baseUrl/attendances/$id';
   static String get scanAttendanceUrl => '$baseUrl/attendances/scan';
