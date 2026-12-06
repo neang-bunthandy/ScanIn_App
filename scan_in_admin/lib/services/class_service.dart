@@ -233,37 +233,6 @@ class ClassService {
     _cachedDepartments = null;
   }
 
-  static Future<List<ClassModel>> getLecturerClasses({String? date}) async {
-    try {
-      final token = await AuthService.getToken();
-      if (token == null) return [];
-
-      final uri = date != null && date.isNotEmpty
-          ? Uri.parse(ApiConfig.classesUrl).replace(queryParameters: {'date': date})
-          : Uri.parse(ApiConfig.classesUrl);
-
-      final response = await http.get(
-        uri,
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 5));
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final List list = (data['data'] ?? data['classes'] ?? data) as List;
-        final List<ClassModel> classes = [];
-        for (var item in list) {
-          classes.add(ClassModel.fromJson(item as Map<String, dynamic>));
-        }
-        if (date == null) _cachedClasses = classes;
-        return classes;
-      }
-    } catch (_) {}
-    return [];
-  }
-
   static Future<List<ClassModel>> getStudentClasses({String? date}) async {
     try {
       final token = await AuthService.getToken();

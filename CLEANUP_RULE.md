@@ -8,9 +8,10 @@
    - `scan_in_admin`: Run `flutter analyze` ឱ្យគ្មាន Error/Warning។
    - `scan_in`: Run `flutter analyze` ឱ្យគ្មាន Error/Warning។
 
-2. **ពិនិត្យ & លុបកូដ/មុខងារចាស់ៗដែលមិនប្រើ (Dead Code & Unused Features)**
-   - ស្វែងរក Unused imports, unused variables, unused functions/methods, unused classes, ឬមុខងារចាស់ៗដែលបានប្ដូរចេញ។
-   - លុបកូដមិនប្រើចេញពី Project ទាំងអស់ មិនត្រូវទុកចោលឡើយ។
+2. **ពិនិត្យ & លុបកូដ/Function/មុខងារចាស់ៗដែលមិនប្រើ (Dead Code, Unused Functions & Unused Features)**
+   - ស្វែងរក Unused imports, unused variables, unused functions/methods (ទាំង `private` និង `public`/`static` ដែល `flutter analyze` មិនចាប់), unused classes, ឬមុខងារចាស់ៗដែលបានប្ដូរចេញ។
+   - ផ្ទៀងផ្ទាត់ការហៅប្រើ Function នីមួយៗក្នុង Codebase (`grep`/`Select-String`) មុននឹងលុប។
+   - លុបកូដ និង Function មិនប្រើចេញពី Project ទាំងអស់ មិនត្រូវទុកចោលឡើយ។
 
 3. **ពិនិត្យ & លុប File / Folder ចាស់ៗដែលមិនប្រើ**
    - ពិនិត្យ Root និង Subfolders នៃ `scan_in_backend`, `scan_in_admin`, `scan_in` រក File ឬ Folder សាកល្បង / Backup / បណ្ដោះអាសន្ន ដែលមិនបានប្រើក្នុងផលិតកម្ម។

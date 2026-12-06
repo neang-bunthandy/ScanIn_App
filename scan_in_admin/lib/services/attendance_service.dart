@@ -34,69 +34,6 @@ class AttendanceService {
     return [];
   }
 
-  static Future<Map<String, dynamic>> scanAttendance(String qrToken) async {
-    try {
-      final token = await AuthService.getToken();
-      if (token != null) {
-        final response = await http.post(
-          Uri.parse(ApiConfig.scanAttendanceUrl),
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode({'qr_token': qrToken.trim()}),
-        ).timeout(const Duration(seconds: 8));
-
-        final data = jsonDecode(response.body);
-        final bool isSuccess = (response.statusCode == 200 || response.statusCode == 201) && data['status'] == true;
-        return {
-          'success': isSuccess,
-          'message': data['message'] ?? (isSuccess ? 'បានកត់វត្តមានជោគជ័យ' : 'មិនអាចកត់វត្តមានបានទេ'),
-          'attendance': data['attendance'] != null
-              ? AttendanceModel.fromJson(data['attendance'] as Map<String, dynamic>)
-              : null,
-        };
-      }
-    } catch (e) {
-      return {
-        'success': false,
-        'message': 'មិនអាចភ្ជាប់ទៅកាន់ Server បានទេ៖ $e',
-      };
-    }
-
-    return {
-      'success': false,
-      'message': 'សូមចូលគណនីជាសិស្សជាមុនសិន!',
-    };
-  }
-
-  static Future<List<AttendanceModel>> getMyAttendanceHistory() async {
-    try {
-      final token = await AuthService.getToken();
-      if (token == null) return [];
-
-      final response = await http.get(
-        Uri.parse(ApiConfig.studentAttendancesUrl),
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 5));
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final List list = (data['data'] ?? data['attendances'] ?? data) as List;
-        final List<AttendanceModel> attendances = [];
-        for (var item in list) {
-          attendances.add(AttendanceModel.fromJson(item as Map<String, dynamic>));
-        }
-        return attendances;
-      }
-    } catch (_) {}
-    return [];
-  }
-
   static Future<bool> updateAttendanceStatus(
     int id,
     String status, {
