@@ -823,12 +823,8 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                           child: const Icon(Icons.notifications_active_outlined, size: 20, color: AppColors.primary),
                         ),
                         title: Text(
-                          AppLanguage.tr('ការជូនដំណឹងម៉ោងរៀន', 'Class Reminders'),
+                          AppLanguage.tr('សេចក្ដីជូនដំណឹងពីសាលា', 'School Announcements'),
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textCol),
-                        ),
-                        subtitle: Text(
-                          AppLanguage.tr('រំលឹកមុនពេលចូលរៀន ១៥ នាទី', '15 minutes before class starts'),
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                         ),
                         trailing: Switch(
                           value: widget.notificationsEnabled,

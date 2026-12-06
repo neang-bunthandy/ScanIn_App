@@ -21,6 +21,8 @@ class LecturerDashboardScreen extends StatefulWidget {
   final Function(ClassModel) onToggleQr;
   final VoidCallback onGoToAttendanceTab;
   final VoidCallback? onGoToProfileTab;
+  final int unreadAnnouncementsCount;
+  final VoidCallback? onOpenAnnouncements;
   final Future<void> Function()? onRefresh;
 
   const LecturerDashboardScreen({
@@ -33,6 +35,8 @@ class LecturerDashboardScreen extends StatefulWidget {
     required this.onToggleQr,
     required this.onGoToAttendanceTab,
     this.onGoToProfileTab,
+    this.unreadAnnouncementsCount = 0,
+    this.onOpenAnnouncements,
     this.onRefresh,
   });
 
@@ -164,6 +168,46 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                     ],
                   ),
                 ),
+                if (widget.onOpenAnnouncements != null)
+                  IconButton(
+                    onPressed: widget.onOpenAnnouncements,
+                    tooltip: AppLanguage.tr('សេចក្ដីជូនដំណឹង', 'Announcements'),
+                    icon: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(Icons.notifications_rounded, color: Colors.white, size: 22),
+                        ),
+                        if (widget.unreadAnnouncementsCount > 0)
+                          Positioned(
+                            right: -3,
+                            top: -3,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFEF4444),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                widget.unreadAnnouncementsCount > 9
+                                    ? '9+'
+                                    : '${widget.unreadAnnouncementsCount}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),

@@ -31,11 +31,13 @@ class ClassModel extends Model
         'description',
         'is_qr_active',
         'qr_token',
+        'auto_absent_synced_at',
     ];
 
     protected $casts = [
         'is_qr_active' => 'boolean',
         'class_date' => 'date:Y-m-d',
+        'auto_absent_synced_at' => 'datetime',
         'student_count' => 'integer',
         'completed_sessions' => 'integer',
         'total_sessions' => 'integer',

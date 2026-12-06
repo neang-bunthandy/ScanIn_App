@@ -1,0 +1,32 @@
+
+# ច្បាប់សម្រាក & សម្អាត Project (Cleanup Checklist)
+
+នៅពេលណាអ្នកប្រើប្រាស់និយាយថា **«សម្រាក»** ត្រូវតែអនុវត្តការងារទាំងនេះជាចាំបាច់មុននឹងបិទបញ្ចប់៖
+
+1. **ពិនិត្យសុខភាព Project ទាំង ៣ ផ្នែក (`ffc` / Check All Projects)**
+   - `scan_in_backend`: Run `php artisan test` ឱ្យជាប់ ១០០%។
+   - `scan_in_admin`: Run `flutter analyze` ឱ្យគ្មាន Error/Warning។
+   - `scan_in`: Run `flutter analyze` ឱ្យគ្មាន Error/Warning។
+
+2. **ពិនិត្យ & លុបកូដ/មុខងារចាស់ៗដែលមិនប្រើ (Dead Code & Unused Features)**
+   - ស្វែងរក Unused imports, unused variables, unused functions/methods, unused classes, ឬមុខងារចាស់ៗដែលបានប្ដូរចេញ។
+   - លុបកូដមិនប្រើចេញពី Project ទាំងអស់ មិនត្រូវទុកចោលឡើយ។
+
+3. **ពិនិត្យ & លុប File / Folder ចាស់ៗដែលមិនប្រើ**
+   - ពិនិត្យ Root និង Subfolders នៃ `scan_in_backend`, `scan_in_admin`, `scan_in` រក File ឬ Folder សាកល្បង / Backup / បណ្ដោះអាសន្ន ដែលមិនបានប្រើក្នុងផលិតកម្ម។
+   - បើត្រូវលុបចោលបាន គឺលុបចោលភ្លាម (លើកលែង File កំណត់សំខាន់ៗដូចជា `.env`, `google-services.json`, `firebase_credentials.json`)។
+
+4. **ពិនិត្យ & សម្អាត Data Test ក្នុង Database**
+   - ពិនិត្យតារាងសំខាន់ៗ (ឧ. `announcements`, `announcement_reads`, ថ្នាក់សាកល្បង, វត្តមានតេស្ត, គណនីតេស្តដែលបង្កើតសម្រាប់តេស្ត)។
+   - សម្អាតទិន្នន័យតេស្តចេញវិញ កុំឱ្យសល់ក្នុង Database ប្រើប្រាស់ពិត។
+
+5. **កត់ត្រាឯកសារ (`NOTEBOOK.md`, `README.md`, `DATABASE_SCHEMA.txt`)**
+   - កត់ត្រាអ្វីដែលបានធ្វើ/កែសម្រួលចូលក្នុង **`NOTEBOOK.md`**។
+   - អាប់ដេត **`README.md`** ប្រសិនបើមានជំហាន ឬតម្រូវការថ្មីសម្រាប់ដំណើរការកម្មវិធី។
+   - ប្រសិនបើមានការកែប្រែ ឬបង្កើត Database / Table / Column ថ្មី ត្រូវសរសេរអាប់ដេតចូលក្នុង **`DATABASE_SCHEMA.txt`** ជាចាំបាច់។
+
+6. **Commit & Push ឡើង GitHub (`Push to GitHub`)**
+   - ពិនិត្យ `git status` ឱ្យច្បាស់ថា File សម្ងាត់ (`.env`, `firebase_credentials.json`) មិនត្រូវបាន Commit ចូល GitHub ឡើយ។
+   - `git add`, `git commit` ជាមួយសារច្បាស់លាស់ និង `git push` ឡើង GitHub។
+
+

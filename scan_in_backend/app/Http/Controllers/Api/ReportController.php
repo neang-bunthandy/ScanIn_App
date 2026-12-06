@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\ClassModel;
 use App\Models\User;
+use App\Services\AutoAbsentService;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
@@ -205,6 +206,7 @@ class ReportController extends Controller
 
     public function exportAttendance(Request $request)
     {
+        AutoAbsentService::syncExpiredClasses();
         $user = $request->user();
         if (!$user || (!$user->isAcademicAdmin() && $user->role !== 'lecturer')) {
             return response()->json([

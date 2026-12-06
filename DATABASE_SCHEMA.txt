@@ -2,7 +2,7 @@
 SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
 ====================================================================
 
-1. CORE BUSINESS TABLES (4 TABLES)
+1. CORE BUSINESS TABLES (6 TABLES)
 --------------------------------------------------------------------
 
 [1] users
@@ -15,10 +15,10 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - email_verified_at (timestamp, nullable)
       - password          (varchar)
       - role              (varchar)              -- 'student' | 'lecturer' | 'admin' | 'sub_admin'
-      - student_code      (varchar, nullable)    -- Student ID (e.g. IT20-001)
+      - student_code      (varchar, unique, nullable) -- Student ID (e.g. IT20-001)
       - gender            (varchar, nullable)
       - date_of_birth     (date, nullable)
-      - staff_id          (varchar, nullable)    -- Lecturer/Staff ID
+      - staff_id          (varchar, unique, nullable) -- Lecturer/Staff ID
       - department        (varchar, nullable)    -- Faculty / Department
       - generation        (varchar, nullable)    -- Batch / Generation
       - intake_year       (varchar, nullable)    -- Start year
@@ -27,6 +27,7 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - phone             (varchar, nullable)
       - avatar_url        (varchar, nullable)
       - device_id         (varchar, nullable)    -- Bound device ID for Face ID / QR
+      - fcm_token         (varchar, nullable)    -- Firebase Cloud Messaging token (Push)
       - remember_token    (varchar, nullable)
       - created_at        (timestamp, nullable)
       - updated_at        (timestamp, nullable)
@@ -51,8 +52,9 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - completed_sessions (int)
       - total_sessions     (int)
       - description        (text, nullable)
-      - is_qr_active       (tinyint)               -- 1 = active, 0 = inactive
-      - qr_token           (varchar, nullable)
+      - is_qr_active          (tinyint)            -- 1 = active, 0 = inactive
+      - qr_token              (varchar, nullable)
+      - auto_absent_synced_at (timestamp, nullable) -- One-time auto-absent sync marker
       - created_at         (timestamp, nullable)
       - updated_at         (timestamp, nullable)
 
@@ -63,7 +65,7 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - class_id        (bigint, FK -> classes.id)
       - user_id         (bigint, FK -> users.id)    -- Student who checked in
       - status          (enum)                      -- 'present' | 'late' | 'absent' | 'excused'
-      - check_in_method (varchar)                   -- 'qr_code' | 'face_id' | 'manual'
+      - check_in_method (varchar)                   -- 'qr' | 'face_id' | 'manual' | 'auto'
       - date            (date)
       - scanned_at      (timestamp, nullable)
       - note            (varchar, nullable)
@@ -86,6 +88,32 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - created_at            (timestamp, nullable)
       - updated_at            (timestamp, nullable)
 
+[5] announcements
+    Description: Stores school-wide or targeted announcements sent by Master Admin / Sub-Admin.
+    Columns:
+      - id                (bigint, PK, auto_increment)
+      - user_id           (bigint, FK -> users.id)       -- Sender (Admin / Sub-Admin)
+      - title             (varchar)
+      - body              (text)
+      - target_role       (varchar)                      -- 'all' | 'student' | 'lecturer'
+      - target_department (varchar, nullable)
+      - target_year_level (tinyint, nullable)
+      - target_class_id   (bigint, FK -> classes.id, nullable)
+      - target_generation (varchar, nullable)
+      - sent_count        (int)                          -- Number of FCM pushes delivered
+      - created_at        (timestamp, nullable)
+      - updated_at        (timestamp, nullable)
+
+[6] announcement_reads
+    Description: Tracks which users have read each announcement in the In-App Inbox.
+    Columns:
+      - id              (bigint, PK, auto_increment)
+      - announcement_id (bigint, FK -> announcements.id)
+      - user_id         (bigint, FK -> users.id)
+      - read_at         (timestamp, nullable)
+      - created_at      (timestamp, nullable)
+      - updated_at      (timestamp, nullable)
+
 
 2. AUTHENTICATION & LARAVEL SYSTEM TABLES
 --------------------------------------------------------------------
@@ -104,6 +132,7 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - updated_at     (timestamp, nullable)
 
 Other Laravel framework tables:
+  - migrations
   - password_reset_tokens
   - sessions
   - cache / cache_locks
@@ -130,3 +159,15 @@ Other Laravel framework tables:
 
   - campus_settings (Standalone)
       Meaning: Single-row system configuration for GPS geofencing & Face ID.
+
+  - users (1) ----< announcements (N)
+      FK: announcements.user_id -> users.id
+      Meaning: Admin / Sub-Admin sends announcements.
+
+  - classes (1) ----< announcements (N)
+      FK: announcements.target_class_id -> classes.id
+      Meaning: Announcement can target a specific class.
+
+  - announcements (1) ----< announcement_reads (N) & users (1) ----< announcement_reads (N)
+      FK: announcement_reads.announcement_id -> announcements.id, announcement_reads.user_id -> users.id
+      Meaning: Tracks per-user read status in the In-App Inbox.

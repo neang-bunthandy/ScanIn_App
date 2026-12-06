@@ -41,10 +41,42 @@ class BiometricService {
         );
       }
 
-      final didAuthenticate = await _auth.authenticate(
-        localizedReason: 'សូមស្កេន Face ID ដើម្បីបញ្ជាក់អត្តសញ្ញាណ និងកត់វត្តមាន',
-        biometricOnly: true,
-      );
+      bool didAuthenticate = false;
+      try {
+        didAuthenticate = await _auth.authenticate(
+          localizedReason: 'សូមស្កេន Face ID / ម្រាមដៃ ដើម្បីបញ្ជាក់អត្តសញ្ញាណ និងកត់វត្តមាន',
+          biometricOnly: true,
+        );
+      } on LocalAuthException catch (e) {
+        if (e.code == LocalAuthExceptionCode.noBiometricsEnrolled ||
+            e.code == LocalAuthExceptionCode.noBiometricHardware ||
+            e.code == LocalAuthExceptionCode.userRequestedFallback) {
+          if (isSupported) {
+            didAuthenticate = await _auth.authenticate(
+              localizedReason: 'សូមបញ្ជាក់អត្តសញ្ញាណ (Face ID / ម្រាមដៃ / កូដចាក់សោទូរស័ព្ទ) ដើម្បីកត់វត្តមាន',
+              biometricOnly: false,
+            );
+          } else {
+            return const BiometricAuthResult(
+              success: false,
+              errorMessage: 'សូមតម្លើង Face ID / ម្រាមដៃ ឬលេខសម្ងាត់ចាក់សោទូរស័ព្ទក្នុង Settings ជាមុនសិន!',
+            );
+          }
+        } else if (e.code == LocalAuthExceptionCode.userCanceled ||
+            e.code == LocalAuthExceptionCode.systemCanceled) {
+          return const BiometricAuthResult(
+            success: false,
+            errorMessage: 'ការផ្ទៀងផ្ទាត់ Face ID ត្រូវបានបោះបង់!',
+          );
+        } else if (e.code == LocalAuthExceptionCode.noCredentialsSet) {
+          return const BiometricAuthResult(
+            success: false,
+            errorMessage: 'សូមតម្លើងលេខសម្ងាត់ចាក់សោអេក្រង់ ឬ Face ID / ម្រាមដៃ ក្នុង Settings ទូរស័ព្ទជាមុនសិន!',
+          );
+        } else {
+          rethrow;
+        }
+      }
 
       if (!didAuthenticate) {
         return const BiometricAuthResult(

@@ -1098,7 +1098,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
       ];
       sheet.appendRow(sample.map((v) => TextCellValue(v)).toList());
 
-      final savedBytes = excel.save();
+      final savedBytes = excel.encode();
       if (savedBytes != null) {
         downloadBytesFile(
           bytes: Uint8List.fromList(savedBytes),

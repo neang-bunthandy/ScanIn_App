@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\CampusSetting;
 use App\Models\ClassModel;
+use App\Services\AutoAbsentService;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -259,6 +260,7 @@ class AttendanceController extends Controller
 
     public function studentHistory(Request $request)
     {
+        AutoAbsentService::syncExpiredClasses();
         $user = $request->user();
 
         $attendances = Attendance::with(['classModel', 'student'])
@@ -294,6 +296,7 @@ class AttendanceController extends Controller
 
     public function classAttendances(Request $request, $classId)
     {
+        AutoAbsentService::syncExpiredClasses();
         $class = ClassModel::find($classId);
         if (!$class) {
             return response()->json([

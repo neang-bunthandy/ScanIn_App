@@ -72,4 +72,9 @@ class ApiConfig {
   static String get faceCheckInUrl => '$baseUrl/attendances/face-checkin';
   static String get studentAttendancesUrl => '$baseUrl/student/attendances';
   static String get campusSettingsUrl => '$baseUrl/campus-settings';
+
+  static String get fcmTokenUrl => '$baseUrl/fcm-token';
+  static String get announcementsUrl => '$baseUrl/announcements';
+  static String announcementReadUrl(int id) => '$baseUrl/announcements/$id/read';
+  static String get announcementsReadAllUrl => '$baseUrl/announcements/read-all';
 }

@@ -11,7 +11,9 @@ import '../../models/attendance_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/class_service.dart';
 import '../../services/attendance_service.dart';
+import '../../services/announcement_service.dart';
 import '../../services/notification_service.dart';
+import '../announcements_screen.dart';
 import 'show_qr_screen.dart';
 import 'lecturer_dashboard_screen.dart';
 import 'lecturer_attendance_screen.dart';
@@ -48,6 +50,7 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
   bool _isLoading = true;
 
   bool _notificationsEnabled = true;
+  int _unreadAnnouncementsCount = 0;
   String _selectedLanguage = 'ភាសាខ្មែរ (Khmer)';
 
   @override
@@ -72,6 +75,8 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
         ? remoteClasses.where((c) => c.lecturerId == activeUser.id).toList()
         : remoteClasses;
 
+    final inbox = await AnnouncementService.getAnnouncements();
+
     if (mounted) {
       setState(() {
         _classes = filteredClasses;
@@ -79,14 +84,15 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
           for (var c in _classes) c.id: c.isQrActive,
         };
         _notificationsEnabled = enabled;
+        _unreadAnnouncementsCount = inbox.unreadCount;
         _isLoading = false;
       });
 
-      await NotificationService.syncClassReminders(
-        filteredClasses,
-        enabled: enabled,
-        isLecturer: true,
-      );
+      if (enabled) {
+        await NotificationService.requestPermission();
+        await NotificationService.syncFcmToken();
+      }
+      NotificationService.consumePendingNavigation();
 
       final List<AttendanceModel> allAttendances = [];
       for (var c in filteredClasses) {
@@ -597,6 +603,17 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
                   onToggleQr: _toggleQrForClass,
                   onGoToAttendanceTab: () => setState(() => _currentIndex = 1),
                   onGoToProfileTab: () => setState(() => _currentIndex = 2),
+                  unreadAnnouncementsCount: _unreadAnnouncementsCount,
+                  onOpenAnnouncements: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const AnnouncementsScreen()),
+                    );
+                    final inbox = await AnnouncementService.getAnnouncements();
+                    if (mounted) {
+                      setState(() => _unreadAnnouncementsCount = inbox.unreadCount);
+                    }
+                  },
                   onRefresh: _loadBackendData,
                 ),
 
@@ -616,14 +633,6 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
                   onToggleNotifications: (val) async {
                     setState(() => _notificationsEnabled = val);
                     await NotificationService.setEnabled(val);
-                    if (val) {
-                      await NotificationService.requestPermission();
-                    }
-                    await NotificationService.syncClassReminders(
-                      _classes,
-                      enabled: val,
-                      isLecturer: true,
-                    );
                   },
                   onLanguageChanged: (lang) {
                     setState(() => _selectedLanguage = lang);

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "713407322414",
+    "project_id": "scanin-app-notification",
+    "storage_bucket": "scanin-app-notification.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:713407322414:android:7dda44a48cbc13566042bf",
+        "android_client_info": {
+          "package_name": "com.example.scan_in"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdyyKcKPwP9aPsVu2zUzcHnquF2_PFYAs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

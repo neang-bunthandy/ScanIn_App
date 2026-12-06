@@ -28,6 +28,7 @@ class ScanInApp extends StatelessWidget {
       valueListenable: AppLanguage.currentLanguage,
       builder: (context, lang, _) {
         return MaterialApp(
+          navigatorKey: NotificationService.navigatorKey,
           title: 'ScanIn',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,

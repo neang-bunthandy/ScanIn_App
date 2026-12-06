@@ -64,9 +64,13 @@ php artisan storage:link
 **តួនាទីនៃ Command នីមួយៗ ៖**
 * `php artisan key:generate` ៖ បង្កើតសោរសម្ងាត់ (`APP_KEY`) ក្នុង `.env` សម្រាប់ Encrypt ទិន្នន័យសុវត្ថិភាព និង Token។
 * `php artisan config:clear` ៖ លុប Cache ចាស់ៗដើម្បីឱ្យ Laravel អានការកំណត់ MySQL ថ្មីពី `.env` ភ្លាមៗ។
-* `php artisan migrate` ៖ បង្កើត Tables ទាំងអស់ (`users`, `classes`, `attendances`, `campus_settings`, `personal_access_tokens`...) ចូលក្នុង MySQL `scan_in` ដោយស្វ័យប្រវត្តិ។
+* `php artisan migrate` ៖ បង្កើត Tables ទាំងអស់ (`users`, `classes`, `attendances`, `campus_settings`, `announcements`, `announcement_reads`, `personal_access_tokens`...) ចូលក្នុង MySQL `scan_in` ដោយស្វ័យប្រវត្តិ។
 * `php artisan make:admin` ៖ បើក Form ក្នុង Terminal ដើម្បីបង្កើតគណនី **Master Admin** ដំបូងគេបង្អស់សម្រាប់ Login ចូល Web Admin។
 * `php artisan storage:link` ៖ បង្កើតផ្លូវតភ្ជាប់ពី `public/storage` ទៅ `storage/app/public` ដើម្បីឱ្យរូបថត Profile (`avatars`) អាចបង្ហាញបានត្រឹមត្រូវ។
+
+### ៤. កំណត់ Firebase Push Notification (FCM - សម្រាប់ Android & Backend)
+1. ដាក់ File `google-services.json` (ពី Firebase Console) ចូលក្នុង `scan_in/android/app/google-services.json`។
+2. ដាក់ File Service Account JSON ចូលក្នុង `scan_in_backend/storage/app/firebase_credentials.json` (File នេះត្រូវបាន Ignore ក្នុង `.gitignore` ដើម្បីសុវត្ថិភាព)។
 
 ---
 
@@ -160,6 +164,8 @@ flutter run
 
 ## 📚 ឯកសារយោងបន្ថែម (Documentation)
 
-* 📘 **[NOTEBOOK.md](file:///C:/Flutter_Project/Scan_In_App/NOTEBOOK.md)** ៖ កំណត់ត្រាការងារលម្អិតគ្រប់ដំណាក់កាល (Tasks 1–24) និង FFC Audit History។
+* 📘 **[NOTEBOOK.md](file:///C:/Flutter_Project/Scan_In_App/NOTEBOOK.md)** ៖ កំណត់ត្រាការងារលម្អិតគ្រប់ដំណាក់កាល (Tasks 1–25) និង FFC Audit History។
 * 📄 **[APP_OVERVIEW.txt](file:///C:/Flutter_Project/Scan_In_App/APP_OVERVIEW.txt)** ៖ ទិដ្ឋភាពទូទៅនៃប្រព័ន្ធ គោលបំណងចម្បង ការបែងចែកសិទ្ធិតាម Role និងបញ្ជី Endpoints ទាំងអស់។
-* 🗄️ **[DATABASE_SCHEMA.txt](file:///C:/Flutter_Project/Scan_In_App/DATABASE_SCHEMA.txt)** ៖ រចនាសម្ព័ន្ធតារាង Database ទាំងអស់ (`users`, `classes`, `attendances`, `campus_settings`)។
+* 🗄️ **[DATABASE_SCHEMA.txt](file:///C:/Flutter_Project/Scan_In_App/DATABASE_SCHEMA.txt)** ៖ រចនាសម្ព័ន្ធតារាង Database ទាំងអស់ (`users`, `classes`, `attendances`, `campus_settings`, `announcements`, `announcement_reads`)។
+* 🏫 **[JUNIOR_HIGH_SCHOOL_PLAN.txt](file:///C:/Flutter_Project/Scan_In_App/JUNIOR_HIGH_SCHOOL_PLAN.txt)** ៖ ផែនការគំនិតដាច់ដោយឡែកសម្រាប់ការបម្លែងទៅប្រព័ន្ធកម្រិតអនុវិទ្យាល័យ។
+* 🧹 **[CLEANUP_RULE.md](file:///C:/Flutter_Project/Scan_In_App/CLEANUP_RULE.md)** ៖ ច្បាប់ត្រួតពិនិត្យ FFC, សម្អាតកូដ/ទិន្នន័យតេស្ត, អាប់ដេតឯកសារ និង Push ឡើង GitHub។

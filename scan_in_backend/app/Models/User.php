@@ -31,6 +31,7 @@ class User extends Authenticatable
         'phone',
         'avatar_url',
         'device_id',
+        'fcm_token',
     ];
 
     protected $hidden = [

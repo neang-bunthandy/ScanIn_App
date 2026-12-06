@@ -512,20 +512,44 @@
     - **ឯកសារណែនាំ IP តភ្ជាប់ (`README.md`) ៖**
       - បន្ថែមការណែនាំលម្អិតអំពីការតភ្ជាប់ Server IP សម្រាប់ Emulator (`10.0.2.2`), ទូរស័ព្ទដៃពិតតាម USB (`adb reverse tcp:8000 tcp:8000` + `127.0.0.1`), ទូរស័ព្ទដៃពិតតាម Wi-Fi (`ipconfig` + `--host=0.0.0.0`), និង Chrome Web។
 
+25. **កិច្ចការទី ២៥ (Task 25 — 04 ធ្នូ 2026 — រួចរាល់ ១០០% ✅) ៖ ជួសជុល Face ID (`FlutterFragmentActivity`), Build/Install APK ចូលទូរស័ព្ទពិត និងផែនការអនុវិទ្យាល័យ**
+    - **ជួសជុល Face ID / Biometric លើ Android (`scan_in`) ៖**
+      - ដោះស្រាយ Error `LocalAuthException(uiUnavailable, The current Activity must be a FragmentActivity)` ដោយកែ `scan_in/android/app/src/main/kotlin/com/example/scan_in/MainActivity.kt` ពី `FlutterActivity()` មកជា **`FlutterFragmentActivity()`**។
+      - កែសម្រួល `lib/services/biometric_service.dart` ឱ្យចាប់ `LocalAuthException` (`noBiometricsEnrolled`, `noBiometricHardware`, `userRequestedFallback`, `userCanceled`, `noCredentialsSet`) ដោយ Fallback ទៅ `biometricOnly: false` ពេលទូរស័ព្ទប្រើ Screen Lock/Face Unlock ធម្មតា និងបង្ហាញសារភាសាខ្មែរច្បាស់លាស់។
+    - **Build & Install Release APK លើទូរស័ព្ទពិត (`DEPZBAHISGSKNNNZ`) ៖**
+      - ដំណើរការ `flutter build apk --release --split-per-abi` (ផលិត `app-arm64-v8a-release.apk` 31.1MB) និងដំឡើងចូលទូរស័ព្ទ `CPH2387` (`DEPZBAHISGSKNNNZ`) ជោគជ័យ (`Success`) ព្រមទាំងភ្ជាប់ `adb -s DEPZBAHISGSKNNNZ reverse tcp:8000 tcp:8000`។
+    - **ឯកសារគម្រោងបន្ថែម (`JUNIOR_HIGH_SCHOOL_PLAN.txt`) ៖**
+      - បង្កើតឯកសារផែនការដាច់ដោយឡែកសម្រាប់អនុវិទ្យាល័យ (ថ្នាក់ទី ៧–៩) រួមទាំងគំរូ Hybrid (រក្សាស្កេន QR ទូរស័ព្ទ + បន្ថែម **Multi-Select Manual Check-In** ឱ្យគ្រូ Select សិស្សម្ដង ៤–៥ នាក់ព្រមគ្នាជំនួសសិស្សគ្មានទូរស័ព្ទ)។
+
+26. **កិច្ចការទី ២៦ (Task 26 — 06 ធ្នូ 2026 — រួចរាល់ ១០០% ✅) ៖ Real-Time FCM Push Notifications, In-App Inbox, Auto-Absent & ជួសជុល UI/Excel Export**
+    - **ប្រព័ន្ធ Real-Time Push Notification (FCM) & In-App Inbox (`scan_in_backend`, `scan_in_admin`, `scan_in`) ៖**
+      - បង្កើត Tables `announcements`, `announcement_reads`, និង `users.fcm_token` (`2026_12_06_000001`, `2026_12_06_000002`), `App\Services\FcmService` (FCM HTTP v1 API) និង `AnnouncementController` (គាំទ្រ Role, Department, Year Level, Generation និង **Specific Class (`target_class_id`)**)។
+      - បន្ថែមផ្ទាំង **«សេចក្ដីជូនដំណឹង» (`AdminAnnouncementsScreen`)** លើ Web Admin និង `onUnknownRoute` ក្នុង `main.dart`។
+      - បន្ថែម `firebase_core`, `firebase_messaging`, `google-services.json`, រូបកណ្ដឹង 🔔 + Unread Badge, ទំព័រ `AnnouncementsScreen`, និងការចុច Notification ឱ្យលោតចូល Inbox ផ្ទាល់ (ជំនួសឱ្យប្រព័ន្ធរំលឹកមុន ១៥ នាទីចាស់)។
+    - **ប្រព័ន្ធ Auto-Absent ស្វ័យប្រវត្តិ (`AutoAbsentService` + `attendance:mark-absent`) ៖**
+      - បន្ថែម `classes.auto_absent_synced_at` (`2026_12_06_000003`) ដើម្បី Sync ថ្នាក់ដែលផុតថ្ងៃ/ផុតម៉ោង **តែ ១ ដងគត់** ដោយប្រើ Cache Lock 60s និង Bulk Insert (`status = 'absent'`, `check_in_method = 'auto'`)។
+    - **ជួសជុលកំហុសតូចៗ & ច្បាប់សម្អាត ៖**
+      - កែ `student_dashboard_screen.dart` ពេលចុច «មើលទាំងអស់» ឱ្យបង្ហាញ Badge **«ផុតថ្ងៃរៀន»** (`Expired`) និងថ្ងៃរៀនស្រដៀងគ្រូបង្រៀន។
+      - កែ `admin_students_screen.dart` ពី `excel.save()` មក `excel.encode()` ដើម្បីទាញ File Template តែ ១ (`student_import_template.xlsx`)។
+      - បង្កើត `CLEANUP_RULE.md` កំណត់ច្បាប់ត្រួតពិនិត្យ FFC, សម្អាតកូដ/ទិន្នន័យតេស្ត, អាប់ដេតឯកសារ និង Push ឡើង GitHub រាល់ពេលសម្រាក។
+
 ---
 
 ### 🧹 ការត្រួតពិនិត្យ និងសម្អាត File, Folder & Code (Project Hygiene & Zero Dead Code - FFC Audit)
 - **ការត្រួតពិនិត្យឯកសារ និងថត (Files & Folders) ៖**
    - គ្មានឯកសារបណ្តោះអាសន្ន 0-byte ឬ Scratch Scripts សេសសល់ក្នុង Repository ឡើយ។
 - **សុពលភាពកូដ និងការធ្វើតេស្ត (Code Quality & Verification) ៖**
-   - **Laravel Backend Test Suite ៖** `php artisan test` ទទួលបានលទ្ធផល **៤៨ passed, ២៥៧ assertions (១០០% PASS)**។
+   - **Laravel Backend Test Suite ៖** `php artisan test` ទទួលបានលទ្ធផល **៥៣ passed, ២៩៥ assertions (១០០% PASS)**។
    - **Flutter Web Admin (`scan_in_admin`) ៖** `flutter analyze` ទទួលបាន **No issues found! (0 warnings, 0 errors)**។
    - **Flutter Mobile App (`scan_in`) ៖** `flutter analyze` ទទួលបាន **No issues found! (0 warnings, 0 errors)**។
-   - **Database Service ៖** MySQL / MariaDB ដំណើរការយ៉ាងរលូនលើ Port 3306 (`TcpTestSucceeded : True`) និងបាន Migrate ដល់ `2026_12_02_000001_add_excused_to_attendances_status`។
+   - **Database Service ៖** MySQL / MariaDB ដំណើរការយ៉ាងរលូនលើ Port 3306 (`TcpTestSucceeded : True`) និងបាន Migrate ដល់ `2026_12_06_000003_add_auto_absent_synced_at_to_classes_table`។
 - **Git & Backup ៖**
-   - Commit និង Push ទៅកាន់ `origin/main` (GitHub)។
+   - កូដរហូតដល់ Task 24 បាន Push ទៅ `origin/main` (`c74376f`); កំណែជួសជុល Task 25 (`MainActivity.kt`, `biometric_service.dart`, `DATABASE_SCHEMA.txt`, `JUNIOR_HIGH_SCHOOL_PLAN.txt`, `NOTEBOOK.md`) ត្រៀមសម្រាប់តេស្តលើទូរស័ព្ទថ្ងៃស្អែក និង Push ពេលចប់ការតេស្ត។
 
 ---
 
 ### 📋 ផែនការការងារជំហានបន្ទាប់សម្រាប់ថ្ងៃស្អែក (Next Steps Roadmap)
-1. Build & Install APK ថ្មីរបស់ `scan_in` ចូលទូរស័ព្ទដៃពិត (ឬតេស្តលើ Emulator) ដើម្បីផ្ទៀងផ្ទាត់ផែនទីរង្វង់ GPS (`flutter_map`), ការចាក់សោម៉ោងរៀនពិត (`Asia/Phnom_Penh`), និងចំនួនសិស្សស្កេនពិតក្នុងផ្ទាំង QR គ្រូ។
+1. **តេស្តជាក់ស្ដែងលើទូរស័ព្ទដៃពិត (`DEPZBAHISGSKNNNZ`) ៖**
+   - ភ្ជាប់ Server តាម Command៖ `php artisan serve --host=0.0.0.0 --port=8000` និង `adb -s DEPZBAHISGSKNNNZ reverse tcp:8000 tcp:8000` (បើដោតខ្សែ USB)។
+   - សាកល្បងចុច **Face ID Check-In**, **ស្កេន QR**, **ផែនទី GPS (`មើលទីតាំង`)**, ការចាក់សោម៉ោងរៀន (`Asia/Phnom_Penh`), និងចំនួនសិស្សស្កេនពិតក្នុង App គ្រូ។
+   - កត់ត្រា និងដោះស្រាយភ្លាមៗប្រសិនបើមានចំណុចណាមួយមិនទាន់រលូន មុនពេល Check FFC & Push ទៅ GitHub។

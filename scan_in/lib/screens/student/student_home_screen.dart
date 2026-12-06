@@ -11,7 +11,9 @@ import '../../models/attendance_model.dart';
 import '../../services/auth_service.dart';
 import '../../services/class_service.dart';
 import '../../services/attendance_service.dart';
+import '../../services/announcement_service.dart';
 import '../../services/notification_service.dart';
+import '../announcements_screen.dart';
 import 'student_dashboard_screen.dart';
 import 'student_history_screen.dart';
 import 'student_profile_screen.dart';
@@ -33,6 +35,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
   List<AttendanceModel> _attendances = [];
   bool _isLoading = true;
   bool _notificationsEnabled = true;
+  int _unreadAnnouncementsCount = 0;
   String _selectedLanguage = 'ខ្មែរ (Khmer)';
 
   UserModel get student {
@@ -62,15 +65,32 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
     }
     final remoteClasses = await ClassService.getStudentClasses();
     final remoteAttendances = await AttendanceService.getMyAttendanceHistory();
+    final inbox = await AnnouncementService.getAnnouncements();
     if (mounted) {
       setState(() {
         _classes = remoteClasses;
         _attendances = remoteAttendances;
         _notificationsEnabled = enabled;
+        _unreadAnnouncementsCount = inbox.unreadCount;
         _isLoading = false;
       });
     }
-    await NotificationService.syncClassReminders(remoteClasses, enabled: enabled);
+    if (enabled) {
+      await NotificationService.requestPermission();
+      await NotificationService.syncFcmToken();
+    }
+    NotificationService.consumePendingNavigation();
+  }
+
+  Future<void> _openAnnouncements() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AnnouncementsScreen()),
+    );
+    final inbox = await AnnouncementService.getAnnouncements();
+    if (mounted) {
+      setState(() => _unreadAnnouncementsCount = inbox.unreadCount);
+    }
   }
 
   Future<void> _processScan(String qrToken) async {
@@ -678,6 +698,8 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                   onScanQr: _handleScanQr,
                   onFaceCheckIn: _processFaceCheckIn,
                   onGoToProfileTab: () => setState(() => _currentIndex = 2),
+                  unreadAnnouncementsCount: _unreadAnnouncementsCount,
+                  onOpenAnnouncements: _openAnnouncements,
                   onRefresh: _loadBackendData,
                 ),
 
@@ -691,10 +713,6 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                   onToggleNotifications: (val) async {
                     setState(() => _notificationsEnabled = val);
                     await NotificationService.setEnabled(val);
-                    if (val) {
-                      await NotificationService.requestPermission();
-                    }
-                    await NotificationService.syncClassReminders(_classes, enabled: val);
                   },
                   onLanguageChanged: (lang) {
                     setState(() => _selectedLanguage = lang);

@@ -1,6 +1,7 @@
 <?php
 // Defines all REST API routes for ScanIn.
 
+use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CampusSettingController;
 use App\Http\Controllers\Api\ClassController;
@@ -743,4 +744,12 @@ Route::delete('/sub-admins/{id}', function (Request $request, $id) {
             'message' => 'បាន Reset Device ID សម្រាប់ ' . $student->name . ' ដោយជោគជ័យ',
         ], 200);
     });
+
+    // FCM Token & Announcements
+    Route::post('/fcm-token', [AnnouncementController::class, 'registerToken']);
+    Route::get('/announcements', [AnnouncementController::class, 'index']);
+    Route::post('/announcements', [AnnouncementController::class, 'store']);
+    Route::post('/announcements/read-all', [AnnouncementController::class, 'markAllRead']);
+    Route::post('/announcements/{id}/read', [AnnouncementController::class, 'markRead']);
+    Route::delete('/announcements/{id}', [AnnouncementController::class, 'destroy']);
 });

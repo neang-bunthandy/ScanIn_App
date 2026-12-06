@@ -8,6 +8,7 @@ import '../screens/admin_classes_screen.dart';
 import '../screens/admin_attendances_screen.dart';
 import '../screens/admin_student_stats_screen.dart';
 import '../screens/admin_sub_admins_screen.dart';
+import '../screens/admin_announcements_screen.dart';
 
 class AppRoutes {
   static const String login = '/login';
@@ -18,6 +19,7 @@ class AppRoutes {
   static const String classes = '/classes';
   static const String attendances = '/attendances';
   static const String studentStats = '/reports/student-stats';
+  static const String announcements = '/announcements';
 
   static Map<String, WidgetBuilder> get routes => {
         login: (context) => const AdminLoginScreen(),
@@ -31,5 +33,6 @@ class AppRoutes {
           return AdminAttendancesScreen(initialClassId: args);
         },
         studentStats: (context) => const AdminStudentStatsScreen(),
+        announcements: (context) => const AdminAnnouncementsScreen(),
       };
 }

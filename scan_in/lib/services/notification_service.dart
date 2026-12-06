@@ -1,181 +1,211 @@
-// Local notification scheduling service for class reminders (15 minutes before class).
+// Real-time Firebase Cloud Messaging (FCM) push notifications and foreground local alerts.
+import 'dart:io' show Platform;
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:timezone/data/latest_all.dart' as tz;
-import 'package:timezone/timezone.dart' as tz;
-import '../core/app_datetime.dart';
-import '../core/app_language.dart';
-import '../models/class_model.dart';
+import '../screens/announcements_screen.dart';
+import 'announcement_service.dart';
+
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  if (kIsWeb) return;
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {}
+}
 
 class NotificationService {
-  static const String _prefKey = 'notifications_enabled';
-  static const String _channelId = 'scanin_class_reminders';
-  static const String _channelName = 'Class Reminders';
-  static const String _channelDesc = 'Notifications 15 minutes before class starts';
-
-  static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+  static final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   static bool _initialized = false;
+  static bool _firebaseReady = false;
+  static bool _pendingOpenAnnouncements = false;
+  static const String _prefEnabledKey = 'scanin_push_notifications_enabled';
+
+  static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
+    'scanin_announcements',
+    'School Announcements',
+    description: 'Real-time announcements from Master Admin and Sub-Admin',
+    importance: Importance.high,
+  );
 
   static Future<void> init() async {
-    if (_initialized || kIsWeb) return;
-    try {
-      tz.initializeTimeZones();
-      tz.setLocalLocation(tz.getLocation('Asia/Phnom_Penh'));
+    if (_initialized) return;
 
-      const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-      const darwinInit = DarwinInitializationSettings(
-        requestAlertPermission: true,
-        requestBadgePermission: true,
-        requestSoundPermission: true,
-      );
-      const settings = InitializationSettings(
-        android: androidInit,
-        iOS: darwinInit,
-        macOS: darwinInit,
-      );
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const darwinSettings = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
+    const settings = InitializationSettings(
+      android: androidSettings,
+      iOS: darwinSettings,
+    );
 
-      await _plugin.initialize(settings);
-      _initialized = true;
-    } catch (_) {}
-  }
+    await _plugin.initialize(
+      settings,
+      onDidReceiveNotificationResponse: (_) => openAnnouncementsScreen(),
+    );
 
-  static Future<bool> isEnabled() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getBool(_prefKey) ?? true;
-    } catch (_) {
-      return true;
+    if (!kIsWeb && Platform.isAndroid) {
+      final androidPlugin = _plugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      await androidPlugin?.createNotificationChannel(_channel);
     }
-  }
 
-  static Future<void> setEnabled(bool value) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_prefKey, value);
-    } catch (_) {}
-  }
-
-  static Future<bool> requestPermission() async {
-    if (kIsWeb) return false;
-    await init();
-    try {
-      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
-      if (androidImpl != null) {
-        final granted = await androidImpl.requestNotificationsPermission();
-        return granted ?? true;
-      }
-      final iosImpl = _plugin.resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin>();
-      if (iosImpl != null) {
-        final granted = await iosImpl.requestPermissions(
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+      try {
+        await Firebase.initializeApp();
+        _firebaseReady = true;
+        FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+        await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
           alert: true,
           badge: true,
           sound: true,
         );
-        return granted ?? true;
+
+        FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+          final enabled = await isEnabled();
+          if (!enabled) return;
+
+          final title = message.notification?.title ??
+              message.data['title']?.toString() ??
+              'សេចក្ដីជូនដំណឹងថ្មី';
+          final body = message.notification?.body ??
+              message.data['body']?.toString() ??
+              '';
+
+          await _showLocalBanner(
+            id: message.hashCode & 0x7fffffff,
+            title: title,
+            body: body,
+          );
+        });
+
+        FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+          await AnnouncementService.registerFcmToken(newToken);
+        });
+
+        FirebaseMessaging.onMessageOpenedApp.listen((_) {
+          openAnnouncementsScreen();
+        });
+
+        final initialMessage =
+            await FirebaseMessaging.instance.getInitialMessage();
+        if (initialMessage != null) {
+          _pendingOpenAnnouncements = true;
+        }
+      } catch (e) {
+        _firebaseReady = false;
+        debugPrint('FCM init error: $e');
       }
-      return true;
-    } catch (_) {
-      return false;
+    }
+
+    _initialized = true;
+  }
+
+  static Future<bool> isEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_prefEnabledKey) ?? true;
+  }
+
+  static Future<void> setEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefEnabledKey, enabled);
+    if (enabled) {
+      await requestPermission();
+      await syncFcmToken();
     }
   }
 
-  static Future<int> syncClassReminders(
-    List<ClassModel> classes, {
-    required bool enabled,
-    bool isLecturer = false,
-  }) async {
-    if (kIsWeb) return 0;
+  static Future<bool> requestPermission() async {
     await init();
-    if (!_initialized) return 0;
+    bool granted = true;
 
-    try {
-      await _plugin.cancelAll();
-    } catch (_) {}
-
-    if (!enabled || classes.isEmpty) return 0;
-
-    final now = DateTime.now();
-    int scheduledCount = 0;
-
-    const androidDetails = AndroidNotificationDetails(
-      _channelId,
-      _channelName,
-      channelDescription: _channelDesc,
-      importance: Importance.high,
-      priority: Priority.high,
-    );
-    const darwinDetails = DarwinNotificationDetails();
-    const details = NotificationDetails(
-      android: androidDetails,
-      iOS: darwinDetails,
-      macOS: darwinDetails,
-    );
-
-    for (final c in classes) {
-      final startTime = _parseStartTime(c.time);
-      if (startTime == null) continue;
-
-      final nextSessionStart = _findNextClassStart(c, startTime, now);
-      if (nextSessionStart == null) continue;
-
-      final reminderTime = nextSessionStart.subtract(const Duration(minutes: 15));
-      if (!reminderTime.isAfter(now)) continue;
-
-      final tzDate = tz.TZDateTime.from(reminderTime, tz.local);
-      final title = isLecturer
-          ? AppLanguage.tr('រំលឹកម៉ោងបង្រៀន (១៥ នាទីទៀត)', 'Teaching Reminder (in 15 min)')
-          : AppLanguage.tr('រំលឹកម៉ោងរៀន (១៥ នាទីទៀត)', 'Class Reminder (in 15 min)');
-      final roomText = c.room.isNotEmpty ? c.room : '-';
-      final body = '${c.subjectName} (${c.time}) · ${AppLanguage.tr('បន្ទប់', 'Room')} $roomText';
-
+    if (_firebaseReady) {
       try {
-        await _plugin.zonedSchedule(
-          c.id,
-          title,
-          body,
-          tzDate,
-          details,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        final settings = await FirebaseMessaging.instance.requestPermission(
+          alert: true,
+          badge: true,
+          sound: true,
         );
-        scheduledCount++;
+        granted = settings.authorizationStatus == AuthorizationStatus.authorized ||
+            settings.authorizationStatus == AuthorizationStatus.provisional;
       } catch (_) {}
     }
 
-    return scheduledCount;
-  }
-
-  static ({int hour, int minute})? _parseStartTime(String timeStr) {
-    final match = RegExp(r'(\d{1,2})\s*[:.]\s*(\d{2})').firstMatch(timeStr);
-    if (match == null) return null;
-    final h = int.tryParse(match.group(1) ?? '');
-    final m = int.tryParse(match.group(2) ?? '');
-    if (h == null || m == null || h < 0 || h > 23 || m < 0 || m > 59) return null;
-    return (hour: h, minute: m);
-  }
-
-  static DateTime? _findNextClassStart(
-    ClassModel c,
-    ({int hour, int minute}) startTime,
-    DateTime now,
-  ) {
-    if (c.classDate != null && c.classDate!.trim().isNotEmpty) {
-      final parsed = DateTime.tryParse(c.classDate!.trim());
-      if (parsed == null) return null;
-      return DateTime(parsed.year, parsed.month, parsed.day, startTime.hour, startTime.minute);
-    }
-
-    for (int offset = 0; offset < 14; offset++) {
-      final day = DateTime(now.year, now.month, now.day).add(Duration(days: offset));
-      if (AppDateTime.matchesClassSchedule(c.dayOfWeek, null, day)) {
-        final candidate = DateTime(day.year, day.month, day.day, startTime.hour, startTime.minute);
-        if (candidate.subtract(const Duration(minutes: 15)).isAfter(now)) {
-          return candidate;
-        }
+    if (!kIsWeb && Platform.isAndroid) {
+      final androidPlugin = _plugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      final localGranted = await androidPlugin?.requestNotificationsPermission();
+      if (localGranted != null) {
+        granted = granted && localGranted;
       }
     }
-    return null;
+    return granted;
+  }
+
+  static Future<void> syncFcmToken() async {
+    await init();
+    if (!_firebaseReady) return;
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      debugPrint('FCM token: $token');
+      if (token != null && token.isNotEmpty) {
+        await AnnouncementService.registerFcmToken(token);
+      }
+    } catch (e) {
+      debugPrint('FCM getToken error: $e');
+    }
+  }
+
+  static void openAnnouncementsScreen() {
+    final nav = navigatorKey.currentState;
+    if (nav == null) {
+      _pendingOpenAnnouncements = true;
+      return;
+    }
+    _pendingOpenAnnouncements = false;
+    nav.push(
+      MaterialPageRoute(builder: (_) => const AnnouncementsScreen()),
+    );
+  }
+
+  static void consumePendingNavigation() {
+    if (!_pendingOpenAnnouncements) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_pendingOpenAnnouncements && navigatorKey.currentState != null) {
+        openAnnouncementsScreen();
+      }
+    });
+  }
+
+  static Future<void> _showLocalBanner({
+    required int id,
+    required String title,
+    required String body,
+  }) async {
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _channel.id,
+        _channel.name,
+        channelDescription: _channel.description,
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: '@mipmap/ic_launcher',
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+    );
+    await _plugin.show(id, title, body, details);
   }
 }

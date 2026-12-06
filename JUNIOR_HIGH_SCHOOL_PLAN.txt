@@ -1,0 +1,200 @@
+================================================================================
+        ផែនការបម្លែងប្រព័ន្ធ ScanIn សម្រាប់កម្រិតអនុវិទ្យាល័យ (Grades 7–9)
+         JUNIOR HIGH SCHOOL ADAPTATION PLAN (STANDALONE CONCEPT NOTE)
+================================================================================
+
+១. គោលបំណងនៃឯកសារនេះ
+--------------------------------------------------------------------------------
+ឯកសារនេះទុកជាគម្រោងគំនិតដាច់ដោយឡែក សម្រាប់ថ្ងៃក្រោយពេលចង់បង្កើតឬកែប្រែ
+ប្រព័ន្ធវត្តមាន ScanIn ទៅជាកំណែសម្រាប់ «អនុវិទ្យាល័យ (ថ្នាក់ទី ៧, ៨, ៩)»។
+
+* កម្រិតអាចប្រើឡើងវិញបាន (Code Reuse)៖ ~៧៥%–៨០%
+  - Backend (Laravel API, Multi-role Auth, Sanctum) អាចប្រើរចនាសម្ព័ន្ធដើមបាន។
+  - Database (users, classes, attendances) អាចប្រើតារាងដើមបានស្ទើរតែទាំងស្រុង។
+  - មុខងារដែលប្រើដូចគ្នា៖ ស្ថានភាព ៤ ប្រភេទ (មក, យឺត, មានច្បាប់, អវត្តមាន),
+    Export Excel (.csv UTF-8 BOM), Print / PDF, និង Live Search/Filter ។
+
+
+២. ចំណុចដែលត្រូវកែសម្រួលពីសាកលវិទ្យាល័យ ➔ អនុវិទ្យាល័យ
+--------------------------------------------------------------------------------
+[ក] កម្រិតថ្នាក់ និងបន្ទប់រៀន (ជំនួស ដេប៉ាតឺម៉ង់ & ឆ្នាំទី ១–៥)
+  - សាកលវិទ្យាល័យ៖ department (IT/CS...), generation (Gen 20), year_level (1–5)
+  - អនុវិទ្យាល័យ៖
+    * year_level  ➔ កម្រិតថ្នាក់៖ ថ្នាក់ទី 7, ថ្នាក់ទី 8, ថ្នាក់ទី 9
+    * department  ➔ បន្ទប់/ក្រុម៖ 7A (៧ក), 7B (៧ខ), 8A (៨ក), 9A (៩ក)...
+    * generation  ➔ មិនចាំបាច់ប្រើ ឬដាក់ជាឆ្នាំសិក្សា (ឧ. 2026-2027)
+
+[ខ] ការផ្លាស់ប្ដូរឈ្មោះតួនាទី និង UI
+  - Master Admin (សាកលវិទ្យាធិការ) ➔ នាយកសាលា (Principal)
+  - Sub-Admin (ការិយាល័យសិក្សា)    ➔ នាយករង / លេខាធិការសាលា
+  - Lecturer (សាស្ត្រាចារ្យ)         ➔ លោកគ្រូ / អ្នកគ្រូ (បន្ទុកថ្នាក់ ឬ មុខវិជ្ជា)
+  - Student (និស្សិត)              ➔ សិស្ស
+
+[គ] កាលវិភាគ និងវេនសិក្សា
+  - អាចរៀបចំតាម ២ ទម្រង់៖
+    1) តាមវេនប្រចាំថ្ងៃ (វេនព្រឹក 07:00–11:00 / វេនរសៀល 13:00–17:00)
+       សម្រាប់គ្រូបន្ទុកថ្នាក់ស្រង់វត្តមាន។
+    2) តាមម៉ោងមុខវិជ្ជា (គណិត, រូបវិទ្យា, ខ្មែរ...) សម្រាប់គ្រូមុខវិជ្ជាស្រង់វត្តមាន។
+  - បន្ថែមរបាយការណ៍សង្ខេប **ប្រចាំខែ (Monthly Report)** និង **ប្រចាំឆមាស**។
+
+
+៣. គំរូការកត់វត្តមានសម្រាប់អនុវិទ្យាល័យ (រក្សាស្កេនតាមទូរស័ព្ទ + ជំនួយសិស្សគ្មានទូរស័ព្ទ)
+--------------------------------------------------------------------------------
+គោលការណ៍ស្នូល (Hybrid Approach — សាមញ្ញ និងមានប្រសិទ្ធភាពខ្ពស់)៖
+  - សិស្សដែលមានទូរស័ព្ទ៖ **រក្សាទុកមុខងារស្កេន QR Code + GPS ដូចសព្វថ្ងៃ** ។
+  - សិស្សដែលមករៀនតែគ្មានទូរស័ព្ទ (ឬភ្លេច/អស់ថ្ម)៖ **គ្រូអាចកត់ជំនួសបានភ្លាមៗ**។
+
+ជម្រើសដែលបានសម្រេចចិត្ត និងជម្រើសបន្ថែមសម្រាប់គ្រូជួយសិស្សគ្មានទូរស័ព្ទ៖
+  [ជម្រើសដែលជ្រើសរើស ✅] Multi-Select Manual Check-In (Select ម្ដង ៤–៥ នាក់ ឬច្រើននាក់ព្រមគ្នា)
+    - រក្សាមុខងារស្កេន QR Code និង Manual Attendance ដែលមានស្រាប់ក្នុងកម្មវិធី។
+    - បន្ថែម Checkbox ក្នុងបញ្ជីឈ្មោះសិស្ស (App គ្រូ `class_detail_screen.dart` និង Web)៖
+      1) គ្រូអាចចុច Select សិស្សម្ដង ៤–៥ នាក់ (ឬអ្នកដែលគ្មានទូរស័ព្ទទាំងអស់ព្រមគ្នា)។
+      2) ជ្រើសរើសស្ថានភាព **`មករៀន (Present)`**, **`មកយឺត (Late)`**, **`មានច្បាប់ (Excused)`**,
+         ឬ **`អវត្តមាន (Absent)`** ជាមួយ Note ស្រេចចិត្ត (ឧ. «គ្មានទូរស័ព្ទ / គ្រូកត់ជំនួស»)
+         ➔ ចុច ១ ដង រក្សាទុកចូល Database ទាំងអស់ព្រមគ្នាតែម្ដង។
+    - Backend API ដែលត្រូវបន្ថែម៖ `POST /api/attendances/manual-bulk`
+      (ទទួល `class_id`, `student_ids[]`, `status`, `note`, `date`) ។
+
+  [ជម្រើស ១] ប៊ូតុងចុចតែម្ដង «មករៀន (គ្មានទូរស័ព្ទ)» — One-Tap Teacher Override
+    - ក្នុងទំព័រថ្នាក់រៀនរបស់គ្រូ ពេលគ្រូបើកបង្ហាញ QR ហើយសិស្សផ្សេងស្កេនចូលអស់
+      នៅសល់តែសិស្ស ២–៣ នាក់ដែលមិនទាន់ស្កេន (ព្រោះគ្មានទូរស័ព្ទ)។
+    - គ្រូគ្រាន់តែចុចប៊ូតុង **`✓ មក (គ្មានទូរស័ព្ទ)`** នៅជិតឈ្មោះសិស្សម្នាក់ៗ (១ Tap ជាប់ភ្លាម)
+      ដោយប្រព័ន្ធកត់ចូល Database ភ្លាម និងដាក់ Note ស្វ័យប្រវត្តិថា «គ្មានទូរស័ព្ទ (គ្រូកត់ជំនួស)»។
+
+  [ជម្រើស ២] មុខងារ Kiosk លើឧបករណ៍គ្រូ ឬ Laptop ក្នុងថ្នាក់ (Student PIN / Code Check-In)
+    - ក្នុងផ្ទាំង QR របស់គ្រូ បន្ថែមប៊ូតុង **«កត់វត្តមានជំនួសសិស្សគ្មានទូរស័ព្ទ»** ។
+    - សិស្សដែលគ្មានទូរស័ព្ទដើរមកតុគ្រូ ជ្រើសឈ្មោះខ្លួនឯង (ឬវាយអត្តលេខ + លេខកូដ ៤ ខ្ទង់ PIN)
+      ដើម្បីចុះវត្តមាននៅមុខគ្រូ ដោយមិនចាំបាច់មានទូរស័ព្ទផ្ទាល់ខ្លួន និងមិនប៉ះពាល់ Device Binding ។
+
+  [ជម្រើស ៣] ផ្ទាំង «មានគោលការណ៍ស្កេនមុខដោយកាមេរ៉ាគ្រូ» (បន្ថែមស្រេចចិត្ត)
+    - បើសាលាអនុញ្ញាត កត់វត្តមានដោយថតរូបសិស្សគ្មានទូរស័ព្ទទុកជាភស្តុតាងពេលគ្រូចុចដាក់ជំនួស។
+
+  [ជម្រើសបម្រុង] កាតសិស្ស QR Code (Student QR ID Card — ⚠️ កំពុងពិចារណា)
+    - Web Admin បង្កើត QR ព្រីនលើកាតសិស្ស ➔ គ្រូស្កេនកាតសិស្សវិញ (ទុកបម្រុងបើសាលាហាមទូរស័ព្ទ ១០០%)។
+
+
+៤. មុខងារបន្ថែមដែលគួរមានសម្រាប់អនុវិទ្យាល័យ
+--------------------------------------------------------------------------------
+  1. ប្រព័ន្ធជូនដំណឹងទៅអាណាព្យាបាល (Telegram Bot / Parent Notification)៖
+     - ពេលសិស្សអវត្តមាន ឬមកយឺត ផ្ញើសារជូនដំណឹងទៅឪពុកម្ដាយដោយស្វ័យប្រវត្តិ។
+  2. គ្រប់គ្រងព័ត៌មានអាណាព្យាបាលក្នុង `users` (លេខទូរស័ព្ទឪពុកម្ដាយ / Telegram Chat ID)។
+  3. តារាងវត្តមានប្រចាំខែតាមថ្នាក់រៀន (Monthly Class Ledger Export to Excel/PDF)។
+
+
+៥. កំណត់ត្រាសង្ខេបផ្នែកបច្ចេកទេសពេលចាប់ផ្តើមគម្រោងថ្មី
+--------------------------------------------------------------------------------
+  - បង្កើត Repository ថ្មីដាច់ដោយឡែក (ឬ Branch ថ្មី) ពី `Scan_In_App` ដើម្បីកុំឱ្យប៉ះពាល់
+    ប្រព័ន្ធសាកលវិទ្យាល័យដែលកំពុងដំណើរការ។
+  - កែ `campus_settings` / GPS & Face ID សិស្ស ឱ្យជាមុខងារស្រេចចិត្ត (Optional)
+    ឬប្ដូរទៅប្រើសម្រាប់គ្រូ Check-in មកសាលាវិញ។
+
+
+៦. ការត្រួតពិនិត្យ File ទាំងអស់ (Full Codebase File-by-File Reuse Audit)
+--------------------------------------------------------------------------------
+និមិត្តសញ្ញា៖
+  [✅] = ប្រើបាន ១០០% ដដែល (មិនបាច់កែ ឬកែតិចបំផុត)
+  [🔧] = ប្រើបាន តែត្រូវកែឈ្មោះ UI / លក្ខខណ្ឌ (`year_level` 7-9, បន្ទប់ 7A/7B...)
+  [🆕] = អ្វីដែលត្រូវសរសេរថែមថ្មីសម្រាប់អនុវិទ្យាល័យ
+
+--------------------------------------------------------------------------------
+[A] BACKEND SERVER (`scan_in_backend/`) — ~85% ប្រើឡើងវិញបានទាំងស្រុង
+--------------------------------------------------------------------------------
+1. Database & Migrations (`database/migrations/*.php`)
+  [✅] 0001_01_01_000000..2026_12_02_000001 (ទាំង ១៥ Migrations)៖
+       - តារាង `users`, `classes`, `attendances`, `campus_settings`, `personal_access_tokens`
+         អាចប្រើរចនាសម្ព័ន្ធដើមទាំងអស់បាន!
+       - ចំណាំ៖ `year_level` ជា `tinyint unsigned` អាចផ្ទុកលេខ 7, 8, 9 បានស្រាប់,
+         `department` អាចប្រើផ្ទុកឈ្មោះបន្ទប់/ថ្នាក់ (ឧ. "7A", "7B", "8A") បានស្រាប់។
+  [🆕] (បើចង់បាន) Migration បន្ថែមជួរឈរ `parent_phone` / `parent_telegram_chat_id` ក្នុង `users`។
+
+2. Models & Commands (`app/`)
+  [✅] app/Models/Attendance.php           ➔ ប្រើបាន ១០០% (present, late, absent, excused, GPS)
+  [✅] app/Models/CampusSetting.php        ➔ ប្រើបាន ១០០% (Haversine formula, radius, Face ID flag)
+  [✅] app/Models/ClassModel.php           ➔ ប្រើបាន ១០០% (parseTimeBounds, isSessionEnded, tooEarlyMessage)
+  [✅] app/Console/Commands/MakeAdmin.php  ➔ ប្រើបាន ១០០% (បង្កើតគណនីនាយកសាលាតាម CLI)
+  [🔧] app/Models/User.php                 ➔ ប្រើបាន (បន្ថែម fillable `parent_phone` បើថែម Column ថ្មី)
+  [✅] app/Providers/AppServiceProvider.php ➔ ប្រើបាន ១០០%
+
+3. Controllers (`app/Http/Controllers/Api/`)
+  [🔧] AuthController.php          ➔ ប្រើបាន ៩៥% (កែតែសារ Error ខ្មែរពាក្យ «សាកលវិទ្យាធិការ/និស្សិត» ➔ «នាយកសាលា/សិស្ស»)
+  [🔧] ClassController.php         ➔ ប្រើបាន ៩០% ⚠️ ចំណុចត្រូវកែដាច់ខាត៖
+                                     - បន្ទាត់ 157 & 322៖ កែ `'year_level' => 'nullable|integer|min:1|max:6'`
+                                       ទៅជា `min:7|max:9` (ឬ `min:1|max:12`) ដើម្បីទទួលថ្នាក់ទី ៧, ៨, ៩!
+                                     - បន្ថែម Filter តាមបន្ទប់ (7A, 7B...) និង `generation` ទុកជាជម្រើស/ទទេ។
+  [🔧] AttendanceController.php    ➔ ប្រើបាន ៩៥% (QR Scan, Face ID, GPS, Late 15 នាទី, Manual, Excused ប្រើបានទាំងអស់)
+                                     🆕 បន្ថែម Method `manualBulk()` សម្រាប់គ្រូ Select សិស្សម្ដង ៤–៥ នាក់!
+  [✅] CampusSettingController.php ➔ ប្រើបាន ១០០%
+  [🔧] ReportController.php        ➔ ប្រើបាន ៩០% (Export CSV UTF-8 BOM + Student Stats ប្រើបាន;
+                                     កែពាក្យ «ជំនាញ/ឆ្នាំចូលរៀន» ➔ «ថ្នាក់/បន្ទប់» ឬបន្ថែម Export ប្រចាំខែ)
+
+4. Routes (`routes/api.php`) & Config (`config/app.php`)
+  [✅] config/app.php              ➔ ប្រើបាន ១០០% (Timezone `Asia/Phnom_Penh` រួចស្រេច)
+  [🔧] routes/api.php              ➔ ⚠️ ចំណុចត្រូវកែដាច់ខាត៖
+                                     - បន្ទាត់ 28–37 (`/departments`)៖ ប្តូរ Preset IT/CS/BBA ➔ បន្ទប់ `7A, 7B, 8A, 8B, 9A, 9B...`
+                                     - បន្ទាត់ 243, 438, 516៖ កែ `year_level` validation ពី `min:1|max:6` ➔ `min:7|max:9` (ឬ `1..12`)
+                                     - បន្ទាត់ 479 (`/students/promote`)៖ កែ `where('year_level', '<', 5)` ➔ `< 9` (ឡើងថ្នាក់ 7➔8➔9, ថ្នាក់ទី 9 បញ្ចប់ថ្នាក់/graduated)
+                                     - 🆕 បន្ថែម Route `POST /api/attendances/manual-bulk` សម្រាប់ Multi-Select។
+                                     - ✅ Route `/login`, `/me`, `/logout`, `/profile/avatar`, `/sub-admins`, `/lecturers`,
+                                       `/students`, `/students/import`, `/students/bulk-status` ប្រើបានដដែល!
+
+--------------------------------------------------------------------------------
+[B] WEB ADMIN & TEACHER PORTAL (`scan_in_admin/lib/`) — ~75% ប្រើឡើងវិញបាន
+--------------------------------------------------------------------------------
+1. Core, Theme, Models & Services (ប្រើបានស្ទើរទាំងស្រុង)
+  [✅] core/app_colors.dart, app_theme.dart, app_datetime.dart, app_language.dart, app_routes.dart, api_config.dart
+       (បន្ថែម URL `manualBulkAttendanceUrl` ១ បន្ទាត់ក្នុង `api_config.dart` បើដាក់ Multi-Select)
+  [✅] models/attendance_model.dart, class_model.dart, user_model.dart
+       (រួមទាំង `isPastDate`, `isEndedToday`, `isTooEarlyToday`, `isExcused` ប្រើបាន ១០០%)
+  [✅] services/auth_service.dart, campus_setting_service.dart, class_service.dart, sub_admin_service.dart
+  [🔧] services/attendance_service.dart ➔ ប្រើបាន (បន្ថែម `recordBulkManualAttendance()` បើថែម Multi-Select)
+  [✅] utils/web_export_helper*.dart    ➔ ប្រើបាន ១០០% (Export `.xlsx`, `.csv`, `Print / PDF`)
+  [✅] widgets/admin_search_field.dart, editable_combo_field.dart ➔ ប្រើបាន ១០០%
+  [🔧] data/mock_data.dart              ➔ ទិន្នន័យសាកល្បងចាស់ (លុប ឬកែជាឈ្មោះមុខវិជ្ជាអនុវិទ្យាល័យ)
+
+2. Screens (`scan_in_admin/lib/screens/`)
+  [🔧] admin_login_screen.dart     ➔ ប្រើបាន ៩៥% (កែតែ Label «សាកលវិទ្យាធិការ» ➔ «នាយកសាលា»)
+  [🔧] admin_scaffold.dart         ➔ ប្រើបាន ៩៥% (Sidebar + Top-Right Profile Dropdown + GPS Dialog + Crop Avatar;
+                                     កែតែឈ្មោះ Role/Title)
+  [🔧] admin_dashboard_screen.dart ➔ ប្រើបាន ៩៥% (Dashboard សង្ខេបថ្នាក់ គ្រូ សិស្ស QR)
+  [🔧] admin_sub_admins_screen.dart➔ ប្រើបាន ៩៥% (គ្រប់គ្រងលេខាធិការ/នាយករង)
+  [🔧] admin_lecturers_screen.dart ➔ ប្រើបាន ៩០% (កែ Label «សាស្ត្រាចារ្យ/ដេប៉ាតឺម៉ង់» ➔ «គ្រូបង្រៀន/បន្ទប់បន្ទុក»)
+  [🔧] admin_students_screen.dart  ➔ ប្រើបាន ៨០% (CRUD, Excel `.xlsx` Template/Import, ពិនិត្យស្ទួន, Reset Device
+                                     ប្រើបានទាំងអស់! ត្រូវកែ Dropdown ឆ្នាំទី ១–៥ ➔ ថ្នាក់ទី ៧–៩,
+                                     ដក/លាក់ Field «ជំនាន់ Gen», កែ Preset បន្ទប់ 7A/7B...)
+  [🔧] admin_classes_screen.dart   ➔ ប្រើបាន ៨០% (Auto-fill, Grouped sessions, Projector QR, Live Feed 3s, ផុតម៉ោង/ផុតថ្ងៃ
+                                     ប្រើបានទាំងអស់! កែឆ្នាំទី ➔ ថ្នាក់ទី ៧–៩, បន្ទប់ 7A/7B, វេនព្រឹក/រសៀល ឬម៉ោងមុខវិជ្ជា;
+                                     🆕 អាចថែម Checkbox Select សិស្សច្រើននាក់ក្នុង Roster Dialog)
+  [🔧] admin_attendances_screen.dart ➔ ប្រើបាន ៩៥% (Filter, Edit 4 Status: មក/យឺត/ច្បាប់/អវត្តមាន, Export Excel/Print PDF
+                                     ប្រើបានទាំងអស់! 🆕 បន្ថែមទម្រង់សរុបវត្តមានប្រចាំខែ)
+  [🔧] admin_student_stats_screen.dart ➔ ប្រើបាន ៨៥% (កែ Filter ពី «ឆ្នាំចូលរៀន/ជំនាន់» ➔ «កម្រិតថ្នាក់/បន្ទប់»)
+
+--------------------------------------------------------------------------------
+[C] MOBILE APP សិស្ស និងគ្រូ (`scan_in/lib/`) — ~80% ប្រើឡើងវិញបាន
+--------------------------------------------------------------------------------
+1. Core, Models, Services, Widgets & Native Config (ប្រើបាន ៩៥%–១០០%)
+  [✅] android/app/src/main/kotlin/com/example/scan_in/MainActivity.kt (`FlutterFragmentActivity` សម្រាប់ Face ID)
+  [✅] android/app/src/main/AndroidManifest.xml (Permissions: Camera, GPS, Biometric, Notifications)
+  [✅] core/* (api_config, app_colors, app_datetime, app_language, app_routes, app_theme)
+  [✅] models/* (attendance_model, class_model, user_model)
+  [✅] services/auth_service.dart, biometric_service.dart, campus_setting_service.dart,
+       class_service.dart, location_service.dart, notification_service.dart
+  [🔧] services/attendance_service.dart ➔ ប្រើបាន ៩៥% (បន្ថែម `recordBulkManualAttendance()` សម្រាប់ Multi-Select)
+  [✅] widgets/student_campus_location_card.dart, week_day_strip.dart ➔ ប្រើបាន ១០០%!
+
+2. Screens (`scan_in/lib/screens/`)
+  [✅] login_screen.dart                   ➔ ប្រើបាន ១០០% (មានកំណត់ Server IP ស្រាប់)
+  [🔧] student/student_dashboard_screen.dart ➔ ប្រើបាន ៩០% (កែ Header ពី «មុខជំនាញ · ជំនាន់» ➔ «ថ្នាក់ទី ៧ · បន្ទប់ 7A»)
+  [✅] student/student_home_screen.dart    ➔ ប្រើបាន ១០០% (Live `MobileScanner` + Face ID + Today-only + Session Time Check)
+  [✅] student/student_history_screen.dart ➔ ប្រើបាន ១០០%
+  [🔧] student/student_profile_screen.dart ➔ ប្រើបាន ៩៥% (កែពាក្យ «និស្សិត/ជំនាញ» ➔ «សិស្ស/ថ្នាក់»)
+  [✅] lecturer/lecturer_home_screen.dart, lecturer_dashboard_screen.dart,
+       lecturer_attendance_screen.dart, lecturer_profile_screen.dart,
+       show_qr_screen.dart, attendance_list_screen.dart ➔ ប្រើបាន ៩៥%–១០០% (កែតែ Label គ្រូ/ថ្នាក់ + បន្ថែមជម្រើស «មានច្បាប់» លើ App គ្រូ)
+  [🔧] lecturer/class_detail_screen.dart   ➔ ប្រើបាន ៩០%
+                                             🆕 បន្ថែម Checkbox Select សិស្សម្ដង ៤–៥ នាក់ព្រមគ្នា
+                                             សម្រាប់គ្រូដាក់ «មក / យឺត / ច្បាប់ / អវត្តមាន» (Note: គ្មានទូរស័ព្ទ)។
+
+================================================================================
+កាលបរិច្ឆេទកត់ត្រា៖ 05 ធ្នូ 2026
+ស្ថានភាព៖ បានត្រួតពិនិត្យគ្រប់ File (Backend, Web, Mobile) រួចរាល់ ១០០%
+================================================================================

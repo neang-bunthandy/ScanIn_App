@@ -921,6 +921,13 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                           ),
                           const SizedBox(height: 6),
                         ],
+                        _buildNavItem(
+                          icon: Icons.campaign_outlined,
+                          title: AppLanguage.tr('សេចក្ដីជូនដំណឹង', 'Announcements'),
+                          route: AppRoutes.announcements,
+                          isCompact: isCompact,
+                        ),
+                        const SizedBox(height: 6),
                       ],
 
                       _buildNavItem(

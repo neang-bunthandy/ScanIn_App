@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClassModel;
+use App\Services\AutoAbsentService;
 use Illuminate\Http\Request;
 
 class ClassController extends Controller
@@ -12,6 +13,7 @@ class ClassController extends Controller
 
     public function index(Request $request)
     {
+        AutoAbsentService::syncExpiredClasses();
         $query = ClassModel::with('lecturer');
         $user = $request->user();
 

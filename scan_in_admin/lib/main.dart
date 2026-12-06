@@ -41,6 +41,11 @@ class ScanInAdminApp extends StatelessWidget {
       themeMode: ThemeMode.light,
       initialRoute: initialRoute,
       routes: AppRoutes.routes,
+      onUnknownRoute: (settings) {
+        final fallback = AppRoutes.routes[initialRoute] ??
+            AppRoutes.routes[AppRoutes.login]!;
+        return MaterialPageRoute(builder: fallback, settings: settings);
+      },
     );
   }
 }
