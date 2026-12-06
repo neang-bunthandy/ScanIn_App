@@ -82,7 +82,7 @@ class NotificationService {
               '';
 
           await _showLocalBanner(
-            id: message.hashCode & 0x7fffffff,
+            id: message.hashCode.abs(),
             title: title,
             body: body,
           );

@@ -539,7 +539,7 @@
 - **ការត្រួតពិនិត្យឯកសារ និងថត (Files & Folders) ៖**
    - គ្មានឯកសារបណ្តោះអាសន្ន 0-byte ឬ Scratch Scripts សេសសល់ក្នុង Repository ឡើយ។
 - **សុពលភាពកូដ និងការធ្វើតេស្ត (Code Quality & Verification) ៖**
-   - **Laravel Backend Test Suite ៖** `php artisan test` ទទួលបានលទ្ធផល **៥៣ passed, ២៩៥ assertions (១០០% PASS)**។
+   - **Laravel Backend Test Suite ៖** `php artisan test` ទទួលបានលទ្ធផល **៥១ passed, ២៩៣ assertions (១០០% PASS — សុទ្ធតែ Feature Tests ពិតប្រាកដ, លុប `ExampleTest` មិនប្រើចោល)**។
    - **Flutter Web Admin (`scan_in_admin`) ៖** `flutter analyze` ទទួលបាន **No issues found! (0 warnings, 0 errors)**។
    - **Flutter Mobile App (`scan_in`) ៖** `flutter analyze` ទទួលបាន **No issues found! (0 warnings, 0 errors)**។
    - **Database Service ៖** MySQL / MariaDB ដំណើរការយ៉ាងរលូនលើ Port 3306 (`TcpTestSucceeded : True`) និងបាន Migrate ដល់ `2026_12_06_000003_add_auto_absent_synced_at_to_classes_table`។

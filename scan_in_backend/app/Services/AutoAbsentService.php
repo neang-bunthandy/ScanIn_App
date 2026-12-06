@@ -40,11 +40,7 @@ class AutoAbsentService
                 continue;
             }
 
-            $studentQuery = User::where('role', 'student')
-                ->where(function ($q) {
-                    $q->whereNull('status')->orWhere('status', 'active');
-                });
-
+            $studentQuery = User::where('role', 'student');
             if (!empty($class->department)) {
                 $studentQuery->where('department', trim((string)$class->department));
             }
@@ -52,41 +48,45 @@ class AutoAbsentService
                 $studentQuery->where('year_level', (int)$class->year_level);
             }
 
-            $candidates = $studentQuery->get(['id', 'generation']);
+            $students = $studentQuery->get(['id', 'generation', 'status']);
 
-            if (!empty($class->generation)) {
-                $candidates = $candidates->filter(function ($student) use ($class) {
-                    return ClassModel::matchesGeneration($student->generation, $class->generation);
-                });
-            }
+            $existingUserIds = Attendance::where('class_id', $class->id)
+                ->whereDate('date', $classDateStr)
+                ->pluck('user_id')
+                ->toArray();
 
-            if ($candidates->isNotEmpty()) {
-                $existingUserIds = Attendance::where('class_id', $class->id)
-                    ->whereDate('date', $classDateStr)
-                    ->pluck('user_id')
-                    ->flip();
+            $rows = [];
+            foreach ($students as $student) {
+                $status = strtolower(trim((string)($student->status ?? 'active')));
+                if ($status !== '' && $status !== 'active') {
+                    continue;
+                }
 
-                $rows = [];
-                foreach ($candidates as $student) {
-                    if ($existingUserIds->has($student->id)) {
+                if (!empty($class->generation)) {
+                    if (!ClassModel::matchesGeneration($student->generation, $class->generation)) {
                         continue;
                     }
-                    $rows[] = [
-                        'class_id' => $class->id,
-                        'user_id' => $student->id,
-                        'status' => 'absent',
-                        'check_in_method' => 'auto',
-                        'date' => $classDateStr,
-                        'note' => 'Auto-absent (មិនបានស្កេន)',
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ];
                 }
 
-                if (!empty($rows)) {
-                    Attendance::insert($rows);
-                    $totalInserted += count($rows);
+                if (in_array($student->id, $existingUserIds)) {
+                    continue;
                 }
+
+                $rows[] = [
+                    'class_id' => $class->id,
+                    'user_id' => $student->id,
+                    'status' => 'absent',
+                    'check_in_method' => 'auto',
+                    'date' => $classDateStr,
+                    'note' => 'Auto-absent (មិនបានស្កេន)',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            if (!empty($rows)) {
+                Attendance::insert($rows);
+                $totalInserted += count($rows);
             }
 
             if ($class->is_qr_active) {

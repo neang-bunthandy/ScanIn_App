@@ -33,85 +33,32 @@ class AnnouncementController extends Controller
     {
         $user = $request->user();
 
-        $query = Announcement::with(['sender:id,name,role', 'targetClass:id,subject_name,user_id'])
+        $allAnnouncements = Announcement::with(['sender:id,name,role', 'targetClass:id,subject_name,user_id'])
             ->orderByDesc('created_at')
-            ->orderByDesc('id');
+            ->orderByDesc('id')
+            ->limit(100)
+            ->get();
 
-        if ($user && !$user->isAcademicAdmin()) {
-            $role = strtolower(trim((string)$user->role));
-            $dept = trim((string)($user->department ?? ''));
-            $yearLevel = $user->year_level !== null ? (int)$user->year_level : null;
-            $gen = trim((string)($user->generation ?? ''));
-
-            $query->where(function ($q) use ($role) {
-                $q->where('target_role', 'all')
-                  ->orWhere('target_role', $role);
-            });
-
-            if ($role === 'lecturer') {
-                $query->where(function ($q) use ($user, $dept) {
-                    $q->where(function ($q2) use ($dept) {
-                        $q2->whereNull('target_class_id')
-                           ->where(function ($qd) use ($dept) {
-                               $qd->whereNull('target_department')
-                                  ->orWhere('target_department', '');
-                               if ($dept !== '') {
-                                   $qd->orWhere('target_department', $dept);
-                               }
-                           });
-                    })->orWhereHas('targetClass', function ($qc) use ($user) {
-                        $qc->where('user_id', $user->id);
-                    });
-                });
-            } else {
-                $query->where(function ($q) use ($dept) {
-                    $q->whereNull('target_department')
-                      ->orWhere('target_department', '');
-                    if ($dept !== '') {
-                        $q->orWhere('target_department', $dept);
-                    }
-                });
-
-                $query->where(function ($q) use ($yearLevel) {
-                    $q->whereNull('target_year_level');
-                    if ($yearLevel !== null) {
-                        $q->orWhere('target_year_level', $yearLevel);
-                    }
-                });
-
-                $query->where(function ($q) use ($gen) {
-                    $q->whereNull('target_generation')
-                      ->orWhere('target_generation', '');
-                    if ($gen !== '') {
-                        $q->orWhere('target_generation', $gen);
-                        $genNum = ClassModel::extractGenNumber($gen);
-                        if ($genNum !== null) {
-                            $khmerNum = str_replace(
-                                ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
-                                ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'],
-                                (string)$genNum
-                            );
-                            $q->orWhere('target_generation', 'like', "%{$genNum}%")
-                              ->orWhere('target_generation', 'like', "%{$khmerNum}%");
-                        }
-                    }
-                });
-            }
-        }
-
-        $announcements = $query->limit(100)->get();
         $readIds = AnnouncementRead::where('user_id', $user->id)
-            ->whereIn('announcement_id', $announcements->pluck('id'))
             ->pluck('announcement_id')
-            ->flip();
+            ->toArray();
 
         $unreadCount = 0;
-        $data = $announcements->map(function ($a) use ($readIds, &$unreadCount) {
-            $isRead = $readIds->has($a->id);
+        $data = [];
+
+        foreach ($allAnnouncements as $a) {
+            if ($user && !$user->isAcademicAdmin()) {
+                if (!$this->canUserSeeAnnouncement($user, $a)) {
+                    continue;
+                }
+            }
+
+            $isRead = in_array($a->id, $readIds);
             if (!$isRead) {
                 $unreadCount++;
             }
-            return [
+
+            $data[] = [
                 'id' => $a->id,
                 'title' => $a->title,
                 'body' => $a->body,
@@ -127,7 +74,7 @@ class AnnouncementController extends Controller
                 'is_read' => $isRead,
                 'created_at' => $a->created_at?->toIso8601String(),
             ];
-        })->values();
+        }
 
         return response()->json([
             'status' => true,
@@ -156,23 +103,36 @@ class AnnouncementController extends Controller
             'target_generation' => 'nullable|string|max:100',
         ]);
 
-        $targetClass = !empty($validated['target_class_id'])
-            ? ClassModel::find($validated['target_class_id'])
-            : null;
+        $targetClass = null;
+        if (!empty($validated['target_class_id'])) {
+            $targetClass = ClassModel::find($validated['target_class_id']);
+        }
 
-        $targetDept = $targetClass
-            ? ($targetClass->department ?: null)
-            : (isset($validated['target_department']) && trim($validated['target_department']) !== ''
-                ? trim($validated['target_department'])
-                : null);
-        $targetYear = $targetClass
-            ? ($targetClass->year_level !== null ? (int)$targetClass->year_level : null)
-            : ($validated['target_year_level'] ?? null);
-        $targetGen = $targetClass
-            ? ($targetClass->generation ? trim((string)$targetClass->generation) : null)
-            : (isset($validated['target_generation']) && trim($validated['target_generation']) !== ''
-                ? trim($validated['target_generation'])
-                : null);
+        $targetDept = null;
+        $targetYear = null;
+        $targetGen = null;
+
+        if ($targetClass !== null) {
+            if (!empty($targetClass->department)) {
+                $targetDept = trim((string)$targetClass->department);
+            }
+            if ($targetClass->year_level !== null) {
+                $targetYear = (int)$targetClass->year_level;
+            }
+            if (!empty($targetClass->generation)) {
+                $targetGen = trim((string)$targetClass->generation);
+            }
+        } else {
+            if (isset($validated['target_department']) && trim($validated['target_department']) !== '') {
+                $targetDept = trim($validated['target_department']);
+            }
+            if (isset($validated['target_year_level'])) {
+                $targetYear = (int)$validated['target_year_level'];
+            }
+            if (isset($validated['target_generation']) && trim($validated['target_generation']) !== '') {
+                $targetGen = trim($validated['target_generation']);
+            }
+        }
 
         $announcement = Announcement::create([
             'user_id' => $user->id,
@@ -186,65 +146,22 @@ class AnnouncementController extends Controller
             'sent_count' => 0,
         ]);
 
-        $recipientQuery = User::whereNotNull('fcm_token')
+        $usersWithTokens = User::whereNotNull('fcm_token')
             ->where('fcm_token', '!=', '')
-            ->where(function ($q) {
-                $q->whereNull('status')->orWhere('status', 'active');
-            });
+            ->get();
 
-        $applyGenFilter = function ($q) use ($targetGen) {
-            $genNum = ClassModel::extractGenNumber($targetGen);
-            $q->where('generation', $targetGen);
-            if ($genNum !== null) {
-                $khmerNum = str_replace(
-                    ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
-                    ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'],
-                    (string)$genNum
-                );
-                $q->orWhere('generation', 'like', "%{$genNum}%")
-                  ->orWhere('generation', 'like', "%{$khmerNum}%");
-            }
-        };
-
-        if ($targetClass) {
-            $recipientQuery->where(function ($q) use ($validated, $targetClass, $targetDept, $targetYear, $targetGen, $applyGenFilter) {
-                if (in_array($validated['target_role'], ['all', 'student'], true)) {
-                    $q->orWhere(function ($qs) use ($targetDept, $targetYear, $targetGen, $applyGenFilter) {
-                        $qs->where('role', 'student');
-                        if ($targetDept !== null) {
-                            $qs->where('department', $targetDept);
-                        }
-                        if ($targetYear !== null) {
-                            $qs->where('year_level', (int)$targetYear);
-                        }
-                        if ($targetGen !== null) {
-                            $qs->where($applyGenFilter);
-                        }
-                    });
-                }
-                if (in_array($validated['target_role'], ['all', 'lecturer'], true) && $targetClass->user_id) {
-                    $q->orWhere('id', $targetClass->user_id);
-                }
-            });
-        } else {
-            if ($validated['target_role'] === 'all') {
-                $recipientQuery->whereIn('role', ['student', 'lecturer']);
-            } else {
-                $recipientQuery->where('role', $validated['target_role']);
+        $tokens = [];
+        foreach ($usersWithTokens as $recipient) {
+            $status = strtolower(trim((string)($recipient->status ?? 'active')));
+            if ($status !== '' && $status !== 'active') {
+                continue;
             }
 
-            if ($targetDept !== null) {
-                $recipientQuery->where('department', $targetDept);
-            }
-            if ($targetYear !== null) {
-                $recipientQuery->where('year_level', (int)$targetYear);
-            }
-            if ($targetGen !== null) {
-                $recipientQuery->where($applyGenFilter);
+            if ($this->shouldUserReceivePush($recipient, $validated['target_role'], $targetClass, $targetDept, $targetYear, $targetGen)) {
+                $tokens[] = $recipient->fcm_token;
             }
         }
 
-        $tokens = $recipientQuery->pluck('fcm_token')->all();
         $sentCount = FcmService::sendToTokens(
             $tokens,
             $announcement->title,
@@ -351,5 +268,85 @@ class AnnouncementController extends Controller
             'status' => true,
             'message' => 'បានលុបសេចក្ដីជូនដំណឹងដោយជោគជ័យ!',
         ], 200);
+    }
+
+    private function canUserSeeAnnouncement(User $user, Announcement $a): bool
+    {
+        $role = strtolower(trim((string)$user->role));
+
+        if ($a->target_role !== 'all' && $a->target_role !== $role) {
+            return false;
+        }
+
+        if ($role === 'lecturer') {
+            if ($a->target_class_id !== null) {
+                return $a->targetClass !== null && (int)$a->targetClass->user_id === (int)$user->id;
+            }
+            if (!empty($a->target_department)) {
+                return trim((string)$user->department) === trim((string)$a->target_department);
+            }
+            return true;
+        }
+
+        // Student check
+        if (!empty($a->target_department)) {
+            if (trim((string)$user->department) !== trim((string)$a->target_department)) {
+                return false;
+            }
+        }
+
+        if ($a->target_year_level !== null) {
+            if ((int)$user->year_level !== (int)$a->target_year_level) {
+                return false;
+            }
+        }
+
+        if (!empty($a->target_generation)) {
+            if (!ClassModel::matchesGeneration($user->generation, $a->target_generation)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function shouldUserReceivePush(
+        User $recipient,
+        string $targetRole,
+        ?ClassModel $targetClass,
+        ?string $targetDept,
+        ?int $targetYear,
+        ?string $targetGen
+    ): bool {
+        $role = strtolower(trim((string)$recipient->role));
+
+        if ($role !== 'student' && $role !== 'lecturer') {
+            return false;
+        }
+
+        if ($targetRole !== 'all' && $targetRole !== $role) {
+            return false;
+        }
+
+        if ($targetClass !== null) {
+            if ($role === 'lecturer') {
+                return (int)$recipient->id === (int)$targetClass->user_id;
+            }
+        }
+
+        if ($targetDept !== null && trim((string)$recipient->department) !== $targetDept) {
+            return false;
+        }
+
+        if ($role === 'student') {
+            if ($targetYear !== null && (int)$recipient->year_level !== $targetYear) {
+                return false;
+            }
+            if ($targetGen !== null && !ClassModel::matchesGeneration($recipient->generation, $targetGen)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

@@ -35,8 +35,6 @@ class UserModel {
   });
 
   bool get isStudent => role == 'student';
-  bool get isLecturer => role == 'lecturer' || role == 'teacher' || role == 'staff';
-  bool get isAdmin => role == 'admin';
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(

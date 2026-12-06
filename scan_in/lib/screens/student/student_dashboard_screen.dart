@@ -67,6 +67,20 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     }).toList();
     final displayClasses = _showAllClasses ? classes : dayClasses;
 
+    final List<String> headerParts = [];
+    if (student.department != null && student.department!.isNotEmpty) {
+      headerParts.add('${AppLanguage.tr('មុខជំនាញ៖ ', 'Major: ')}${student.department!}');
+    }
+    if (student.yearLevel != null) {
+      headerParts.add('ឆ្នាំទី ${student.yearLevel}');
+    }
+    if (student.generation != null && student.generation!.isNotEmpty) {
+      headerParts.add(student.generation!);
+    }
+    final String studentSubtitleText = headerParts.isNotEmpty
+        ? headerParts.join(' · ')
+        : AppDateTime.formatHeaderDate(DateTime.now());
+
     final scrollBody = SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
@@ -132,19 +146,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        [
-                          if (student.department != null && student.department!.isNotEmpty)
-                            '${AppLanguage.tr('មុខជំនាញ៖ ', 'Major: ')}${student.department!}',
-                          if (student.yearLevel != null) 'ឆ្នាំទី ${student.yearLevel}',
-                          if (student.generation != null && student.generation!.isNotEmpty) student.generation!,
-                        ].isNotEmpty
-                            ? [
-                                if (student.department != null && student.department!.isNotEmpty)
-                                  '${AppLanguage.tr('មុខជំនាញ៖ ', 'Major: ')}${student.department!}',
-                                if (student.yearLevel != null) 'ឆ្នាំទី ${student.yearLevel}',
-                                if (student.generation != null && student.generation!.isNotEmpty) student.generation!,
-                              ].join(' · ')
-                            : AppDateTime.formatHeaderDate(DateTime.now()),
+                        studentSubtitleText,
                         style: TextStyle(
                           fontSize: 13,
                           color: Colors.white.withValues(alpha: 0.9),
@@ -455,7 +457,13 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     required Color subTextCol,
     required bool isDark,
   }) {
-    final att = widget.attendances.where((a) => a.classId == c.id).firstOrNull;
+    AttendanceModel? att;
+    for (final item in widget.attendances) {
+      if (item.classId == c.id) {
+        att = item;
+        break;
+      }
+    }
     final now = DateTime.now();
     final todayDate = DateTime(now.year, now.month, now.day);
     final targetDate = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);

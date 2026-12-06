@@ -12,7 +12,13 @@ class FcmService
 {
     public static function sendToTokens(array $tokens, string $title, string $body, array $data = []): int
     {
-        $uniqueTokens = array_values(array_unique(array_filter(array_map('trim', $tokens))));
+        $uniqueTokens = [];
+        foreach ($tokens as $rawToken) {
+            $cleanToken = trim((string)$rawToken);
+            if ($cleanToken !== '' && !in_array($cleanToken, $uniqueTokens)) {
+                $uniqueTokens[] = $cleanToken;
+            }
+        }
         if (empty($uniqueTokens)) {
             return 0;
         }

@@ -9,8 +9,6 @@ class AppLanguage {
   static bool get isKhmer => currentLanguage.value == 'km';
   static bool get isEnglish => currentLanguage.value == 'en';
 
-  static String get displayName => isKhmer ? 'ខ្មែរ (Khmer)' : 'English (US)';
-
   static Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();

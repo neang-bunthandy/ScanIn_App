@@ -62,11 +62,6 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    public function isSubAdmin(): bool
-    {
-        return $this->role === 'sub_admin';
-    }
-
     public function isAcademicAdmin(): bool
     {
         return in_array($this->role, ['admin', 'sub_admin']);

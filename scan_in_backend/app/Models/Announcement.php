@@ -34,9 +34,4 @@ class Announcement extends Model
     {
         return $this->belongsTo(ClassModel::class, 'target_class_id');
     }
-
-    public function reads()
-    {
-        return $this->hasMany(AnnouncementRead::class, 'announcement_id');
-    }
 }

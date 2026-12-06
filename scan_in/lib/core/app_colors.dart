@@ -8,15 +8,12 @@ class AppColors {
   static const Color primaryLight = Color(0xFFC3E2D0);
 
   static const Color secondary = Color(0xFF0D9488);
-  static const Color accent = Color(0xFF2196F3);
 
-  static const Color background = Color(0xFFFFFFFF);
   static const Color surface = Colors.white;
   static const Color cardBg = Colors.white;
 
   static const Color textPrimary = Color(0xFF1F2937);
   static const Color textSecondary = Color(0xFF64748B);
-  static const Color textMuted = Color(0xFF9CA3AF);
 
   static const Color border = Color(0xFFE5E7EB);
   static const Color inputBg = Color(0xFFF9FAFB);

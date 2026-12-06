@@ -11,7 +11,6 @@ class AppRoutes {
   static const String studentHome = '/student/home';
   static const String lecturerHome = '/lecturer/home';
   static const String classDetail = '/lecturer/class-detail';
-  static const String showQr = '/lecturer/show-qr';
   static const String attendanceList = '/lecturer/attendance-list';
 
   static Map<String, WidgetBuilder> get routes => {

@@ -34,7 +34,6 @@ class UserModel {
     this.createdAt,
   });
 
-  bool get isStudent => role == 'student';
   bool get isLecturer => role == 'lecturer' || role == 'teacher' || role == 'staff';
   bool get isMasterAdmin => role == 'admin';
   bool get isSubAdmin => role == 'sub_admin';

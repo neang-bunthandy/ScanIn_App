@@ -84,6 +84,14 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
         ? '${((presentAttendances / totalAttendances) * 100).round()}%'
         : '0%';
 
+    final bool hasTitle = lecturer.name.startsWith('លោកគ្រូ') ||
+        lecturer.name.startsWith('អ្នកគ្រូ') ||
+        lecturer.name.startsWith('សាស') ||
+        lecturer.name.toLowerCase().startsWith('lecturer');
+    final String lecturerGreetingText = hasTitle
+        ? '${AppLanguage.tr('សួស្តី, ', 'Hello, ')}${lecturer.name}'
+        : '${AppLanguage.tr('សួស្តី លោកគ្រូ ', 'Hello, Lecturer ')}${lecturer.name}';
+
     final content = SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
@@ -140,15 +148,7 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        () {
-                          final hasTitle = lecturer.name.startsWith('លោកគ្រូ') ||
-                              lecturer.name.startsWith('អ្នកគ្រូ') ||
-                              lecturer.name.startsWith('សាស') ||
-                              lecturer.name.toLowerCase().startsWith('lecturer');
-                          return hasTitle
-                              ? '${AppLanguage.tr('សួស្តី, ', 'Hello, ')}${lecturer.name}'
-                              : '${AppLanguage.tr('សួស្តី លោកគ្រូ ', 'Hello, Lecturer ')}${lecturer.name}';
-                        }(),
+                        lecturerGreetingText,
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -588,6 +588,29 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
         ? AppDateTime.formatSessionDate(DateTime.tryParse(c.classDate!) ?? _selectedDate)
         : (c.dayOfWeek.isNotEmpty ? c.dayOfWeek : AppDateTime.dayOfWeek(_selectedDate));
 
+    String qrBadgeText;
+    String qrButtonText;
+    IconData qrButtonIcon;
+    if (c.isPastDate) {
+      qrBadgeText = AppLanguage.tr('ផុតថ្ងៃរៀន', 'Expired');
+      qrButtonText = AppLanguage.tr('ផុតថ្ងៃរៀន', 'Expired');
+      qrButtonIcon = Icons.event_busy_rounded;
+    } else if (c.isEndedToday) {
+      qrBadgeText = AppLanguage.tr('ផុតម៉ោងរៀន', 'Time Ended');
+      qrButtonText = AppLanguage.tr('ផុតម៉ោងរៀន', 'Time Ended');
+      qrButtonIcon = Icons.event_busy_rounded;
+    } else if (!c.canOpenOrScanNow) {
+      qrBadgeText = AppLanguage.tr('មិនទាន់ដល់ម៉ោង', 'Upcoming');
+      qrButtonText = AppLanguage.tr('មិនទាន់ដល់ម៉ោង', 'Upcoming');
+      qrButtonIcon = Icons.schedule_rounded;
+    } else {
+      qrBadgeText = isQrActive
+          ? AppLanguage.tr('បើក QR', 'Active QR')
+          : AppLanguage.tr('បិទ QR', 'Inactive QR');
+      qrButtonText = AppLanguage.tr('បង្ហាញ QR', 'Show QR');
+      qrButtonIcon = Icons.qr_code_2_rounded;
+    }
+
     return Container(
       decoration: BoxDecoration(
         color: cardBg,
@@ -666,13 +689,7 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          c.isPastDate
-                              ? AppLanguage.tr('ផុតថ្ងៃរៀន', 'Expired')
-                              : c.isEndedToday
-                                  ? AppLanguage.tr('ផុតម៉ោងរៀន', 'Time Ended')
-                                  : !c.canOpenOrScanNow
-                                      ? AppLanguage.tr('មិនទាន់ដល់ម៉ោង', 'Upcoming')
-                                      : (isQrActive ? AppLanguage.tr('បើក QR', 'Active QR') : AppLanguage.tr('បិទ QR', 'Inactive QR')),
+                          qrBadgeText,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -831,21 +848,8 @@ class _LecturerDashboardScreenState extends State<LecturerDashboardScreen> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: !c.canOpenOrScanNow ? null : () => widget.onShowQr(c),
-                    icon: Icon(
-                      c.isPastSession
-                          ? Icons.event_busy_rounded
-                          : (!c.canOpenOrScanNow ? Icons.schedule_rounded : Icons.qr_code_2_rounded),
-                      size: 18,
-                    ),
-                    label: Text(
-                      c.isPastDate
-                          ? AppLanguage.tr('ផុតថ្ងៃរៀន', 'Expired')
-                          : c.isEndedToday
-                              ? AppLanguage.tr('ផុតម៉ោងរៀន', 'Time Ended')
-                              : !c.canOpenOrScanNow
-                                  ? AppLanguage.tr('មិនទាន់ដល់ម៉ោង', 'Upcoming')
-                                  : AppLanguage.tr('បង្ហាញ QR', 'Show QR'),
-                    ),
+                    icon: Icon(qrButtonIcon, size: 18),
+                    label: Text(qrButtonText),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isQrActive ? AppColors.primary : const Color(0xFF0F766E),
                       foregroundColor: Colors.white,
