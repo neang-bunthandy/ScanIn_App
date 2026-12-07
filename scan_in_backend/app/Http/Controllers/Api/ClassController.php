@@ -67,6 +67,36 @@ class ClassController extends Controller
         if ($request->filled('date')) {
             $query->whereDate('class_date', $request->date);
         }
+        if ($request->filled('department')) {
+            $query->where('department', trim((string) $request->department));
+        }
+        if ($request->filled('year_level')) {
+            $query->where('year_level', (int) ClassModel::toArabicDigits((string) $request->year_level));
+        }
+        if ($request->filled('generation')) {
+            $targetGen = ClassModel::normalizeGeneration((string) $request->generation);
+            $genNum = ClassModel::extractGenNumber($targetGen);
+            if ($genNum !== null) {
+                $query->where('generation', 'like', "%{$genNum}%");
+            } else {
+                $query->where('generation', $targetGen);
+            }
+        }
+        $searchRaw = $request->input('search', $request->input('q'));
+        if ($searchRaw !== null && trim((string) $searchRaw) !== '') {
+            $searchClean = trim((string) ClassModel::toArabicDigits((string) $searchRaw));
+            $likeTerm = '%' . $searchClean . '%';
+            $query->where(function ($q) use ($likeTerm) {
+                $q->where('subject_name', 'like', $likeTerm)
+                    ->orWhere('subject_code', 'like', $likeTerm)
+                    ->orWhere('department', 'like', $likeTerm)
+                    ->orWhere('room', 'like', $likeTerm)
+                    ->orWhereHas('lecturer', function ($lq) use ($likeTerm) {
+                        $lq->where('name', 'like', $likeTerm)
+                            ->orWhere('latin_name', 'like', $likeTerm);
+                    });
+            });
+        }
 
         $allStudents = \App\Models\User::where('role', 'student')
             ->whereNotNull('department')
@@ -81,7 +111,23 @@ class ClassController extends Controller
             ->groupBy('class_id')
             ->pluck('total_days', 'class_id');
 
-        $classes = $query->orderByRaw('class_date IS NULL, class_date DESC, id DESC')->get()->map(function ($c) use ($allStudents, $sessionCounts) {
+        $orderedQuery = $query->orderByRaw('class_date IS NULL, class_date DESC, id DESC');
+        $paginator = null;
+        if ($request->has('per_page') || $request->has('page') || $request->boolean('paginate')) {
+            $perPage = (int) $request->input('per_page', 30);
+            if ($perPage < 1) {
+                $perPage = 30;
+            }
+            if ($perPage > 100) {
+                $perPage = 100;
+            }
+            $paginator = $orderedQuery->paginate($perPage);
+            $rawClasses = collect($paginator->items());
+        } else {
+            $rawClasses = $orderedQuery->get();
+        }
+
+        $classes = $rawClasses->map(function ($c) use ($allStudents, $sessionCounts) {
             $realStudentCount = 0;
             if (!empty($c->department)) {
                 $classDept = trim((string)$c->department);
@@ -132,13 +178,25 @@ class ClassController extends Controller
                 'qr_token' => $c->qr_token,
                 'created_at' => $c->created_at,
             ];
-        });
+        })->values();
 
-        return response()->json([
+        $response = [
             'status' => true,
             'message' => 'ទាញយកបញ្ជីថ្នាក់រៀនបានជោគជ័យ',
             'data' => $classes,
-        ], 200);
+        ];
+        if ($paginator !== null) {
+            $response['meta'] = [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'from' => $paginator->firstItem() ?? 0,
+                'to' => $paginator->lastItem() ?? 0,
+            ];
+        }
+
+        return response()->json($response, 200);
     }
 
     public function store(Request $request)

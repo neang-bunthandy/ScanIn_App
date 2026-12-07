@@ -37,17 +37,43 @@ class LeaveRequestController extends Controller
             }
         }
 
-        $items = $query->limit(150)->get();
+        $paginator = null;
+        if ($request->has('per_page') || $request->has('page') || $request->boolean('paginate')) {
+            $perPage = (int) $request->input('per_page', 30);
+            if ($perPage < 1) {
+                $perPage = 30;
+            }
+            if ($perPage > 100) {
+                $perPage = 100;
+            }
+            $paginator = $query->paginate($perPage);
+            $items = $paginator->items();
+        } else {
+            $items = $query->limit(150)->get();
+        }
+
         $data = [];
 
         foreach ($items as $item) {
             $data[] = $this->formatLeaveRequest($item);
         }
 
-        return response()->json([
+        $response = [
             'status' => true,
             'data' => $data,
-        ], 200);
+        ];
+        if ($paginator !== null) {
+            $response['meta'] = [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'from' => $paginator->firstItem() ?? 0,
+                'to' => $paginator->lastItem() ?? 0,
+            ];
+        }
+
+        return response()->json($response, 200);
     }
 
     public function store(Request $request)
