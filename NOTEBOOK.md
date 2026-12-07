@@ -599,6 +599,20 @@
     - បន្ថែម DB Composite Indexes (`2026_12_07_000006_add_performance_indexes`), Pagination លើ `Classes`, `LeaveRequests`, `AuditLogs`, និងឯកសារ Deploy (`Procfile`, `.env.production.example`, `firebase.json`, `DEPLOYMENT_GUIDE.md`)។
     - Deploy Backend + MySQL ជោគជ័យលើ **Railway** (`https://scaninapp-production.up.railway.app`) + បង្កើត Master Admin (`masteradmin@scanin.edu.kh`) + បន្ថែម `FIREBASE_CREDENTIALS_JSON` ក្នុង `FcmService.php` សម្រាប់ Cloud Push Notification។
     - Deploy Web Admin ជោគជ័យលើ **Firebase Hosting** (`https://scanin-app-notification.web.app`), បង្កើត **Logo ថ្មី ScanIn** + ប្ដូរឈ្មោះ App (`ScanIn` / `ScanIn Admin` + PWA manifest) និងប៊ូតុងទាញយក `ScanIn.apk` តាម GitHub Releases។
+12. **ជំហានទី ១១ — ប្រព័ន្ធវេនសិក្សា Study Shift (ចន្ទ–សុក្រ vs សៅរ៍–អាទិត្យ) ⏳ រង់ចាំអនុវត្តថ្ងៃស្អែក (កត់ត្រា 07 ធ្នូ 2026)៖**
+    - **វេនសិក្សាទាំង ៤ ប្រភេទ (គ្មាន Group A/B ទេ)៖**
+      - `weekday_morning` — ចន្ទ–សុក្រ (ព្រឹក)
+      - `weekday_afternoon` — ចន្ទ–សុក្រ (រសៀល)
+      - `weekday_evening` — ចន្ទ–សុក្រ (យប់)
+      - `weekend` — សៅរ៍–អាទិត្យ (រួមតែ ១ វេន មិនបំបែកព្រឹក/រសៀល/យប់)
+    - **លក្ខខណ្ឌផ្គូផ្គង៖** `department` + `generation` + `year_level` + **`shift`** (បើទិន្នន័យចាស់ `shift == null` រក្សាការផ្គូផ្គងធម្មតា)។
+    - **ច្បាប់សៅរ៍–អាទិត្យ៖** **1 session = scan 1 ម្ដង**, ១ វគ្គមានម៉ោងវែងជាង ចន្ទ–សុក្រ និង `total_sessions` តិចជាង (ឧ. `weekend` ≈ 15 វគ្គ, `weekday_*` ≈ 30 វគ្គ)។ គណនាអវត្តមាន និង Absence Warnings ផ្អែកលើ **ភាគរយ (%)** និង/ឬ **ចំនួនម៉ោងអវត្តមាន** ធៀបនឹងថ្នាក់នីមួយៗ។
+    - **ការងារត្រូវកែសម្រួល៖**
+      - **Backend (`scan_in_backend`)៖** Migration បន្ថែម `shift` (`users` & `classes` + index), `normalizeShift()` + `getDurationHours()` ក្នុង `User` / `ClassModel`, កែ `ClassController`, `AttendanceController`, `StudentController` (CRUD + Excel Import), Auto-Absent, និង `AbsenceWarning` / Reports + tests។
+      - **Web Admin (`scan_in_admin`)៖** បន្ថែម `វេនសិក្សា` ក្នុង `ClassService`, `AdminStudentsScreen` (Filter, Form, Excel template & Import default), `AdminClassesScreen` (Dropdown + auto-suggest `total_sessions`), និង Reports/Stats។
+      - **Mobile App (`scan_in_app`)៖** បង្ហាញ Badge `វេនសិក្សា` លើ Card ថ្នាក់រៀន (សិស្ស/គ្រូ) + Form ថ្នាក់របស់គ្រូ។
+      - **Verify & Deploy៖** `php artisan test`, `flutter analyze`, Push Git (Railway auto-migrate), Rebuild & Deploy Web Admin (`firebase deploy --only hosting`)។
+    - **ចំណាំបន្ថែម៖** ថ្ងៃនេះបានជួសជុលបញ្ហា Excel `.xlsx` Import (`Null check operator used on a null value` ក្នុង `decodeExcelBytesSafely`) និង Batch Import 50 នាក់/ម្ដង រួចរាល់ក្នុង Git (`1bfa119`) — កុំភ្លេច Rebuild & Deploy Web Admin ពេលបើកម៉ាស៊ីនវិញ។
 
 
 
