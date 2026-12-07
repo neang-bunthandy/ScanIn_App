@@ -714,31 +714,51 @@ class ClassService {
         normalizedList.add(copy);
       }
 
-      final response = await http.post(
-        Uri.parse(ApiConfig.studentsImportUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          if (token != null) 'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({'students': normalizedList}),
-      ).timeout(const Duration(seconds: 30));
+      const int batchSize = 50;
+      int totalImported = 0;
+      int totalSkipped = 0;
+      String lastMessage = 'Import ជោគជ័យ';
 
-      final data = jsonDecode(response.body);
-      if (response.statusCode == 200) {
-        _cachedStudents = null;
-        return {
-          'success': true,
-          'message': data['message'] ?? 'Import ជោគជ័យ',
-          'imported_count': data['imported_count'] ?? 0,
-          'skipped_count': data['skipped_count'] ?? 0,
-        };
-      } else {
-        return {
-          'success': false,
-          'message': data['message'] ?? 'បរាជ័យក្នុងការ Import',
-        };
+      for (int start = 0; start < normalizedList.length; start += batchSize) {
+        final int end = (start + batchSize < normalizedList.length)
+            ? start + batchSize
+            : normalizedList.length;
+        final batch = normalizedList.sublist(start, end);
+
+        final response = await http.post(
+          Uri.parse(ApiConfig.studentsImportUrl),
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode({'students': batch}),
+        ).timeout(const Duration(seconds: 60));
+
+        final data = jsonDecode(response.body);
+        if (response.statusCode == 200) {
+          totalImported += (data['imported_count'] as int?) ?? 0;
+          totalSkipped += (data['skipped_count'] as int?) ?? 0;
+          if (data['message'] != null) {
+            lastMessage = data['message'].toString();
+          }
+        } else {
+          return {
+            'success': false,
+            'message': data['message'] ?? 'បរាជ័យក្នុងការ Import',
+            'imported_count': totalImported,
+            'skipped_count': totalSkipped,
+          };
+        }
       }
+
+      _cachedStudents = null;
+      return {
+        'success': true,
+        'message': lastMessage,
+        'imported_count': totalImported,
+        'skipped_count': totalSkipped,
+      };
     } catch (e) {
       return {'success': false, 'message': 'បញ្ហាតភ្ជាប់៖ $e'};
     }

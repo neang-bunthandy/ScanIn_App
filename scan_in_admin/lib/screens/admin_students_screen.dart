@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:archive/archive.dart';
 import 'package:excel/excel.dart' hide Border;
 import '../core/app_colors.dart';
 import '../core/app_language.dart';
@@ -1114,6 +1115,43 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
       }
     }
 
+    Excel decodeExcelBytesSafely(Uint8List bytes) {
+      try {
+        return Excel.decodeBytes(bytes);
+      } catch (_) {
+        // excel 4.0.6 throws a null check error when xl/_rels/*.rels uses Target="/xl/...".
+        final sourceArchive = ZipDecoder().decodeBytes(bytes);
+        final fixedArchive = Archive();
+
+        for (final file in sourceArchive.files) {
+          if (!file.isFile) {
+            continue;
+          }
+          file.decompress();
+          final lowerName = file.name.toLowerCase();
+          if (lowerName.endsWith('.rels') && lowerName.startsWith('xl/_rels/')) {
+            var relsXml = utf8.decode(file.content, allowMalformed: true);
+            relsXml = relsXml
+                .replaceAll('\\', '/')
+                .replaceAll('Target="/xl/', 'Target="')
+                .replaceAll('Target="./', 'Target="');
+            final encoded = utf8.encode(relsXml);
+            fixedArchive.addFile(ArchiveFile(file.name, encoded.length, encoded));
+          } else {
+            fixedArchive.addFile(
+              ArchiveFile(file.name, file.content.length, file.content),
+            );
+          }
+        }
+
+        final fixedBytes = ZipEncoder().encode(fixedArchive);
+        if (fixedBytes == null) {
+          return Excel.decodeBytes(bytes);
+        }
+        return Excel.decodeBytes(fixedBytes);
+      }
+    }
+
     Future<void> pickAndParseFile(void Function(void Function()) setDlgState) async {
       final picked = await pickFileBytes(accept: '.xlsx,.xls,.csv,.txt');
       if (picked == null) return;
@@ -1121,13 +1159,20 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
       final lowerName = picked.name.toLowerCase();
       if (lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls')) {
         try {
-          final excel = Excel.decodeBytes(picked.bytes);
+          final excel = decodeExcelBytesSafely(picked.bytes);
+          if (excel.tables.isEmpty) {
+            throw Exception(AppLanguage.tr('មិនមាន Sheet ទិន្នន័យក្នុង File Excel ទេ', 'No worksheet found in Excel file'));
+          }
           final sheetName = excel.tables.keys.first;
           final table = excel.tables[sheetName];
           if (table != null) {
             final rows = <List<String>>[];
             for (final row in table.rows) {
-              final strRow = row.map((cell) => (cell?.value?.toString() ?? '').trim()).toList();
+              final strRow = <String>[];
+              for (final cell in row) {
+                final text = cell?.value?.toString() ?? '';
+                strRow.add(text.trim());
+              }
               if (strRow.any((v) => v.isNotEmpty)) {
                 rows.add(strRow);
               }
