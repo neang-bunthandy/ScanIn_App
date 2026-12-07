@@ -112,6 +112,11 @@ railway ssh php artisan make:admin
 - `ssh-keygen -t ed25519` ៖ បង្កើតសោរសុវត្ថិភាព SSH (ដូចសោរផ្ទះ) ដើម្បីបញ្ជា Server Railway ពីចម្ងាយដោយសុវត្ថិភាព។
 - `railway ssh <command>` ៖ បញ្ជូន Command ទៅរត់ **នៅខាងក្នុង Server Railway ផ្ទាល់** ដូច្នេះ `php artisan make:admin` នឹងសរសេរគណនី Admin ចូល MySQL លើ Cloud ដោយផ្ទាល់។
 
+> **របៀបបង្កើត Master Admin ថ្មីបន្ថែមពេលក្រោយ៖**
+> ប្រព័ន្ធការពារមិនឱ្យបង្កើត Master Admin តាម Web UI ទេ (បង្កើតបានតែតាម CLI/SSH ម្ចាស់ Server ប៉ុណ្ណោះ)។ បើចង់បង្កើត Master Admin ទី ២ ឬទី ៣ (ដោយប្រើ Email ថ្មី)៖
+> - **លើ Cloud (Railway):** `cd C:\Flutter_Project\Scan_In_App\scan_in_backend` រួច Run `railway ssh php artisan make:admin` *(មិនបាច់ធ្វើ `railway link` ឬ `ssh-keygen` ម្ដងទៀតទេ!)*
+> - **លើកុំព្យូទ័រផ្ទាល់ (Local):** `cd C:\Flutter_Project\Scan_In_App\scan_in_backend` រួច Run `php artisan make:admin`
+
 ---
 
 ## ផ្នែកទី ៣៖ Build & Deploy Web Admin ឡើង Firebase Hosting (`scan_in_admin`)
