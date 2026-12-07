@@ -1,11 +1,11 @@
 {
-    "name": "scan_in_admin",
-    "short_name": "scan_in_admin",
+    "name": "ScanIn Admin",
+    "short_name": "ScanIn Admin",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#16A34A",
+    "theme_color": "#16A34A",
+    "description": "ប្រព័ន្ធគ្រប់គ្រងវត្តមានសិស្សឆ្លាតវៃ ScanIn",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
