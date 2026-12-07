@@ -595,5 +595,10 @@
 8. **ជំហានទី ៨ — YouTube-Style Pagination & SQL Query Optimization ✅ រួចរាល់ ១០០%៖** បំពាក់ Pagination ៣០ នាក់/ទំព័រ (`paginate=1&per_page=30`) លើទំព័រសិស្ស និងគ្រូ, កំណត់ទាញស្ថិតិម្ដង ៥ ឆ្នាំ (`years_per_page=5`) + ច្រោះចន្លោះឆ្នាំ (`from_year` / `to_year`) ក្នុង SQL ដោយផ្ទាល់, កំណត់ `year_level` ត្រឹម `1–5` គ្រប់ទីកន្លែង, និងដក `ការិយាល័យសិក្សា` ចេញពី Dropdown ជំនាញ។
 9. **ជំហានទី ៩ — Cloud Deployment & Scheduler Readiness ✅ រួចរាល់ ១០០%៖** គាំទ្រ `--dart-define=API_URL=https://...` ក្នុង `ApiConfig` (Mobile & Web Admin) និងចុះឈ្មោះ `Schedule::command('attendance:mark-absent')->everyFiveMinutes()` ក្នុង `routes/console.php`។
 10. **សម្អាត FFCF & Data Test (០៧ ធ្នូ ២០២៦) ✅ រួចរាល់ ១០០%៖** បានលុប Data Test (១០ ថ្នាក់, ២ គ្រូ, ៦១ សិស្ស `@test.scanin.app`) ចេញពី MySQL វិញស្អាត (រក្សាទុកសិស្សពិត ៤២ នាក់ និងគ្រូ ១ នាក់)។ ផ្ទៀងផ្ទាត់ `php artisan test` (**59 passed, 389 assertions**) និង `flutter analyze` ទាំង `scan_in_admin` & `scan_in` (**No issues found!**)។
+11. **ជំហានទី ១០ — Live Cloud Deployment, Branding & APK Distribution (០៧ ធ្នូ ២០២៦) ✅ រួចរាល់ ១០០%៖**
+    - បន្ថែម DB Composite Indexes (`2026_12_07_000006_add_performance_indexes`), Pagination លើ `Classes`, `LeaveRequests`, `AuditLogs`, និងឯកសារ Deploy (`Procfile`, `.env.production.example`, `firebase.json`, `DEPLOYMENT_GUIDE.md`)។
+    - Deploy Backend + MySQL ជោគជ័យលើ **Railway** (`https://scaninapp-production.up.railway.app`) + បង្កើត Master Admin (`masteradmin@scanin.edu.kh`) + បន្ថែម `FIREBASE_CREDENTIALS_JSON` ក្នុង `FcmService.php` សម្រាប់ Cloud Push Notification។
+    - Deploy Web Admin ជោគជ័យលើ **Firebase Hosting** (`https://scanin-app-notification.web.app`), បង្កើត **Logo ថ្មី ScanIn** + ប្ដូរឈ្មោះ App (`ScanIn` / `ScanIn Admin` + PWA manifest) និងប៊ូតុងទាញយក `ScanIn.apk` តាម GitHub Releases។
+
 
 

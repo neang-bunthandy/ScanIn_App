@@ -49,3 +49,4 @@ app.*.map.json
 
 # Locally built APK for Firebase Hosting distribution
 /web/downloads/*.apk
+/.firebase/
