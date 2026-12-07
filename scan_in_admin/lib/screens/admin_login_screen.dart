@@ -5,6 +5,7 @@ import '../core/app_language.dart';
 import '../core/app_routes.dart';
 import '../services/auth_service.dart';
 import '../services/class_service.dart';
+import '../utils/web_export_helper.dart';
 
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key});
@@ -347,6 +348,25 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           AppLanguage.tr('ចូលប្រព័ន្ធ', 'Sign In'),
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                         ),
+                ),
+                const SizedBox(height: 16),
+                const Divider(height: 1),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    downloadUrlFile('/downloads/scanin.apk', filename: 'ScanIn.apk');
+                  },
+                  icon: const Icon(Icons.android_rounded, size: 18, color: Color(0xFF16A34A)),
+                  label: Text(
+                    AppLanguage.tr('ទាញយក Mobile App (.apk)', 'Download Mobile App (.apk)'),
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF16A34A),
+                    side: const BorderSide(color: Color(0xFF16A34A)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
                 ),
               ],
             ),

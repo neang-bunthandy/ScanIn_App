@@ -13,6 +13,10 @@ void printHtmlReport(String htmlContent) {
 
 }
 
+void downloadUrlFile(String url, {String? filename}) {
+
+}
+
 Future<({String name, Uint8List bytes})?> pickFileBytes({
   String accept = '.csv,.xlsx,.xls',
 }) async {
