@@ -60,7 +60,9 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
       if (_filterYearLevel != null && c.yearLevel != _filterYearLevel) {
         return false;
       }
-      if (_filterGeneration != null && (c.generation ?? '') != _filterGeneration) {
+      if (_filterGeneration != null &&
+          ClassService.normalizeGeneration(c.generation) !=
+              ClassService.normalizeGeneration(_filterGeneration)) {
         return false;
       }
       if (_filterDepartment != null && (c.department ?? '') != _filterDepartment) {
@@ -82,7 +84,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
     for (final c in _filteredClasses) {
       final codeKey = c.subjectCode.trim().toUpperCase();
       final key = codeKey.isNotEmpty
-          ? '${codeKey}_${c.department ?? ''}_${c.generation ?? ''}'
+          ? '${codeKey}_${c.department ?? ''}_${ClassService.normalizeGeneration(c.generation)}'
           : 'ID_${c.id}';
       map.putIfAbsent(key, () => []).add(c);
     }
@@ -2602,7 +2604,7 @@ class _ProjectorDialogState extends State<_ProjectorDialog> {
   late ClassModel _class;
   late bool _isActive;
   late String _currentToken;
-  int _countdown = 240;
+  int _countdown = 20;
   Timer? _timer;
   Timer? _pollTimer;
   List<AttendanceModel> _liveAttendances = [];
@@ -2677,10 +2679,10 @@ class _ProjectorDialogState extends State<_ProjectorDialog> {
   }
 
   Future<void> _regenerateToken() async {
-    final newToken = 'SCANIN-${_class.subjectCode}-${DateTime.now().millisecondsSinceEpoch % 10000}';
+    final newToken = 'SCANIN-${_class.subjectCode}-${DateTime.now().millisecondsSinceEpoch % 1000000}';
     setState(() {
       _currentToken = newToken;
-      _countdown = 240;
+      _countdown = 20;
     });
     await ClassService.toggleQr(_class.id, _isActive, qrToken: newToken);
     widget.onStatusChanged();

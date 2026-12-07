@@ -4,6 +4,7 @@ import '../core/app_colors.dart';
 import '../core/app_language.dart';
 import '../core/api_config.dart';
 import '../services/auth_service.dart';
+import 'force_change_password_screen.dart';
 import 'student/student_home_screen.dart';
 import 'lecturer/lecturer_home_screen.dart';
 
@@ -80,7 +81,14 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
 
-      if (result.user!.isStudent) {
+      if (result.user!.mustChangePassword) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ForceChangePasswordScreen(user: result.user!),
+          ),
+        );
+      } else if (result.user!.isStudent) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(

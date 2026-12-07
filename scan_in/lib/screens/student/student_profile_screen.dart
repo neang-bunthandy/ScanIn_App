@@ -7,6 +7,7 @@ import '../../core/api_config.dart';
 import '../../models/user_model.dart';
 import '../../models/attendance_model.dart';
 import '../../services/auth_service.dart';
+import '../leave_requests_screen.dart';
 import '../login_screen.dart';
 
 class StudentProfileScreen extends StatefulWidget {
@@ -854,6 +855,31 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                           );
                         },
                       ),
+                    ),
+                  ),
+                  Divider(height: 12, color: dividerCol),
+
+                  Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      leading: CircleAvatar(
+                        radius: 18,
+                        backgroundColor: avatarBg,
+                        child: const Icon(Icons.event_note_outlined, size: 20, color: AppColors.primary),
+                      ),
+                      title: Text(
+                        AppLanguage.tr('សំណើសុំច្បាប់', 'Leave Requests'),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textCol),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const LeaveRequestsScreen()),
+                        );
+                      },
                     ),
                   ),
                   Divider(height: 12, color: dividerCol),

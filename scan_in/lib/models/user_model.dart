@@ -14,6 +14,7 @@ class UserModel {
   final String status;
   final String? phone;
   final String? avatarUrl;
+  final bool mustChangePassword;
   final DateTime? createdAt;
 
   const UserModel({
@@ -31,6 +32,7 @@ class UserModel {
     this.status = 'active',
     this.phone,
     this.avatarUrl,
+    this.mustChangePassword = false,
     this.createdAt,
   });
 
@@ -54,6 +56,7 @@ class UserModel {
       status: json['status'] as String? ?? 'active',
       phone: json['phone'] as String?,
       avatarUrl: json['avatar_url'] as String?,
+      mustChangePassword: json['must_change_password'] == true,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
@@ -76,6 +79,7 @@ class UserModel {
       'status': status,
       'phone': phone,
       'avatar_url': avatarUrl,
+      'must_change_password': mustChangePassword,
       'created_at': createdAt?.toIso8601String(),
     };
   }

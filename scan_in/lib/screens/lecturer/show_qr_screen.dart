@@ -25,7 +25,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
   late bool _isQrActive;
   int _scannedCount = 0;
   List<Map<String, dynamic>> _students = [];
-  static const int _qrDurationSeconds = 240;
+  static const int _qrDurationSeconds = 20;
   late String _currentToken;
 
   @override
@@ -64,13 +64,13 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
           _remainingSeconds--;
         });
       } else if (_remainingSeconds <= 0 && _isQrActive) {
-        _regenerateQr();
+        _regenerateQr(showSnack: false);
       }
     });
   }
 
   Future<void> _regenerateQr({bool showSnack = true}) async {
-    final newToken = 'SCANIN-${_class.subjectCode}-${DateTime.now().millisecondsSinceEpoch % 10000}';
+    final newToken = 'SCANIN-${_class.subjectCode}-${DateTime.now().millisecondsSinceEpoch % 1000000}';
     setState(() {
       _remainingSeconds = _qrDurationSeconds;
       _currentToken = newToken;

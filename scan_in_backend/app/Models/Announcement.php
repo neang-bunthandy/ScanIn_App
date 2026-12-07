@@ -16,12 +16,14 @@ class Announcement extends Model
         'target_year_level',
         'target_class_id',
         'target_generation',
+        'target_user_id',
         'sent_count',
     ];
 
     protected $casts = [
         'target_year_level' => 'integer',
         'target_class_id' => 'integer',
+        'target_user_id' => 'integer',
         'sent_count' => 'integer',
     ];
 

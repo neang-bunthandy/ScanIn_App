@@ -181,4 +181,70 @@ class AuthApiTest extends TestCase
                 'status' => true,
             ]);
     }
+
+    public function test_first_login_must_change_password_is_cleared_after_change(): void
+    {
+        $student = User::create([
+            'name' => 'New Imported Student',
+            'email' => 'newstu_' . Str::random(6) . '@scanin.test',
+            'password' => Hash::make('password123'),
+            'must_change_password' => true,
+            'role' => 'student',
+            'student_code' => 'STU' . rand(1000, 9999),
+            'status' => 'active',
+        ]);
+
+        $loginRes = $this->postJson('/api/login', [
+            'email' => $student->email,
+            'password' => 'password123',
+        ]);
+
+        $loginRes->assertStatus(200)->assertJson([
+            'status' => true,
+            'user' => [
+                'must_change_password' => true,
+            ],
+        ]);
+
+        $token = $loginRes->json('access_token');
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/user/change-password', [
+                'current_password' => 'password123',
+                'new_password' => 'myNewPass999',
+            ])
+            ->assertStatus(200);
+
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/me')
+            ->assertStatus(200)
+            ->assertJson([
+                'user' => [
+                    'must_change_password' => false,
+                ],
+            ]);
+    }
+
+    public function test_api_v1_prefix_works_for_login_and_departments(): void
+    {
+        $admin = User::create([
+            'name' => 'V1 Admin',
+            'email' => 'v1admin_' . Str::random(6) . '@scanin.test',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'status' => 'active',
+        ]);
+
+        $loginRes = $this->postJson('/api/v1/login', [
+            'email' => $admin->email,
+            'password' => 'password123',
+        ]);
+
+        $loginRes->assertStatus(200)->assertJson(['status' => true]);
+        $token = $loginRes->json('access_token');
+
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/v1/departments')
+            ->assertStatus(200)
+            ->assertJson(['status' => true]);
+    }
 }

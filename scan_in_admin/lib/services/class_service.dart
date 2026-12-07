@@ -18,12 +18,13 @@ class ClassService {
   ];
 
   static const List<String> presetGenerations = [
-    'ជំនាន់ទី ១៤ (Gen 14)',
-    'ជំនាន់ទី ១៥ (Gen 15)',
-    'ជំនាន់ទី ១៦ (Gen 16)',
-    'ជំនាន់ទី ១៧ (Gen 17)',
-    'ជំនាន់ទី ១៨ (Gen 18)',
-    'ជំនាន់ទី ១៩ (Gen 19)',
+    'ជំនាន់ទី 14 (Gen 14)',
+    'ជំនាន់ទី 15 (Gen 15)',
+    'ជំនាន់ទី 16 (Gen 16)',
+    'ជំនាន់ទី 17 (Gen 17)',
+    'ជំនាន់ទី 18 (Gen 18)',
+    'ជំនាន់ទី 19 (Gen 19)',
+    'ជំនាន់ទី 20 (Gen 20)',
   ];
 
   static const List<String> presetIntakeYears = [
@@ -73,7 +74,8 @@ class ClassService {
   }
 
   static int suggestYearLevelFromIntake(String intakeYear) {
-    final start = int.tryParse(intakeYear.trim());
+    final cleanIntake = toArabicDigits(intakeYear).trim();
+    final start = int.tryParse(cleanIntake);
     if (start == null) return 1;
     final currentYear = DateTime.now().year;
     final diff = currentYear - start + 1;
@@ -86,7 +88,7 @@ class ClassService {
     final nowYear = DateTime.now().year;
     final set = <String>{
       for (int y = nowYear - 12; y <= nowYear + 8; y++) '$y',
-      ...extra.map((e) => e.trim()).where((e) => e.isNotEmpty),
+      ...extra.map((e) => toArabicDigits(e).trim()).where((e) => e.isNotEmpty),
     };
     final list = set.toList()..sort((a, b) => b.compareTo(a));
     return list;
@@ -96,16 +98,32 @@ class ClassService {
     final nowYear = DateTime.now().year;
     final set = <String>{
       for (int y = nowYear - 6; y <= nowYear + 8; y++) '$y-${y + 1}',
-      ...extra.map((e) => e.trim()).where((e) => e.isNotEmpty),
+      ...extra.map((e) => toArabicDigits(e).trim()).where((e) => e.isNotEmpty),
     };
     final list = set.toList()..sort((a, b) => b.compareTo(a));
     return list;
   }
 
+  static String toArabicDigits(String? raw) {
+    if (raw == null || raw.isEmpty) return '';
+    String result = raw;
+    const khmer = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+    const arabic = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    for (int i = 0; i < 10; i++) {
+      result = result.replaceAll(khmer[i], arabic[i]);
+    }
+    return result;
+  }
+
+  static String normalizeGeneration(String? raw) {
+    if (raw == null) return '';
+    return toArabicDigits(raw).trim();
+  }
+
   static List<String> buildGenerationOptions([Iterable<String> extra = const []]) {
     final set = <String>{
       for (int g = 10; g <= 30; g++) 'ជំនាន់ទី $g (Gen $g)',
-      ...extra.map((e) => e.trim()).where((e) => e.isNotEmpty),
+      ...extra.map((e) => normalizeGeneration(e)).where((e) => e.isNotEmpty),
     };
     return set.toList();
   }
@@ -189,6 +207,7 @@ class ClassService {
         }
       }
     }
+    set.removeWhere((d) => d.contains('ការិយាល័យសិក្សា') || d.toLowerCase().contains('academic affairs'));
     return set.toList();
   }
 
@@ -335,6 +354,44 @@ class ClassService {
     return [];
   }
 
+  static Future<Map<String, dynamic>?> getLecturersPaginated({
+    int page = 1,
+    int perPage = 30,
+    String? search,
+    String? department,
+  }) async {
+    try {
+      final token = await AuthService.getToken();
+      final params = <String, String>{
+        'paginate': '1',
+        'page': '$page',
+        'per_page': '$perPage',
+        if (search != null && search.trim().isNotEmpty) 'search': toArabicDigits(search).trim(),
+        if (department != null && department.isNotEmpty) 'department': department,
+      };
+
+      final uri = Uri.parse(ApiConfig.lecturersUrl).replace(queryParameters: params);
+      final response = await http.get(
+        uri,
+        headers: {
+          'Accept': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+      ).timeout(const Duration(seconds: 8));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['status'] == true && data['data'] != null) {
+          return {
+            'data': List<Map<String, dynamic>>.from(data['data']),
+            'meta': Map<String, dynamic>.from((data['meta'] as Map?) ?? {}),
+          };
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   static Future<Map<String, dynamic>> createLecturer({
     required String name,
     String? latinName,
@@ -349,11 +406,11 @@ class ClassService {
       final body = {
         'name': name.trim(),
         'latin_name': latinName?.trim() ?? '',
-        'email': email.trim().toLowerCase(),
+        'email': toArabicDigits(email).trim().toLowerCase(),
         'password': password,
         'department': department ?? '',
-        'staff_id': staffId ?? '',
-        'phone': phone ?? '',
+        'staff_id': toArabicDigits(staffId).trim(),
+        'phone': toArabicDigits(phone).trim(),
       };
 
       final response = await http.post(
@@ -393,10 +450,10 @@ class ClassService {
       final body = <String, dynamic>{
         'name': name.trim(),
         'latin_name': latinName?.trim() ?? '',
-        'email': email.trim().toLowerCase(),
+        'email': toArabicDigits(email).trim().toLowerCase(),
         'department': department ?? '',
-        'staff_id': staffId ?? '',
-        'phone': phone ?? '',
+        'staff_id': toArabicDigits(staffId).trim(),
+        'phone': toArabicDigits(phone).trim(),
       };
       if (password != null && password.isNotEmpty) {
         body['password'] = password;
@@ -470,6 +527,53 @@ class ClassService {
     return [];
   }
 
+  static Future<Map<String, dynamic>?> getStudentsPaginated({
+    int page = 1,
+    int perPage = 30,
+    String? search,
+    String? generation,
+    String? intakeYear,
+    int? yearLevel,
+    String? department,
+    String? status,
+  }) async {
+    try {
+      final token = await AuthService.getToken();
+      final params = <String, String>{
+        'paginate': '1',
+        'page': '$page',
+        'per_page': '$perPage',
+        if (search != null && search.trim().isNotEmpty) 'search': toArabicDigits(search).trim(),
+        if (generation != null && generation.isNotEmpty) 'generation': normalizeGeneration(generation),
+        if (intakeYear != null && intakeYear.isNotEmpty) 'intake_year': toArabicDigits(intakeYear).trim(),
+        if (yearLevel != null) 'year_level': '$yearLevel',
+        if (department != null && department.isNotEmpty) 'department': department,
+        if (status != null && status.isNotEmpty) 'status': status,
+      };
+
+      final uri = Uri.parse(ApiConfig.studentsUrl).replace(queryParameters: params);
+      final response = await http.get(
+        uri,
+        headers: {
+          'Accept': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+      ).timeout(const Duration(seconds: 8));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['status'] == true && data['data'] != null) {
+          return {
+            'data': List<Map<String, dynamic>>.from(data['data']),
+            'meta': Map<String, dynamic>.from((data['meta'] as Map?) ?? {}),
+            'filters': Map<String, dynamic>.from((data['filters'] as Map?) ?? {}),
+          };
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   static Future<Map<String, dynamic>> createStudent({
     required String name,
     String? latinName,
@@ -490,17 +594,17 @@ class ClassService {
       final body = {
         'name': name.trim(),
         'latin_name': latinName?.trim() ?? '',
-        'email': email.trim().toLowerCase(),
+        'email': toArabicDigits(email).trim().toLowerCase(),
         'password': password,
-        'student_code': studentCode.trim().toUpperCase(),
+        'student_code': toArabicDigits(studentCode).trim().toUpperCase(),
         'gender': gender ?? '',
-        'date_of_birth': dateOfBirth ?? '',
+        'date_of_birth': toArabicDigits(dateOfBirth).trim(),
         'department': department ?? '',
-        'generation': generation ?? '',
-        'intake_year': intakeYear ?? '',
+        'generation': normalizeGeneration(generation),
+        'intake_year': toArabicDigits(intakeYear).trim(),
         'year_level': ?yearLevel,
         'status': status ?? 'active',
-        'phone': phone ?? '',
+        'phone': toArabicDigits(phone).trim(),
       };
 
       final response = await http.post(
@@ -546,16 +650,16 @@ class ClassService {
       final body = <String, dynamic>{
         'name': name.trim(),
         'latin_name': latinName?.trim() ?? '',
-        'email': email.trim().toLowerCase(),
-        'student_code': studentCode.trim().toUpperCase(),
+        'email': toArabicDigits(email).trim().toLowerCase(),
+        'student_code': toArabicDigits(studentCode).trim().toUpperCase(),
         'gender': gender ?? '',
-        'date_of_birth': dateOfBirth ?? '',
+        'date_of_birth': toArabicDigits(dateOfBirth).trim(),
         'department': department ?? '',
-        'generation': generation ?? '',
-        'intake_year': intakeYear ?? '',
+        'generation': normalizeGeneration(generation),
+        'intake_year': toArabicDigits(intakeYear).trim(),
         'year_level': ?yearLevel,
         'status': ?status,
-        'phone': phone ?? '',
+        'phone': toArabicDigits(phone).trim(),
       };
       if (password != null && password.isNotEmpty) {
         body['password'] = password;
@@ -586,6 +690,30 @@ class ClassService {
   static Future<Map<String, dynamic>> importStudents(List<Map<String, dynamic>> studentsList) async {
     try {
       final token = await AuthService.getToken();
+      final normalizedList = <Map<String, dynamic>>[];
+      for (final row in studentsList) {
+        final copy = Map<String, dynamic>.from(row);
+        if (copy['student_code'] != null) {
+          copy['student_code'] = toArabicDigits(copy['student_code'].toString()).trim().toUpperCase();
+        }
+        if (copy['email'] != null) {
+          copy['email'] = toArabicDigits(copy['email'].toString()).trim().toLowerCase();
+        }
+        if (copy['date_of_birth'] != null) {
+          copy['date_of_birth'] = toArabicDigits(copy['date_of_birth'].toString()).trim();
+        }
+        if (copy['generation'] != null) {
+          copy['generation'] = normalizeGeneration(copy['generation'].toString());
+        }
+        if (copy['intake_year'] != null) {
+          copy['intake_year'] = toArabicDigits(copy['intake_year'].toString()).trim();
+        }
+        if (copy['phone'] != null) {
+          copy['phone'] = toArabicDigits(copy['phone'].toString()).trim();
+        }
+        normalizedList.add(copy);
+      }
+
       final response = await http.post(
         Uri.parse(ApiConfig.studentsImportUrl),
         headers: {
@@ -593,7 +721,7 @@ class ClassService {
           'Accept': 'application/json',
           if (token != null) 'Authorization': 'Bearer $token',
         },
-        body: jsonEncode({'students': studentsList}),
+        body: jsonEncode({'students': normalizedList}),
       ).timeout(const Duration(seconds: 30));
 
       final data = jsonDecode(response.body);
@@ -669,8 +797,8 @@ class ClassService {
     try {
       final token = await AuthService.getToken();
       final body = <String, dynamic>{
-        if (generation != null && generation.isNotEmpty) 'generation': generation,
-        if (intakeYear != null && intakeYear.isNotEmpty) 'intake_year': intakeYear,
+        if (generation != null && generation.isNotEmpty) 'generation': normalizeGeneration(generation),
+        if (intakeYear != null && intakeYear.isNotEmpty) 'intake_year': toArabicDigits(intakeYear).trim(),
         if (department != null && department.isNotEmpty) 'department': department,
         'from_year_level': ?fromYearLevel,
       };
@@ -710,8 +838,8 @@ class ClassService {
       final token = await AuthService.getToken();
       final body = <String, dynamic>{
         'status': status,
-        if (generation != null && generation.isNotEmpty) 'generation': generation,
-        if (intakeYear != null && intakeYear.isNotEmpty) 'intake_year': intakeYear,
+        if (generation != null && generation.isNotEmpty) 'generation': normalizeGeneration(generation),
+        if (intakeYear != null && intakeYear.isNotEmpty) 'intake_year': toArabicDigits(intakeYear).trim(),
         if (department != null && department.isNotEmpty) 'department': department,
         'year_level': ?yearLevel,
       };
@@ -742,18 +870,26 @@ class ClassService {
 
   static Future<Map<String, dynamic>?> getAdminStudentStats({
     String? intakeYear,
+    String? fromYear,
+    String? toYear,
     String? department,
     String? generation,
     String? status,
+    int yearPage = 1,
+    int yearsPerPage = 5,
   }) async {
     try {
       final token = await AuthService.getToken();
       if (token == null) return null;
 
       final params = <String, String>{
-        if (intakeYear != null && intakeYear.isNotEmpty) 'intake_year': intakeYear,
+        'year_page': '$yearPage',
+        'years_per_page': '$yearsPerPage',
+        if (intakeYear != null && intakeYear.isNotEmpty) 'intake_year': toArabicDigits(intakeYear).trim(),
+        if (fromYear != null && fromYear.isNotEmpty) 'from_year': toArabicDigits(fromYear).trim(),
+        if (toYear != null && toYear.isNotEmpty) 'to_year': toArabicDigits(toYear).trim(),
         if (department != null && department.isNotEmpty) 'department': department,
-        if (generation != null && generation.isNotEmpty) 'generation': generation,
+        if (generation != null && generation.isNotEmpty) 'generation': normalizeGeneration(generation),
         if (status != null && status.isNotEmpty) 'status': status,
       };
 
@@ -798,17 +934,17 @@ class ClassService {
       final token = await AuthService.getToken();
       final body = {
         'subject_name': subjectName,
-        'subject_code': subjectCode,
+        'subject_code': toArabicDigits(subjectCode).trim().toUpperCase(),
         'department': department ?? '',
-        'generation': generation ?? '',
+        'generation': normalizeGeneration(generation),
         'year_level': ?yearLevel,
         'lecturer_id': lecturerId,
-        'academic_year': academicYear,
-        'semester': semester,
-        'room': room ?? '',
+        'academic_year': toArabicDigits(academicYear).trim(),
+        'semester': toArabicDigits(semester).trim(),
+        'room': toArabicDigits(room).trim(),
         'day_of_week': dayOfWeek ?? '',
-        'time': time ?? '',
-        'class_date': ?classDate,
+        'time': toArabicDigits(time).trim(),
+        if (classDate != null) 'class_date': toArabicDigits(classDate).trim(),
         'total_sessions': ?totalSessions,
       };
 
@@ -852,17 +988,17 @@ class ClassService {
       final token = await AuthService.getToken();
       final body = {
         'subject_name': subjectName,
-        'subject_code': subjectCode,
+        'subject_code': toArabicDigits(subjectCode).trim().toUpperCase(),
         'department': department ?? '',
-        'generation': generation ?? '',
+        'generation': normalizeGeneration(generation),
         'year_level': ?yearLevel,
         'lecturer_id': lecturerId,
-        'academic_year': academicYear,
-        'semester': semester,
-        'room': room ?? '',
+        'academic_year': toArabicDigits(academicYear).trim(),
+        'semester': toArabicDigits(semester).trim(),
+        'room': toArabicDigits(room).trim(),
         'day_of_week': dayOfWeek ?? '',
-        'time': time ?? '',
-        'class_date': ?classDate,
+        'time': toArabicDigits(time).trim(),
+        if (classDate != null) 'class_date': toArabicDigits(classDate).trim(),
         'total_sessions': ?totalSessions,
         'completed_sessions': ?completedSessions,
       };

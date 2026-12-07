@@ -87,6 +87,12 @@ class AutoAbsentService
             if (!empty($rows)) {
                 Attendance::insert($rows);
                 $totalInserted += count($rows);
+
+                $absentStudentIds = [];
+                foreach ($rows as $row) {
+                    $absentStudentIds[] = $row['user_id'];
+                }
+                AbsenceWarningService::checkAndWarnForStudents($absentStudentIds, $class);
             }
 
             if ($class->is_qr_active) {

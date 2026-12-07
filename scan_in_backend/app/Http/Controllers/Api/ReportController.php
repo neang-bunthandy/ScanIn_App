@@ -22,52 +22,119 @@ class ReportController extends Controller
             ], 403);
         }
 
-        $allStudents = User::where('role', 'student')
-            ->select('id', 'name', 'latin_name', 'student_code', 'gender', 'department', 'generation', 'intake_year', 'year_level', 'status', 'created_at')
-            ->get();
-
-        $allIntakeYears = $allStudents->pluck('intake_year')
-            ->map(fn ($v) => trim((string)$v))
+        $allIntakeYears = User::where('role', 'student')
+            ->whereNotNull('intake_year')
+            ->where('intake_year', '!=', '')
+            ->distinct()
+            ->pluck('intake_year')
+            ->map(fn ($v) => trim((string) ClassModel::toArabicDigits((string) $v)))
             ->filter(fn ($v) => $v !== '')
             ->unique()
             ->sortDesc()
             ->values()
             ->all();
 
-        $allDepartments = $allStudents->pluck('department')
-            ->map(fn ($v) => trim((string)$v))
+        $allDepartments = User::where('role', 'student')
+            ->whereNotNull('department')
+            ->where('department', '!=', '')
+            ->distinct()
+            ->pluck('department')
+            ->map(fn ($v) => trim((string) $v))
             ->filter(fn ($v) => $v !== '')
             ->unique()
             ->sort()
             ->values()
             ->all();
 
-        $allGenerations = $allStudents->pluck('generation')
-            ->map(fn ($v) => trim((string)$v))
+        $normalizeGen = function (?string $raw): string {
+            return ClassModel::normalizeGeneration($raw) ?? '';
+        };
+
+        $allGenerations = User::where('role', 'student')
+            ->whereNotNull('generation')
+            ->where('generation', '!=', '')
+            ->distinct()
+            ->pluck('generation')
+            ->map(fn ($v) => $normalizeGen((string) $v))
             ->filter(fn ($v) => $v !== '')
             ->unique()
             ->sortDesc()
             ->values()
             ->all();
 
-        $filtered = $allStudents->filter(function ($s) use ($request) {
-            if ($request->filled('intake_year') && trim((string)$s->intake_year) !== trim((string)$request->intake_year)) {
-                return false;
+        $studentsQuery = User::where('role', 'student')
+            ->select('id', 'name', 'latin_name', 'student_code', 'gender', 'department', 'generation', 'intake_year', 'year_level', 'status', 'created_at');
+
+        if ($request->filled('from_year')) {
+            $fromYear = trim((string) ClassModel::toArabicDigits((string) $request->from_year));
+            $studentsQuery->where('intake_year', '>=', $fromYear);
+        }
+        if ($request->filled('to_year')) {
+            $toYear = trim((string) ClassModel::toArabicDigits((string) $request->to_year));
+            $studentsQuery->where('intake_year', '<=', $toYear);
+        }
+        if ($request->filled('intake_year')) {
+            $intakeYear = trim((string) ClassModel::toArabicDigits((string) $request->intake_year));
+            $studentsQuery->where('intake_year', $intakeYear);
+        }
+        if ($request->filled('department')) {
+            $studentsQuery->where('department', trim((string) $request->department));
+        }
+        if ($request->filled('status')) {
+            $stFilter = strtolower(trim((string) $request->status));
+            if ($stFilter === 'active') {
+                $studentsQuery->where(function ($q) {
+                    $q->whereNull('status')->orWhere('status', 'active');
+                });
+            } else {
+                $studentsQuery->where('status', $stFilter);
             }
-            if ($request->filled('department') && trim((string)$s->department) !== trim((string)$request->department)) {
-                return false;
+        }
+        if ($request->filled('generation')) {
+            $targetGen = $normalizeGen((string) $request->generation);
+            $genNum = ClassModel::extractGenNumber($targetGen);
+            if ($genNum !== null) {
+                $studentsQuery->where('generation', 'like', "%{$genNum}%");
+            } else {
+                $studentsQuery->where('generation', $targetGen);
             }
-            if ($request->filled('generation') && !\App\Models\ClassModel::matchesGeneration($s->generation, $request->generation)) {
-                return false;
-            }
-            if ($request->filled('status')) {
-                $st = strtolower(trim((string)($s->status ?? 'active')));
-                if ($st !== strtolower(trim((string)$request->status))) {
-                    return false;
-                }
-            }
-            return true;
-        })->values();
+        }
+
+        $yearsPerPage = (int) $request->input('years_per_page', 5);
+        if ($yearsPerPage < 1) {
+            $yearsPerPage = 5;
+        }
+        if ($yearsPerPage > 10) {
+            $yearsPerPage = 10;
+        }
+
+        $matchingYears = (clone $studentsQuery)
+            ->whereNotNull('intake_year')
+            ->where('intake_year', '!=', '')
+            ->distinct()
+            ->pluck('intake_year')
+            ->map(fn ($y) => trim((string) ClassModel::toArabicDigits((string) $y)))
+            ->filter(fn ($y) => $y !== '')
+            ->unique()
+            ->sortDesc()
+            ->values()
+            ->all();
+
+        $totalYears = count($matchingYears);
+        $lastYearPage = max(1, (int) ceil($totalYears / $yearsPerPage));
+        $yearPage = max(1, min((int) $request->input('year_page', 1), $lastYearPage));
+        $pagedYears = array_slice($matchingYears, ($yearPage - 1) * $yearsPerPage, $yearsPerPage);
+
+        if (!empty($pagedYears)) {
+            $studentsQuery->whereIn('intake_year', $pagedYears);
+        }
+
+        $filtered = $studentsQuery->get();
+        if ($request->filled('generation')) {
+            $filtered = $filtered->filter(function ($s) use ($request) {
+                return ClassModel::matchesGeneration($s->generation, $request->generation);
+            })->values();
+        }
 
         $isFemale = function ($s): bool {
             $g = strtolower(trim((string)($s->gender ?? '')));
@@ -87,7 +154,7 @@ class ReportController extends Controller
         $byIntakeYear = $filtered->groupBy(function ($s) {
             $y = trim((string)($s->intake_year ?? ''));
             return $y !== '' ? $y : 'មិនទាន់កំណត់';
-        })->map(function ($group, $year) use ($isFemale, $getStatus) {
+        })->map(function ($group, $year) use ($isFemale, $getStatus, $normalizeGen) {
             $deptBreakdown = [];
             foreach ($group as $s) {
                 $d = trim((string)($s->department ?? ''));
@@ -106,7 +173,7 @@ class ReportController extends Controller
                 'male' => $group->count() - $females,
                 'female' => $females,
                 'generations' => $group->pluck('generation')
-                    ->map(fn ($v) => trim((string)$v))
+                    ->map(fn ($v) => $normalizeGen($v))
                     ->filter(fn ($v) => $v !== '')
                     ->unique()
                     ->values()
@@ -142,8 +209,8 @@ class ReportController extends Controller
             ];
         })->sortByDesc('total')->values()->all();
 
-        $byGeneration = $filtered->groupBy(function ($s) {
-            $g = trim((string)($s->generation ?? ''));
+        $byGeneration = $filtered->groupBy(function ($s) use ($normalizeGen) {
+            $g = $normalizeGen($s->generation ?? '');
             return $g !== '' ? $g : 'មិនទាន់កំណត់';
         })->map(function ($group, $gen) use ($isFemale, $getStatus) {
             $females = $group->filter($isFemale)->count();
@@ -199,6 +266,14 @@ class ReportController extends Controller
                     'intake_years' => $allIntakeYears,
                     'departments' => $allDepartments,
                     'generations' => $allGenerations,
+                ],
+                'year_pagination' => [
+                    'current_page' => $yearPage,
+                    'last_page' => $lastYearPage,
+                    'years_per_page' => $yearsPerPage,
+                    'total_years' => $totalYears,
+                    'from_year' => !empty($pagedYears) ? end($pagedYears) : null,
+                    'to_year' => !empty($pagedYears) ? reset($pagedYears) : null,
                 ],
             ],
         ], 200);

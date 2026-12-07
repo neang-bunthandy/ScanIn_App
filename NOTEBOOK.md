@@ -552,4 +552,48 @@
 1. **តេស្តជាក់ស្ដែងលើទូរស័ព្ទដៃពិត (`DEPZBAHISGSKNNNZ`) ៖**
    - ភ្ជាប់ Server តាម Command៖ `php artisan serve --host=0.0.0.0 --port=8000` និង `adb -s DEPZBAHISGSKNNNZ reverse tcp:8000 tcp:8000` (បើដោតខ្សែ USB)។
    - សាកល្បងចុច **Face ID Check-In**, **ស្កេន QR**, **ផែនទី GPS (`មើលទីតាំង`)**, ការចាក់សោម៉ោងរៀន (`Asia/Phnom_Penh`), និងចំនួនសិស្សស្កេនពិតក្នុង App គ្រូ។
-   - កត់ត្រា និងដោះស្រាយភ្លាមៗប្រសិនបើមានចំណុចណាមួយមិនទាន់រលូន មុនពេល Check FFC & Push ទៅ GitHub។
+   - កត់ត្រា និងដោះស្រាយភ្លាមៗប្រសិនបើមានចំណុចណាមួយមិនទាន់រលូន មុនពេល Check FFCF & Push ទៅ GitHub។
+
+---
+
+### 🔍 ការវាយតម្លៃប្រព័ន្ធកម្រិតសាកល & ផែនការអភិវឌ្ឍបន្ថែម (07 ធ្នូ 2026)
+
+#### ⏳ ចំណុចស្ថិតក្នុងការរង់ចាំ (Pending / On Hold)
+1. **🍎 iOS Push Notification (រង់ចាំ Apple Developer Account) ៖**
+   - ត្រូវការ **Apple Developer Account** (បង់ប្រាក់ប្រចាំឆ្នាំ \$99) និង APNs Key + `GoogleService-Info.plist` ដើម្បីឱ្យ iPhone លោត Push Notification ពេលបិទ App។ *(បច្ចុប្បន្ន iOS នៅតែអានសារក្នុង In-App 🔔 Inbox បាន ១០០%)*។
+2. **🧑 Face ID (`local_auth`) ➔ រង់ចាំធ្វើ Face Matching ៖**
+   - បច្ចុប្បន្ន Face ID ប្រើ Biometric របស់ទូរស័ព្ទ (`local_auth`) ដែលបញ្ជាក់ត្រឹមម្ចាស់ទូរស័ព្ទជាអ្នកដោះសោ មិនបញ្ជាក់ថាជាមុខរបស់សិស្សនោះទេ (បើមិត្តភក្តិយកទូរស័ព្ទទៅស្កេនជំនួស ក៏នៅតែជាប់)។
+   - **ផែនការរង់ចាំ៖** បន្ថែម **Face Matching** (ផ្ទៀងផ្ទាត់មុខជាមួយរូបថតក្នុងប្រព័ន្ធ) ដើម្បីដោះស្រាយបញ្ហាស្កេនជំនួសគ្នាពិតប្រាកដ។
+3. **📍 ការពារ Fake GPS (`is_mocked`) កម្រិតខ្ពស់ ៖**
+   - បច្ចុប្បន្ន `is_mocked` ជាតម្លៃដែល App ផ្ញើមក (App ដែលគេកែប្រែអាចផ្ញើ `false` រហូតដើម្បីបន្លំបាន) — រង់ចាំពង្រឹងការផ្ទៀងផ្ទាត់បន្ថែម (Play Integrity / Device Attestation)។
+4. **🔑 ពាក្យសម្ងាត់ Default `password123` ពេល Import សិស្ស ៖**
+   - រង់ចាំបន្ថែមមុខងារបង្ខំឱ្យសិស្សប្ដូរ Password ពេល Login លើកដំបូង (`must_change_password`)។
+5. **🔓 មុខងារ «ភ្លេចពាក្យសម្ងាត់ (Forgot Password)» ៖**
+   - បច្ចុប្បន្នសិស្សត្រូវពឹងលើ Admin រាល់ដងពេលភ្លេច Password — រង់ចាំបន្ថែមប្រព័ន្ធ Reset តាម Email/OTP។
+6. **☁️ Production Infrastructure (Server ពិត) ៖**
+   - មិនទាន់មាន Server ពិត (VPS/Cloud), HTTPS/SSL, Backup Database ស្វ័យប្រវត្តិ, CI/CD, ឬ Monitoring/Error Log — រង់ចាំពេលត្រៀម Deploy ប្រើប្រាស់ពិត។
+
+#### 🚀 មុខងារ & ការកែលម្អបន្ទាប់ (Next Priorities)
+- **សុវត្ថិភាព & ទិន្នន័យ៖** ប្ដូរ API ទៅ **HTTPS**, បន្ថែម **Audit Log** (កត់ត្រាការកែវត្តមានដោយគ្រូ/Admin), និង **Privacy Policy** (សម្រាប់ GPS លើ Play Store / App Store)។
+- **មុខងារសាលាប្រើច្រើន៖** **សុំច្បាប់ក្នុង App** (ភ្ជាប់រូបឯកសារ ➔ គ្រូ/Admin យល់ព្រម ➔ `excused`), **ព្រមានអវត្តមានស្វ័យប្រវត្តិ** (ឧ. អវត្តមាន ≥ ៥ ដងក្នុង ១ មុខវិជ្ជា), **Dynamic QR ប្ដូររៀងរាល់ ១៥–៣០ វិនាទី**, របាយការណ៍សរុបប្រចាំឆមាស (PDF/ក្រាហ្វ), និងស្កេនពេលអ៊ីនធឺណិតខ្សោយ (Offline Sync)។ *(ចំណាំ៖ ផ្ទាំងមាតាបិតាមិនធ្វើក្នុងកម្រិតសាកលវិទ្យាល័យឡើយ — កត់ទុកក្នុង `JUNIOR_HIGH_SCHOOL_PLAN.txt`)*។
+- **Architecture & ទំហំប្រើប្រាស់ (រៀបចំតាមស្តង់ដារ ជាជំហានបន្ទាប់)៖**
+  - បំបែក Logic ក្នុង `routes/api.php` (៧៦០+ បន្ទាត់) ទៅក្នុង Controller (`StudentController`, `LecturerController`, `SubAdminController`), FormRequest និង Policy។
+  - បង្រួម Model និង Service ដែលស្ទួនគ្នារវាង `scan_in` និង `scan_in_admin` ទៅក្នុង Shared Package (`scan_in_core`)។
+  - បន្ថែម API Versioning (`/api/v1/...`) ដើម្បីកុំឱ្យប៉ះពាល់ App ចាស់ពេលកែ API ថ្ងៃក្រោយ។
+  - ប្រើ **Queue Job / FCM Topic** សម្រាប់ Push ច្រើន, **Laravel Scheduler (Cron)** សម្រាប់ Auto-Absent, និងបន្ថែម Flutter Widget/Integration Tests។
+
+---
+
+### 📋 ផែនការអនុវត្តជាជំហាន (Active Implementation Roadmap — 07 ធ្នូ 2026)
+1. **ជំហានទី ១ — សុំច្បាប់ក្នុង App (In-App Leave Request) ✅ រួចរាល់ ១០០%៖** `leave_requests` table, `LeaveRequestController`, Web Admin & Mobile UI + Auto-Excused + FCM Push។
+2. **ជំហានទី ២ — បង្ខំប្ដូរ Password ពេល Login លើកដំបូង (`must_change_password`) ✅ រួចរាល់ ១០០%៖** `users.must_change_password`, `ForceChangePasswordScreen` លើ Mobile App។
+3. **ជំហានទី ៣ — កំណត់ត្រាប្រវត្តិកែវត្តមាន (`Audit Log`) ✅ រួចរាល់ ១០០%៖** `attendance_audit_logs` table, `AttendanceAuditLogController`, និងផ្ទាំង `AdminAuditLogsScreen` លើ Web Admin។
+4. **ជំហានទី ៤ — ព្រមានអវត្តមានស្វ័យប្រវត្តិ (≥ ៥ ដងក្នុង ១ មុខវិជ្ជា) ✅ រួចរាល់ ១០០%៖** `absence_warnings` table, `AbsenceWarningService` (បាញ់ Push & ចូល Inbox សិស្ស + ប្រាប់គ្រូ)។
+5. **ជំហានទី ៥ — Dynamic QR (២០ វិនាទី) & Architecture (`Controllers` + `/api/v1`) ✅ រួចរាល់ ១០០%៖** 10s grace window (`previous_qr_token`), 20s Projector/ShowQR rotation, បំបែក `routes/api.php` ទៅ `DepartmentController`, `LecturerController`, `StudentController`, `SubAdminController` + API Versioning `/api/v1` + Flutter Widget Tests។
+6. **ជំហានទី ៦ — ក្រាហ្វស្ថិតិសិស្ស & Export Excel/PDF ✅ រួចរាល់ ១០០%៖** Donut Chart & Breakdown Bar Chart ក្នុង `AdminStudentStatsScreen`, Male/Female summary bar ក្នុង `AdminStudentsScreen`, Export Excel (`.xlsx` ៣ Sheets) និង Print / PDF (A4 Landscape គាំទ្រអក្សរខ្មែរ)។
+7. **ជំហានទី ៧ — បំប្លែងលេខខ្មែរទៅលេខបារាំងស្វ័យប្រវត្តិ (Khmer-to-Arabic Normalization) ✅ រួចរាល់ ១០០%៖** បំពាក់ `toArabicDigits()` ទាំង Frontend (`ClassService`) និង Backend (`User` / `ClassModel` `saving` hook + Controllers & Excel/CSV Import) គ្របដណ្ដប់លើ `student_code`, `generation`, `intake_year`, `year_level`, `date_of_birth`, `phone`, `staff_id`, និងថ្នាក់រៀន។
+8. **ជំហានទី ៨ — YouTube-Style Pagination & SQL Query Optimization ✅ រួចរាល់ ១០០%៖** បំពាក់ Pagination ៣០ នាក់/ទំព័រ (`paginate=1&per_page=30`) លើទំព័រសិស្ស និងគ្រូ, កំណត់ទាញស្ថិតិម្ដង ៥ ឆ្នាំ (`years_per_page=5`) + ច្រោះចន្លោះឆ្នាំ (`from_year` / `to_year`) ក្នុង SQL ដោយផ្ទាល់, កំណត់ `year_level` ត្រឹម `1–5` គ្រប់ទីកន្លែង, និងដក `ការិយាល័យសិក្សា` ចេញពី Dropdown ជំនាញ។
+9. **ជំហានទី ៩ — Cloud Deployment & Scheduler Readiness ✅ រួចរាល់ ១០០%៖** គាំទ្រ `--dart-define=API_URL=https://...` ក្នុង `ApiConfig` (Mobile & Web Admin) និងចុះឈ្មោះ `Schedule::command('attendance:mark-absent')->everyFiveMinutes()` ក្នុង `routes/console.php`។
+10. **សម្អាត FFCF & Data Test (០៧ ធ្នូ ២០២៦) ✅ រួចរាល់ ១០០%៖** បានលុប Data Test (១០ ថ្នាក់, ២ គ្រូ, ៦១ សិស្ស `@test.scanin.app`) ចេញពី MySQL វិញស្អាត (រក្សាទុកសិស្សពិត ៤២ នាក់ និងគ្រូ ១ នាក់)។ ផ្ទៀងផ្ទាត់ `php artisan test` (**59 passed, 389 assertions**) និង `flutter analyze` ទាំង `scan_in_admin` & `scan_in` (**No issues found!**)។
+
+

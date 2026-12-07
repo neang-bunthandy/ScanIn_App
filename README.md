@@ -162,6 +162,19 @@ flutter run
 
 ---
 
+### ៤. របៀប Build សម្រាប់ Cloud Production (HTTPS Domain + Cron)
+* **Backend (`scan_in_backend`)៖** កំណត់ `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://api.yourschool.edu.kh` ក្នុង `.env` និងកំណត់ Cron Job លើ Server៖
+  ```bash
+  * * * * * cd /path/to/scan_in_backend && php artisan schedule:run >> /dev/null 2>&1
+  ```
+* **Web Admin (`scan_in_admin`) & Mobile (`scan_in`)៖**
+  ```powershell
+  flutter build web --release --dart-define=API_URL=https://api.yourschool.edu.kh
+  flutter build apk --release --dart-define=API_URL=https://api.yourschool.edu.kh
+  ```
+
+---
+
 ## 📚 ឯកសារយោងបន្ថែម (Documentation)
 
 * 📘 **[NOTEBOOK.md](file:///C:/Flutter_Project/Scan_In_App/NOTEBOOK.md)** ៖ កំណត់ត្រាការងារលម្អិតគ្រប់ដំណាក់កាល (Tasks 1–25) និង FFC Audit History។

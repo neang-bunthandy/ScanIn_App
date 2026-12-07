@@ -5,6 +5,7 @@ import '../core/app_language.dart';
 import '../core/app_routes.dart';
 import '../models/announcement_model.dart';
 import '../services/announcement_service.dart';
+import '../services/class_service.dart';
 import 'admin_scaffold.dart';
 
 class AdminAnnouncementsScreen extends StatefulWidget {
@@ -363,8 +364,8 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
                   ),
                   items: [
                     DropdownMenuItem<int?>(value: null, child: Text(AppLanguage.tr('គ្រប់ឆ្នាំសិក្សាទាំងអស់', 'All Years'))),
-                    for (int y = 1; y <= 6; y++)
-                      DropdownMenuItem<int?>(value: y, child: Text('${AppLanguage.tr('ឆ្នាំទី', 'Year')} $y')),
+                    for (int y = 1; y <= 5; y++)
+                      DropdownMenuItem<int?>(value: y, child: Text(ClassService.yearLevelLabel(y))),
                   ],
                   onChanged: (v) => setState(() => _selectedYearLevel = v),
                 ),

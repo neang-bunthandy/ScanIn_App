@@ -7,6 +7,7 @@ class ApiConfig {
   static const String localhost = '127.0.0.1';
   static const String androidEmulatorHost = '10.0.2.2';
   static const int defaultPort = 8000;
+  static const String envApiUrl = String.fromEnvironment('API_URL', defaultValue: '');
 
   static String? customIp;
 
@@ -38,7 +39,17 @@ class ApiConfig {
     return localhost;
   }
 
-  static String get baseUrl => 'http://$host:$port/api';
+  static String get baseOrigin {
+    if (envApiUrl.isNotEmpty && (customIp == null || customIp!.isEmpty)) {
+      final clean = envApiUrl.endsWith('/')
+          ? envApiUrl.substring(0, envApiUrl.length - 1)
+          : envApiUrl;
+      return clean.endsWith('/api') ? clean.substring(0, clean.length - 4) : clean;
+    }
+    return 'http://$host:$port';
+  }
+
+  static String get baseUrl => '$baseOrigin/api';
 
   static String get loginUrl => '$baseUrl/login';
   static String get logoutUrl => '$baseUrl/logout';
@@ -53,7 +64,11 @@ class ApiConfig {
       final filename = cleanPath.substring('/storage/avatars/'.length);
       return '$baseUrl/avatars/$filename';
     }
-    return 'http://$host:$port$cleanPath';
+    if (cleanPath.startsWith('/storage/leave_attachments/')) {
+      final filename = cleanPath.substring('/storage/leave_attachments/'.length);
+      return '$baseUrl/leave-attachments/$filename';
+    }
+    return '$baseOrigin$cleanPath';
   }
 
   static String get departmentsUrl => '$baseUrl/departments';
@@ -87,4 +102,9 @@ class ApiConfig {
 
   static String get announcementsUrl => '$baseUrl/announcements';
   static String announcementDetailUrl(int id) => '$baseUrl/announcements/$id';
+
+  static String get leaveRequestsUrl => '$baseUrl/leave-requests';
+  static String reviewLeaveRequestUrl(int id) => '$baseUrl/leave-requests/$id/review';
+
+  static String get attendanceAuditLogsUrl => '$baseUrl/admin/attendance-audit-logs';
 }

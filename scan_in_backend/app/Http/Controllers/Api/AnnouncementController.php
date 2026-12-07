@@ -47,7 +47,11 @@ class AnnouncementController extends Controller
         $data = [];
 
         foreach ($allAnnouncements as $a) {
-            if ($user && !$user->isAcademicAdmin()) {
+            if ($user && $user->isAcademicAdmin()) {
+                if ($a->target_user_id !== null) {
+                    continue;
+                }
+            } elseif ($user) {
                 if (!$this->canUserSeeAnnouncement($user, $a)) {
                     continue;
                 }
@@ -98,7 +102,7 @@ class AnnouncementController extends Controller
             'body' => 'required|string|max:2000',
             'target_role' => 'required|in:all,student,lecturer',
             'target_department' => 'nullable|string|max:255',
-            'target_year_level' => 'nullable|integer|min:1|max:12',
+            'target_year_level' => 'nullable|integer|min:1|max:5',
             'target_class_id' => 'nullable|integer|exists:classes,id',
             'target_generation' => 'nullable|string|max:100',
         ]);
@@ -120,7 +124,7 @@ class AnnouncementController extends Controller
                 $targetYear = (int)$targetClass->year_level;
             }
             if (!empty($targetClass->generation)) {
-                $targetGen = trim((string)$targetClass->generation);
+                $targetGen = ClassModel::normalizeGeneration((string)$targetClass->generation);
             }
         } else {
             if (isset($validated['target_department']) && trim($validated['target_department']) !== '') {
@@ -130,7 +134,7 @@ class AnnouncementController extends Controller
                 $targetYear = (int)$validated['target_year_level'];
             }
             if (isset($validated['target_generation']) && trim($validated['target_generation']) !== '') {
-                $targetGen = trim($validated['target_generation']);
+                $targetGen = ClassModel::normalizeGeneration($validated['target_generation']);
             }
         }
 
@@ -272,6 +276,10 @@ class AnnouncementController extends Controller
 
     private function canUserSeeAnnouncement(User $user, Announcement $a): bool
     {
+        if ($a->target_user_id !== null) {
+            return (int)$user->id === (int)$a->target_user_id;
+        }
+
         $role = strtolower(trim((string)$user->role));
 
         if ($a->target_role !== 'all' && $a->target_role !== $role) {

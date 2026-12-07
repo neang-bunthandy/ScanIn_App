@@ -1,0 +1,119 @@
+<?php
+// Checks student absence counts per subject and sends a warning when absences reach 5 or more.
+
+namespace App\Services;
+
+use App\Models\AbsenceWarning;
+use App\Models\Announcement;
+use App\Models\Attendance;
+use App\Models\ClassModel;
+use App\Models\User;
+
+class AbsenceWarningService
+{
+    public const THRESHOLD = 5;
+
+    public static function checkAndWarnForStudents(array $studentIds, ClassModel $class): int
+    {
+        if (empty($studentIds)) {
+            return 0;
+        }
+
+        $rawKey = !empty($class->subject_code) ? $class->subject_code : $class->subject_name;
+        $subjectKey = strtolower(trim((string)$rawKey));
+        if ($subjectKey === '') {
+            return 0;
+        }
+
+        // Find all class sessions for the same subject
+        $classQuery = ClassModel::query();
+        if (!empty($class->subject_code)) {
+            $classQuery->where('subject_code', $class->subject_code);
+        } else {
+            $classQuery->where('subject_name', $class->subject_name);
+        }
+        $subjectClassIds = $classQuery->pluck('id')->toArray();
+        if (empty($subjectClassIds)) {
+            $subjectClassIds = [$class->id];
+        }
+
+        $lecturer = $class->user_id ? User::find($class->user_id) : null;
+        $warnedCount = 0;
+
+        foreach ($studentIds as $studentId) {
+            $alreadyWarned = AbsenceWarning::where('user_id', $studentId)
+                ->where('subject_key', $subjectKey)
+                ->exists();
+
+            if ($alreadyWarned) {
+                continue;
+            }
+
+            $absentCount = Attendance::where('user_id', $studentId)
+                ->whereIn('class_id', $subjectClassIds)
+                ->where('status', 'absent')
+                ->count();
+
+            if ($absentCount < self::THRESHOLD) {
+                continue;
+            }
+
+            $student = User::find($studentId);
+            if (!$student) {
+                continue;
+            }
+
+            AbsenceWarning::create([
+                'user_id' => $student->id,
+                'subject_key' => $subjectKey,
+                'subject_name' => $class->subject_name,
+                'absent_count' => $absentCount,
+                'warned_at' => now(),
+            ]);
+
+            $title = '⚠️ ព្រមានអវត្តមាន (' . $class->subject_name . ')';
+            $body = 'អ្នកបានអវត្តមានចំនួន ' . $absentCount . ' ដងក្នុងមុខវិជ្ជា ' . $class->subject_name . '។ សូមប្រញាប់ទាក់ទងគ្រូបង្រៀន ឬការិយាល័យសិក្សា ដើម្បីកុំឱ្យបាត់បង់សិទ្ធិប្រឡង!';
+
+            $sentPush = 0;
+            if (!empty($student->fcm_token)) {
+                $sentPush = FcmService::sendToTokens(
+                    [$student->fcm_token],
+                    $title,
+                    $body,
+                    [
+                        'type' => 'absence_warning',
+                        'class_id' => (string)$class->id,
+                    ]
+                );
+            }
+
+            // Save warning to student's In-App Inbox
+            $senderId = $lecturer ? $lecturer->id : $student->id;
+            Announcement::create([
+                'user_id' => $senderId,
+                'title' => $title,
+                'body' => $body,
+                'target_role' => 'student',
+                'target_user_id' => $student->id,
+                'sent_count' => $sentPush,
+            ]);
+
+            // Notify lecturer via FCM if available
+            if ($lecturer && !empty($lecturer->fcm_token)) {
+                FcmService::sendToTokens(
+                    [$lecturer->fcm_token],
+                    '⚠️ សិស្សអវត្តមានដល់ ' . $absentCount . ' ដង',
+                    $student->name . ' អវត្តមាន ' . $absentCount . ' ដងក្នុងមុខវិជ្ជា ' . $class->subject_name,
+                    [
+                        'type' => 'absence_warning_lecturer',
+                        'class_id' => (string)$class->id,
+                    ]
+                );
+            }
+
+            $warnedCount++;
+        }
+
+        return $warnedCount;
+    }
+}

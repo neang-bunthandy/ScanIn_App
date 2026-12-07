@@ -18,6 +18,7 @@ class User extends Authenticatable
         'latin_name',
         'email',
         'password',
+        'must_change_password',
         'role',
         'student_code',
         'gender',
@@ -44,7 +45,43 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            if ($user->student_code !== null) {
+                $cleanCode = trim((string) ClassModel::toArabicDigits((string) $user->student_code));
+                $user->student_code = $cleanCode !== '' ? strtoupper($cleanCode) : null;
+            }
+            if ($user->staff_id !== null) {
+                $cleanStaff = trim((string) ClassModel::toArabicDigits((string) $user->staff_id));
+                $user->staff_id = $cleanStaff !== '' ? $cleanStaff : null;
+            }
+            if ($user->generation !== null) {
+                $user->generation = ClassModel::normalizeGeneration((string) $user->generation);
+            }
+            if ($user->intake_year !== null) {
+                $cleanIntake = trim((string) ClassModel::toArabicDigits((string) $user->intake_year));
+                $user->intake_year = $cleanIntake !== '' ? $cleanIntake : null;
+            }
+            if ($user->phone !== null) {
+                $cleanPhone = trim((string) ClassModel::toArabicDigits((string) $user->phone));
+                $user->phone = $cleanPhone !== '' ? $cleanPhone : null;
+            }
+            if ($user->date_of_birth !== null) {
+                $cleanDob = trim((string) ClassModel::toArabicDigits((string) $user->date_of_birth));
+                $user->date_of_birth = $cleanDob !== '' ? $cleanDob : null;
+            }
+            if ($user->year_level !== null && !is_int($user->year_level)) {
+                $yearStr = (string) ClassModel::toArabicDigits((string) $user->year_level);
+                if (preg_match('/(\d+)/', $yearStr, $matches)) {
+                    $user->year_level = (int) $matches[1];
+                }
+            }
+        });
     }
 
     public function classes()

@@ -1,4 +1,5 @@
 // Lecturers account management screen.
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import '../widgets/admin_search_field.dart';
@@ -23,28 +24,28 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
   List<Map<String, dynamic>> _lecturers = [];
   final TextEditingController _searchCtrl = TextEditingController();
   String? _searchQuery;
+  String? _filterDepartment;
+  Timer? _searchDebounce;
 
-  List<Map<String, dynamic>> get _filteredLecturers {
-    final q = (_searchQuery ?? '').trim().toLowerCase();
-    if (q.isEmpty) return _lecturers;
-    return _lecturers.where((lec) {
-      final name = (lec['name'] ?? '').toString().toLowerCase();
-      final latin = (lec['latin_name'] ?? '').toString().toLowerCase();
-      final staffId = (lec['staff_id'] ?? '').toString().toLowerCase();
-      final email = (lec['email'] ?? '').toString().toLowerCase();
-      final dept = (lec['department'] ?? '').toString().toLowerCase();
-      final phone = (lec['phone'] ?? '').toString().toLowerCase();
-      return name.contains(q) ||
-          latin.contains(q) ||
-          staffId.contains(q) ||
-          email.contains(q) ||
-          dept.contains(q) ||
-          phone.contains(q);
-    }).toList();
-  }
+  int? _currentPage;
+  int? _perPage;
+  int? _lastPage;
+  int? _totalCount;
+  int? _fromItem;
+  int? _toItem;
+  bool? _isPageLoading;
+
+  int get _page => _currentPage ?? 1;
+  int get _rowsPerPage => _perPage ?? 30;
+  int get _totalPages => _lastPage ?? 1;
+  int get _total => _totalCount ?? _lecturers.length;
+  int get _from => _fromItem ?? 0;
+  int get _to => _toItem ?? 0;
+  bool get _pageLoading => _isPageLoading ?? false;
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _horizontalScrollCtrl.dispose();
     _searchCtrl.dispose();
     super.dispose();
@@ -59,35 +60,47 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
     ClassService.fetchDepartments().then((_) {
       if (mounted) setState(() {});
     });
-    final cached = ClassService.cachedLecturers;
-    if (cached != null && cached.isNotEmpty) {
-      _lecturers = cached;
-      _isLoading = false;
-      _loadLecturers();
-    } else {
-      _initData();
-    }
+    _initData();
   }
 
   Future<void> _initData() async {
     setState(() => _isLoading = true);
     final user = await AuthService.getCurrentUser();
-    final lecs = await ClassService.getLecturers();
     if (mounted) {
-      setState(() {
-        _currentUser = user;
-        _lecturers = lecs;
-        _isLoading = false;
-      });
+      setState(() => _currentUser = user);
+    }
+    await _loadLecturers(page: 1);
+    if (mounted) {
+      setState(() => _isLoading = false);
     }
   }
 
-  Future<void> _loadLecturers() async {
-    final lecs = await ClassService.getLecturers();
+  Future<void> _loadLecturers({int? page}) async {
+    final targetPage = page ?? _page;
     if (mounted) {
+      setState(() => _isPageLoading = true);
+    }
+    final res = await ClassService.getLecturersPaginated(
+      page: targetPage,
+      perPage: _rowsPerPage,
+      search: _searchQuery,
+      department: _filterDepartment,
+    );
+    if (!mounted) return;
+    if (res != null) {
+      final list = List<Map<String, dynamic>>.from(res['data'] as List? ?? []);
+      final meta = Map<String, dynamic>.from(res['meta'] as Map? ?? {});
       setState(() {
-        _lecturers = lecs;
+        _lecturers = list;
+        _currentPage = (meta['current_page'] as num?)?.toInt() ?? targetPage;
+        _lastPage = (meta['last_page'] as num?)?.toInt() ?? 1;
+        _totalCount = (meta['total'] as num?)?.toInt() ?? list.length;
+        _fromItem = (meta['from'] as num?)?.toInt() ?? 0;
+        _toItem = (meta['to'] as num?)?.toInt() ?? 0;
+        _isPageLoading = false;
       });
+    } else {
+      setState(() => _isPageLoading = false);
     }
   }
 
@@ -757,24 +770,82 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
 
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                          child: Row(
+                          child: Wrap(
+                            spacing: 12,
+                            runSpacing: 10,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               AdminSearchField(
-                                width: 320,
+                                width: 300,
                                 controller: _searchCtrl,
                                 hintText: AppLanguage.tr('ស្វែងរកឈ្មោះគ្រូ, Staff ID, Email, ដេប៉ាតឺម៉ង់...', 'Search lecturer, Staff ID, email, dept...'),
-                                onChanged: (val) => setState(() => _searchQuery = val),
-                                onClear: () => setState(() {
-                                  _searchCtrl.clear();
-                                  _searchQuery = '';
-                                }),
+                                onChanged: (val) {
+                                  _searchQuery = val;
+                                  _searchDebounce?.cancel();
+                                  _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+                                    _loadLecturers(page: 1);
+                                  });
+                                },
+                                onClear: () {
+                                  _searchDebounce?.cancel();
+                                  setState(() {
+                                    _searchCtrl.clear();
+                                    _searchQuery = '';
+                                  });
+                                  _loadLecturers(page: 1);
+                                },
                               ),
+                              SizedBox(
+                                width: 220,
+                                child: DropdownButtonFormField<String?>(
+                                  isExpanded: true,
+                                  initialValue: _filterDepartment,
+                                  decoration: InputDecoration(
+                                    labelText: AppLanguage.tr('ដេប៉ាតឺម៉ង់', 'Department'),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  ),
+                                  items: [
+                                    DropdownMenuItem<String?>(
+                                      value: null,
+                                      child: Text(AppLanguage.tr('គ្រប់ដេប៉ាតឺម៉ង់', 'All Departments')),
+                                    ),
+                                    ...ClassService.buildDepartmentOptions().map(
+                                      (d) => DropdownMenuItem<String?>(value: d, child: Text(d, overflow: TextOverflow.ellipsis)),
+                                    ),
+                                  ],
+                                  onChanged: (val) {
+                                    setState(() => _filterDepartment = val);
+                                    _loadLecturers(page: 1);
+                                  },
+                                ),
+                              ),
+                              if (_filterDepartment != null || (_searchQuery != null && _searchQuery!.trim().isNotEmpty))
+                                TextButton.icon(
+                                  icon: const Icon(Icons.clear_rounded, size: 16),
+                                  label: Text(AppLanguage.tr('សម្អាត', 'Clear')),
+                                  onPressed: () {
+                                    _searchDebounce?.cancel();
+                                    setState(() {
+                                      _searchCtrl.clear();
+                                      _searchQuery = '';
+                                      _filterDepartment = null;
+                                    });
+                                    _loadLecturers(page: 1);
+                                  },
+                                ),
+                              if (_pageLoading)
+                                const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
                             ],
                           ),
                         ),
                         const Divider(height: 1),
 
-                        if (_filteredLecturers.isEmpty)
+                        if (_lecturers.isEmpty)
                           Padding(
                             padding: const EdgeInsets.all(40),
                             child: Center(
@@ -827,7 +898,7 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
                                       DataColumn(label: Text(AppLanguage.tr('ថ្នាក់បង្រៀន', 'Classes'))),
                                       DataColumn(label: Text(AppLanguage.tr('សកម្មភាព (Actions)', 'Actions'))),
                                     ],
-                                    rows: _filteredLecturers.map((lec) {
+                                    rows: _lecturers.map((lec) {
                                       final id = lec['id'];
                                       final staffId = lec['staff_id'] ?? '-';
                                       final name = (lec['name'] ?? 'Lecturer #$id').toString();
@@ -920,6 +991,79 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
                             ),
                           );
                         },
+                      ),
+                      const Divider(height: 1),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(15)),
+                        ),
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 16,
+                          runSpacing: 8,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  AppLanguage.tr('បង្ហាញក្នុង ១ ទំព័រ៖', 'Rows per page:'),
+                                  style: TextStyle(fontSize: 13, color: subTextCol),
+                                ),
+                                const SizedBox(width: 8),
+                                DropdownButton<int>(
+                                  value: _rowsPerPage,
+                                  underline: const SizedBox.shrink(),
+                                  borderRadius: BorderRadius.circular(10),
+                                  items: const [10, 30, 50, 100]
+                                      .map((n) => DropdownMenuItem<int>(value: n, child: Text('$n')))
+                                      .toList(),
+                                  onChanged: _pageLoading
+                                      ? null
+                                      : (val) {
+                                          if (val != null && val != _rowsPerPage) {
+                                            setState(() => _perPage = val);
+                                            _loadLecturers(page: 1);
+                                          }
+                                        },
+                                ),
+                              ],
+                            ),
+                            Text(
+                              _total == 0
+                                  ? '0–0 ${AppLanguage.tr('នៃ', 'of')} 0'
+                                  : '$_from–$_to ${AppLanguage.tr('នៃ', 'of')} $_total',
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: textCol),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  tooltip: AppLanguage.tr('ទំព័រដំបូង', 'First page'),
+                                  icon: const Icon(Icons.first_page_rounded),
+                                  onPressed: (_page > 1 && !_pageLoading) ? () => _loadLecturers(page: 1) : null,
+                                ),
+                                IconButton(
+                                  tooltip: AppLanguage.tr('ទំព័រមុន', 'Previous page'),
+                                  icon: const Icon(Icons.chevron_left_rounded),
+                                  onPressed: (_page > 1 && !_pageLoading) ? () => _loadLecturers(page: _page - 1) : null,
+                                ),
+                                IconButton(
+                                  tooltip: AppLanguage.tr('ទំព័របន្ទាប់', 'Next page'),
+                                  icon: const Icon(Icons.chevron_right_rounded),
+                                  onPressed: (_page < _totalPages && !_pageLoading) ? () => _loadLecturers(page: _page + 1) : null,
+                                ),
+                                IconButton(
+                                  tooltip: AppLanguage.tr('ទំព័រចុងក្រោយ', 'Last page'),
+                                  icon: const Icon(Icons.last_page_rounded),
+                                  onPressed: (_page < _totalPages && !_pageLoading) ? () => _loadLecturers(page: _totalPages) : null,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                       ],
                     ),

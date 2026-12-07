@@ -37,7 +37,8 @@ class _AdminScaffoldState extends State<AdminScaffold> {
   void initState() {
     super.initState();
     _reportsExpanded = widget.currentRoute == AppRoutes.attendances ||
-        widget.currentRoute == AppRoutes.studentStats;
+        widget.currentRoute == AppRoutes.studentStats ||
+        widget.currentRoute == AppRoutes.auditLogs;
     _currentUser = AuthService.cachedUser;
     if (_currentUser == null) {
       _loadUser();
@@ -939,6 +940,13 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                         isCompact: isCompact,
                       ),
                       const SizedBox(height: 6),
+                      _buildNavItem(
+                        icon: Icons.event_note_outlined,
+                        title: AppLanguage.tr('សំណើសុំច្បាប់', 'Leave Requests'),
+                        route: AppRoutes.leaveRequests,
+                        isCompact: isCompact,
+                      ),
+                      const SizedBox(height: 6),
 
                       if (isLecturer)
                         _buildNavItem(
@@ -1257,7 +1265,8 @@ class _AdminScaffoldState extends State<AdminScaffold> {
 
   Widget _buildReportsMenuGroup({required bool isCompact}) {
     final isReportRoute = widget.currentRoute == AppRoutes.attendances ||
-        widget.currentRoute == AppRoutes.studentStats;
+        widget.currentRoute == AppRoutes.studentStats ||
+        widget.currentRoute == AppRoutes.auditLogs;
 
     if (isCompact) {
       return Column(
@@ -1337,6 +1346,13 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                   icon: Icons.fact_check_outlined,
                   title: AppLanguage.tr('របាយការណ៍វត្តមាន', 'Attendance Reports'),
                   route: AppRoutes.attendances,
+                  isCompact: false,
+                ),
+                const SizedBox(height: 4),
+                _buildNavItem(
+                  icon: Icons.history_edu_outlined,
+                  title: AppLanguage.tr('ប្រវត្តិកែវត្តមាន', 'Audit Logs'),
+                  route: AppRoutes.auditLogs,
                   isCompact: false,
                 ),
               ],

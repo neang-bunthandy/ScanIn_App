@@ -1,4 +1,5 @@
 // Students management, Excel/CSV import, and device reset screen.
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -34,52 +35,26 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
   String? _filterStatus;
   final TextEditingController _searchCtrl = TextEditingController();
   String? _searchQuery;
+  Timer? _searchDebounce;
+
+  int _currentPage = 1;
+  int _perPage = 30;
+  int _lastPage = 1;
+  int _totalCount = 0;
+  int _fromItem = 0;
+  int _toItem = 0;
+  int _maleCount = 0;
+  int _femaleCount = 0;
+  bool _isPageLoading = false;
+  List<String> _availableGenerations = [];
+  List<String> _availableIntakeYears = [];
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _horizontalScrollCtrl.dispose();
     _searchCtrl.dispose();
     super.dispose();
-  }
-
-  List<Map<String, dynamic>> get _filteredStudents {
-    final q = (_searchQuery ?? '').trim().toLowerCase();
-    return _students.where((stu) {
-      if (q.isNotEmpty) {
-        final name = (stu['name'] ?? '').toString().toLowerCase();
-        final latin = (stu['latin_name'] ?? '').toString().toLowerCase();
-        final code = (stu['student_code'] ?? '').toString().toLowerCase();
-        final email = (stu['email'] ?? '').toString().toLowerCase();
-        final phone = (stu['phone'] ?? '').toString().toLowerCase();
-        if (!name.contains(q) &&
-            !latin.contains(q) &&
-            !code.contains(q) &&
-            !email.contains(q) &&
-            !phone.contains(q)) {
-          return false;
-        }
-      }
-      if (_filterGeneration != null && (stu['generation'] ?? '').toString() != _filterGeneration) {
-        return false;
-      }
-      if (_filterIntakeYear != null && (stu['intake_year'] ?? '').toString() != _filterIntakeYear) {
-        return false;
-      }
-      if (_filterYearLevel != null) {
-        final yl = stu['year_level'] is int
-            ? stu['year_level'] as int
-            : int.tryParse(stu['year_level']?.toString() ?? '');
-        if (yl != _filterYearLevel) return false;
-      }
-      if (_filterDepartment != null && (stu['department'] ?? '').toString() != _filterDepartment) {
-        return false;
-      }
-      if (_filterStatus != null) {
-        final st = (stu['status'] ?? 'active').toString().toLowerCase();
-        if (st != _filterStatus) return false;
-      }
-      return true;
-    }).toList();
   }
 
   @override
@@ -89,35 +64,56 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
     ClassService.fetchDepartments().then((_) {
       if (mounted) setState(() {});
     });
-    final cached = ClassService.cachedStudents;
-    if (cached != null && cached.isNotEmpty) {
-      _students = cached;
-      _isLoading = false;
-      _loadStudents();
-    } else {
-      _initData();
-    }
+    _initData();
   }
 
   Future<void> _initData() async {
     setState(() => _isLoading = true);
     final user = await AuthService.getCurrentUser();
-    final stus = await ClassService.getStudents();
     if (mounted) {
-      setState(() {
-        _currentUser = user;
-        _students = stus;
-        _isLoading = false;
-      });
+      setState(() => _currentUser = user);
+    }
+    await _loadStudents(page: 1);
+    if (mounted) {
+      setState(() => _isLoading = false);
     }
   }
 
-  Future<void> _loadStudents() async {
-    final stus = await ClassService.getStudents();
+  Future<void> _loadStudents({int? page}) async {
+    final targetPage = page ?? _currentPage;
     if (mounted) {
+      setState(() => _isPageLoading = true);
+    }
+    final res = await ClassService.getStudentsPaginated(
+      page: targetPage,
+      perPage: _perPage,
+      search: _searchQuery,
+      generation: _filterGeneration,
+      intakeYear: _filterIntakeYear,
+      yearLevel: _filterYearLevel,
+      department: _filterDepartment,
+      status: _filterStatus,
+    );
+    if (!mounted) return;
+    if (res != null) {
+      final list = List<Map<String, dynamic>>.from(res['data'] as List? ?? []);
+      final meta = Map<String, dynamic>.from(res['meta'] as Map? ?? {});
+      final filters = Map<String, dynamic>.from(res['filters'] as Map? ?? {});
       setState(() {
-        _students = stus;
+        _students = list;
+        _currentPage = (meta['current_page'] as num?)?.toInt() ?? targetPage;
+        _lastPage = (meta['last_page'] as num?)?.toInt() ?? 1;
+        _totalCount = (meta['total'] as num?)?.toInt() ?? list.length;
+        _fromItem = (meta['from'] as num?)?.toInt() ?? 0;
+        _toItem = (meta['to'] as num?)?.toInt() ?? 0;
+        _maleCount = (meta['male_count'] as num?)?.toInt() ?? 0;
+        _femaleCount = (meta['female_count'] as num?)?.toInt() ?? 0;
+        _availableGenerations = List<String>.from(filters['generations'] as List? ?? []);
+        _availableIntakeYears = List<String>.from(filters['intake_years'] as List? ?? []);
+        _isPageLoading = false;
       });
+    } else {
+      setState(() => _isPageLoading = false);
     }
   }
 
@@ -343,7 +339,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                         child: EditableComboField(
                           controller: generationCtrl,
                           labelText: AppLanguage.tr('ជំនាន់ (Generation)', 'Generation'),
-                          hintText: 'ឧ. ជំនាន់ទី ១៦ (Gen 16)',
+                          hintText: 'ឧ. ជំនាន់ទី 16 (Gen 16)',
                           suggestions: genOptions,
                         ),
                       ),
@@ -357,9 +353,10 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                           keyboardType: TextInputType.number,
                           suggestions: intakeOptions,
                           onChanged: (val) {
-                            if (val.trim().length == 4 && int.tryParse(val.trim()) != null) {
+                            final cleanVal = ClassService.toArabicDigits(val).trim();
+                            if (cleanVal.length == 4 && int.tryParse(cleanVal) != null) {
                               setDlgState(() {
-                                selectedYearLevel = ClassService.suggestYearLevelFromIntake(val);
+                                selectedYearLevel = ClassService.suggestYearLevelFromIntake(cleanVal);
                               });
                             }
                           },
@@ -735,7 +732,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                         child: EditableComboField(
                           controller: generationCtrl,
                           labelText: AppLanguage.tr('ជំនាន់ (Generation)', 'Generation'),
-                          hintText: 'ឧ. ជំនាន់ទី ១៦ (Gen 16)',
+                          hintText: 'ឧ. ជំនាន់ទី 16 (Gen 16)',
                           suggestions: genOptions,
                         ),
                       ),
@@ -749,9 +746,10 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                           keyboardType: TextInputType.number,
                           suggestions: intakeOptions,
                           onChanged: (val) {
-                            if (val.trim().length == 4 && int.tryParse(val.trim()) != null) {
+                            final cleanVal = ClassService.toArabicDigits(val).trim();
+                            if (cleanVal.length == 4 && int.tryParse(cleanVal) != null) {
                               setDlgState(() {
-                                selectedYearLevel = ClassService.suggestYearLevelFromIntake(val);
+                                selectedYearLevel = ClassService.suggestYearLevelFromIntake(cleanVal);
                               });
                             }
                           },
@@ -902,7 +900,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
     List<String> duplicateWarnings = [];
     String? selectedFileName;
 
-    final batchGenCtrl = TextEditingController(text: 'ជំនាន់ទី ១៦ (Gen 16)');
+    final batchGenCtrl = TextEditingController(text: 'ជំនាន់ទី 16 (Gen 16)');
     final batchIntakeCtrl = TextEditingController(text: '2024');
     int batchYearLevel = 2;
     final batchDeptCtrl = TextEditingController(text: ClassService.presetDepartments.first);
@@ -951,11 +949,11 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
       }
 
       final existingCodes = _students
-          .map((s) => normKey((s['student_code'] ?? '').toString()))
+          .map((s) => normKey(ClassService.toArabicDigits((s['student_code'] ?? '').toString())))
           .where((v) => v.isNotEmpty)
           .toSet();
       final existingEmails = _students
-          .map((s) => normKey((s['email'] ?? '').toString()))
+          .map((s) => normKey(ClassService.toArabicDigits((s['email'] ?? '').toString())))
           .where((v) => v.isNotEmpty)
           .toSet();
       final existingNames = _students
@@ -971,7 +969,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
         final parts = allRows[i].map((p) => p.trim()).toList();
         if (parts.length < 2) continue;
 
-        final code = parts[0];
+        final code = ClassService.toArabicDigits(parts[0]).trim().toUpperCase();
         final name = parts[1];
         if (code.isEmpty || name.isEmpty) continue;
 
@@ -982,33 +980,41 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
         String dept = batchDeptCtrl.text.trim().isNotEmpty
             ? batchDeptCtrl.text.trim()
             : ClassService.presetDepartments.first;
-        String gen = batchGenCtrl.text.trim();
-        String intake = batchIntakeCtrl.text.trim();
+        String gen = ClassService.normalizeGeneration(batchGenCtrl.text);
+        String intake = ClassService.toArabicDigits(batchIntakeCtrl.text).trim();
         int yearLevel = batchYearLevel;
         String phone = '';
 
         if (parts.length >= 10) {
           latinName = parts.length > 2 ? parts[2] : '';
           gender = parts.length > 3 && parts[3].isNotEmpty ? parts[3] : 'ប្រុស';
-          dob = parts.length > 4 ? parts[4] : '';
-          email = parts.length > 5 ? parts[5] : '';
+          dob = parts.length > 4 ? ClassService.toArabicDigits(parts[4]).trim() : '';
+          email = parts.length > 5 ? ClassService.toArabicDigits(parts[5]).trim().toLowerCase() : '';
           dept = parts.length > 6 && parts[6].isNotEmpty
               ? parts[6]
               : (batchDeptCtrl.text.trim().isNotEmpty ? batchDeptCtrl.text.trim() : ClassService.presetDepartments.first);
-          if (parts.length > 7 && parts[7].isNotEmpty) gen = parts[7];
-          if (parts.length > 8 && parts[8].isNotEmpty) intake = parts[8];
-          if (parts.length > 9 && parts[9].isNotEmpty && int.tryParse(parts[9]) != null) {
-            yearLevel = int.parse(parts[9]);
+          if (parts.length > 7 && parts[7].isNotEmpty) {
+            gen = ClassService.normalizeGeneration(parts[7]);
           }
-          phone = parts.length > 10 ? parts[10] : '';
+          if (parts.length > 8 && parts[8].isNotEmpty) {
+            intake = ClassService.toArabicDigits(parts[8]).trim();
+          }
+          if (parts.length > 9 && parts[9].isNotEmpty) {
+            final ylClean = ClassService.toArabicDigits(parts[9]).trim();
+            final ylMatch = RegExp(r'(\d+)').firstMatch(ylClean);
+            if (ylMatch != null) {
+              yearLevel = int.parse(ylMatch.group(1)!);
+            }
+          }
+          phone = parts.length > 10 ? ClassService.toArabicDigits(parts[10]).trim() : '';
         } else {
           gender = parts.length > 2 && parts[2].isNotEmpty ? parts[2] : 'ប្រុស';
-          dob = parts.length > 3 ? parts[3] : '';
-          email = parts.length > 4 ? parts[4] : '';
+          dob = parts.length > 3 ? ClassService.toArabicDigits(parts[3]).trim() : '';
+          email = parts.length > 4 ? ClassService.toArabicDigits(parts[4]).trim().toLowerCase() : '';
           dept = parts.length > 5 && parts[5].isNotEmpty
               ? parts[5]
               : (batchDeptCtrl.text.trim().isNotEmpty ? batchDeptCtrl.text.trim() : ClassService.presetDepartments.first);
-          phone = parts.length > 6 ? parts[6] : '';
+          phone = parts.length > 6 ? ClassService.toArabicDigits(parts[6]).trim() : '';
           if (parts.length > 7) latinName = parts[7];
         }
 
@@ -1206,7 +1212,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                   child: EditableComboField(
                                     controller: batchGenCtrl,
                                     labelText: AppLanguage.tr('ជំនាន់រួម (Generation)', 'Batch Generation'),
-                                    hintText: 'ឧ. ជំនាន់ទី ១៦ (Gen 16)',
+                                    hintText: 'ឧ. ជំនាន់ទី 16 (Gen 16)',
                                     suggestions: genOptions,
                                     onChanged: (_) => parseCsv(csvTextCtrl.text, setDlgState),
                                   ),
@@ -1221,9 +1227,10 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                     keyboardType: TextInputType.number,
                                     suggestions: intakeOptions,
                                     onChanged: (val) {
-                                      if (val.trim().length == 4 && int.tryParse(val.trim()) != null) {
+                                      final cleanVal = ClassService.toArabicDigits(val).trim();
+                                      if (cleanVal.length == 4 && int.tryParse(cleanVal) != null) {
                                         setDlgState(() {
-                                          batchYearLevel = ClassService.suggestYearLevelFromIntake(val);
+                                          batchYearLevel = ClassService.suggestYearLevelFromIntake(cleanVal);
                                         });
                                       }
                                       parseCsv(csvTextCtrl.text, setDlgState);
@@ -1302,7 +1309,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                       label: Text(AppLanguage.tr('ចម្លង Header CSV', 'Copy CSV Header'), style: const TextStyle(fontSize: 12)),
                                       onPressed: () async {
                                         const headerTemplate = 'Student Code,Full Name,Latin Name,Gender,Date of Birth,Email,Department,Generation,Intake Year,Year Level,Phone\n'
-                                            'IT20-001,កាទិក វីរ៉ាច,KATHIK VIRAJ,ប្រុស,2005-06-06,kathik.viraj@scanin.app,ព័ត៌មានវិទ្យា (IT),ជំនាន់ទី ២០ (Gen 20),2023,4,012345001';
+                                            'IT20-001,កាទិក វីរ៉ាច,KATHIK VIRAJ,ប្រុស,2005-06-06,kathik.viraj@scanin.app,ព័ត៌មានវិទ្យា (IT),ជំនាន់ទី 20 (Gen 20),2023,4,012345001';
                                         await Clipboard.setData(const ClipboardData(text: headerTemplate));
                                         if (context.mounted) {
                                           ScaffoldMessenger.of(context).showSnackBar(
@@ -1379,7 +1386,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                         onChanged: (val) => parseCsv(val, setDlgState),
                         decoration: InputDecoration(
                           hintText: AppLanguage.tr(
-                            'បិទភ្ជាប់ (Paste) ទិន្នន័យ CSV ឬ Excel នៅទីនេះ...\nឧ. IT20-001,កាទិក វីរ៉ាច,KATHIK VIRAJ,ប្រុស,2005-06-06,kathik.viraj@scanin.app,ព័ត៌មានវិទ្យា (IT),ជំនាន់ទី ២០ (Gen 20),2023,4,012345001',
+                            'បិទភ្ជាប់ (Paste) ទិន្នន័យ CSV ឬ Excel នៅទីនេះ...\nឧ. IT20-001,កាទិក វីរ៉ាច,KATHIK VIRAJ,ប្រុស,2005-06-06,kathik.viraj@scanin.app,ព័ត៌មានវិទ្យា (IT),ជំនាន់ទី 20 (Gen 20),2023,4,012345001',
                             'Paste CSV or Excel rows here...\ne.g. IT20-001,កាទិក វីរ៉ាច,KATHIK VIRAJ,ប្រុស,2005-06-06,kathik.viraj@scanin.app,IT,Gen 20,2023,4,012345001',
                           ),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -1990,11 +1997,21 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                               AdminSearchField(
                                 controller: _searchCtrl,
                                 hintText: AppLanguage.tr('ស្វែងរកឈ្មោះ, កូដ, Email...', 'Search name, code, email...'),
-                                onChanged: (val) => setState(() => _searchQuery = val),
-                                onClear: () => setState(() {
-                                  _searchCtrl.clear();
-                                  _searchQuery = '';
-                                }),
+                                onChanged: (val) {
+                                  _searchQuery = val;
+                                  _searchDebounce?.cancel();
+                                  _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+                                    _loadStudents(page: 1);
+                                  });
+                                },
+                                onClear: () {
+                                  _searchDebounce?.cancel();
+                                  setState(() {
+                                    _searchCtrl.clear();
+                                    _searchQuery = '';
+                                  });
+                                  _loadStudents(page: 1);
+                                },
                               ),
                               SizedBox(
                                 width: 210,
@@ -2011,13 +2028,14 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                       value: null,
                                       child: Text(AppLanguage.tr('គ្រប់ជំនាន់ (All)', 'All Generations')),
                                     ),
-                                    ...ClassService.buildGenerationOptions(
-                                      _students.map((s) => (s['generation'] ?? '').toString()),
-                                    ).map(
+                                    ...ClassService.buildGenerationOptions(_availableGenerations).map(
                                       (g) => DropdownMenuItem<String?>(value: g, child: Text(g, overflow: TextOverflow.ellipsis)),
                                     ),
                                   ],
-                                  onChanged: (val) => setState(() => _filterGeneration = val),
+                                  onChanged: (val) {
+                                    setState(() => _filterGeneration = val);
+                                    _loadStudents(page: 1);
+                                  },
                                 ),
                               ),
                               SizedBox(
@@ -2035,13 +2053,14 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                       value: null,
                                       child: Text(AppLanguage.tr('គ្រប់ឆ្នាំ', 'All Years')),
                                     ),
-                                    ...ClassService.buildIntakeYearOptions(
-                                      _students.map((s) => (s['intake_year'] ?? '').toString()),
-                                    ).map(
+                                    ...ClassService.buildIntakeYearOptions(_availableIntakeYears).map(
                                       (y) => DropdownMenuItem<String?>(value: y, child: Text(y)),
                                     ),
                                   ],
-                                  onChanged: (val) => setState(() => _filterIntakeYear = val),
+                                  onChanged: (val) {
+                                    setState(() => _filterIntakeYear = val);
+                                    _loadStudents(page: 1);
+                                  },
                                 ),
                               ),
                               SizedBox(
@@ -2063,7 +2082,10 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                       (y) => DropdownMenuItem<int?>(value: y, child: Text(ClassService.yearLevelLabel(y))),
                                     ),
                                   ],
-                                  onChanged: (val) => setState(() => _filterYearLevel = val),
+                                  onChanged: (val) {
+                                    setState(() => _filterYearLevel = val);
+                                    _loadStudents(page: 1);
+                                  },
                                 ),
                               ),
                               SizedBox(
@@ -2081,11 +2103,14 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                       value: null,
                                       child: Text(AppLanguage.tr('គ្រប់ដេប៉ាតឺម៉ង់', 'All Departments')),
                                     ),
-                                    ...ClassService.presetDepartments.map(
+                                    ...ClassService.buildDepartmentOptions().map(
                                       (d) => DropdownMenuItem<String?>(value: d, child: Text(d, overflow: TextOverflow.ellipsis)),
                                     ),
                                   ],
-                                  onChanged: (val) => setState(() => _filterDepartment = val),
+                                  onChanged: (val) {
+                                    setState(() => _filterDepartment = val);
+                                    _loadStudents(page: 1);
+                                  },
                                 ),
                               ),
                               SizedBox(
@@ -2110,33 +2135,81 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                       ),
                                     ),
                                   ],
-                                  onChanged: (val) => setState(() => _filterStatus = val),
+                                  onChanged: (val) {
+                                    setState(() => _filterStatus = val);
+                                    _loadStudents(page: 1);
+                                  },
                                 ),
                               ),
                               if (_filterGeneration != null ||
                                   _filterIntakeYear != null ||
                                   _filterYearLevel != null ||
                                   _filterDepartment != null ||
-                                  _filterStatus != null)
+                                  _filterStatus != null ||
+                                  (_searchQuery != null && _searchQuery!.trim().isNotEmpty))
                                 TextButton.icon(
                                   icon: const Icon(Icons.clear_rounded, size: 16),
                                   label: Text(AppLanguage.tr('សម្អាត', 'Clear')),
                                   onPressed: () {
+                                    _searchDebounce?.cancel();
                                     setState(() {
+                                      _searchCtrl.clear();
+                                      _searchQuery = '';
                                       _filterGeneration = null;
                                       _filterIntakeYear = null;
                                       _filterYearLevel = null;
                                       _filterDepartment = null;
                                       _filterStatus = null;
                                     });
+                                    _loadStudents(page: 1);
                                   },
                                 ),
                             ],
                           ),
                         ),
                         const Divider(height: 1),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                          child: Wrap(
+                            spacing: 16,
+                            runSpacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                '${AppLanguage.tr('សរុប', 'Total')}: $_totalCount ${AppLanguage.tr('នាក់', '')}',
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textCol),
+                              ),
+                              Text(
+                                '${AppLanguage.tr('ប្រុស', 'Male')}: $_maleCount',
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF2563EB)),
+                              ),
+                              Text(
+                                '${AppLanguage.tr('ស្រី', 'Female')}: $_femaleCount',
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFEC4899)),
+                              ),
+                              TextButton.icon(
+                                onPressed: () => Navigator.pushNamed(context, AppRoutes.studentStats),
+                                icon: const Icon(Icons.pie_chart_outline_rounded, size: 16),
+                                label: Text(AppLanguage.tr('មើលក្រាហ្វលម្អិត', 'View Charts')),
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                              ),
+                              if (_isPageLoading)
+                                const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const Divider(height: 1),
 
-                        if (_filteredStudents.isEmpty)
+                        if (_students.isEmpty)
                           Padding(
                             padding: const EdgeInsets.all(40),
                             child: Center(
@@ -2197,7 +2270,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                             ),
                                           ),
                                         ],
-                                    rows: _filteredStudents.map((stu) {
+                                    rows: _students.map((stu) {
                                       final id = stu['id'];
                                       final code = stu['student_code'] ?? '-';
                                       final name = (stu['name'] ?? 'Student #$id').toString();
@@ -2367,6 +2440,79 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                             ),
                           );
                         },
+                      ),
+                      const Divider(height: 1),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(15)),
+                        ),
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 16,
+                          runSpacing: 8,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  AppLanguage.tr('បង្ហាញក្នុង ១ ទំព័រ៖', 'Rows per page:'),
+                                  style: TextStyle(fontSize: 13, color: subTextCol),
+                                ),
+                                const SizedBox(width: 8),
+                                DropdownButton<int>(
+                                  value: _perPage,
+                                  underline: const SizedBox.shrink(),
+                                  borderRadius: BorderRadius.circular(10),
+                                  items: const [10, 30, 50, 100]
+                                      .map((n) => DropdownMenuItem<int>(value: n, child: Text('$n')))
+                                      .toList(),
+                                  onChanged: _isPageLoading
+                                      ? null
+                                      : (val) {
+                                          if (val != null && val != _perPage) {
+                                            setState(() => _perPage = val);
+                                            _loadStudents(page: 1);
+                                          }
+                                        },
+                                ),
+                              ],
+                            ),
+                            Text(
+                              _totalCount == 0
+                                  ? '0–0 ${AppLanguage.tr('នៃ', 'of')} 0'
+                                  : '$_fromItem–$_toItem ${AppLanguage.tr('នៃ', 'of')} $_totalCount',
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: textCol),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  tooltip: AppLanguage.tr('ទំព័រដំបូង', 'First page'),
+                                  icon: const Icon(Icons.first_page_rounded),
+                                  onPressed: (_currentPage > 1 && !_isPageLoading) ? () => _loadStudents(page: 1) : null,
+                                ),
+                                IconButton(
+                                  tooltip: AppLanguage.tr('ទំព័រមុន', 'Previous page'),
+                                  icon: const Icon(Icons.chevron_left_rounded),
+                                  onPressed: (_currentPage > 1 && !_isPageLoading) ? () => _loadStudents(page: _currentPage - 1) : null,
+                                ),
+                                IconButton(
+                                  tooltip: AppLanguage.tr('ទំព័របន្ទាប់', 'Next page'),
+                                  icon: const Icon(Icons.chevron_right_rounded),
+                                  onPressed: (_currentPage < _lastPage && !_isPageLoading) ? () => _loadStudents(page: _currentPage + 1) : null,
+                                ),
+                                IconButton(
+                                  tooltip: AppLanguage.tr('ទំព័រចុងក្រោយ', 'Last page'),
+                                  icon: const Icon(Icons.last_page_rounded),
+                                  onPressed: (_currentPage < _lastPage && !_isPageLoading) ? () => _loadStudents(page: _lastPage) : null,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                       ],
                     ),

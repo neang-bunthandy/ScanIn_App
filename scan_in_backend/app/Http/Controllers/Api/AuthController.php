@@ -95,6 +95,7 @@ class AuthController extends Controller
                 'status' => $user->status ?? 'active',
                 'phone' => $user->phone,
                 'avatar_url' => $user->avatar_url,
+                'must_change_password' => (bool)($user->must_change_password ?? false),
                 'created_at' => $user->created_at?->toIso8601String(),
             ],
         ], 200);
@@ -121,6 +122,7 @@ class AuthController extends Controller
                 'status' => $user->status ?? 'active',
                 'phone' => $user->phone,
                 'avatar_url' => $user->avatar_url,
+                'must_change_password' => (bool)($user->must_change_password ?? false),
                 'created_at' => $user->created_at?->toIso8601String(),
             ],
         ], 200);
@@ -143,6 +145,7 @@ class AuthController extends Controller
         }
 
         $user->password = Hash::make($request->new_password);
+        $user->must_change_password = false;
         $user->save();
 
         return response()->json([

@@ -211,6 +211,28 @@ class AuthService {
 
       final Map<String, dynamic> data = jsonDecode(response.body);
       if (response.statusCode == 200 && data['status'] == true) {
+        final current = await getCurrentUser();
+        if (current != null && current.mustChangePassword) {
+          final updated = UserModel(
+            id: current.id,
+            name: current.name,
+            latinName: current.latinName,
+            email: current.email,
+            role: current.role,
+            studentCode: current.studentCode,
+            staffId: current.staffId,
+            department: current.department,
+            generation: current.generation,
+            intakeYear: current.intakeYear,
+            yearLevel: current.yearLevel,
+            status: current.status,
+            phone: current.phone,
+            avatarUrl: current.avatarUrl,
+            mustChangePassword: false,
+            createdAt: current.createdAt,
+          );
+          await updateCurrentUser(updated);
+        }
         return {
           'success': true,
           'message': data['message'] as String? ?? 'បានប្តូរពាក្យសម្ងាត់ដោយជោគជ័យ!',

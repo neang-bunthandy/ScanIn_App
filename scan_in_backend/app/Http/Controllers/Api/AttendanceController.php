@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\AttendanceAuditLog;
 use App\Models\CampusSetting;
 use App\Models\ClassModel;
+use App\Services\AbsenceWarningService;
 use App\Services\AutoAbsentService;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -26,6 +28,12 @@ class AttendanceController extends Controller
 
         $qrToken = trim($request->qr_token);
         $class = ClassModel::where('qr_token', $qrToken)->first();
+
+        if (!$class) {
+            $class = ClassModel::where('previous_qr_token', $qrToken)
+                ->where('qr_rotated_at', '>=', Carbon::now()->subSeconds(10))
+                ->first();
+        }
 
         if (!$class) {
             return response()->json([
@@ -364,6 +372,8 @@ class AttendanceController extends Controller
             ], 403);
         }
 
+        $oldStatus = $attendance->status;
+
         $attendance->status = $request->status;
         if ($request->has('note')) {
             $attendance->note = $request->note;
@@ -386,6 +396,22 @@ class AttendanceController extends Controller
         }
 
         $attendance->save();
+
+        if ($request->user() && $oldStatus !== $attendance->status) {
+            AttendanceAuditLog::create([
+                'attendance_id' => $attendance->id,
+                'class_id' => $attendance->class_id,
+                'student_id' => $attendance->user_id,
+                'changed_by' => $request->user()->id,
+                'old_status' => $oldStatus,
+                'new_status' => $attendance->status,
+                'note' => $attendance->note,
+            ]);
+        }
+
+        if ($attendance->status === 'absent' && $attendance->classModel) {
+            AbsenceWarningService::checkAndWarnForStudents([$attendance->user_id], $attendance->classModel);
+        }
 
         return response()->json([
             'status' => true,
@@ -437,10 +463,26 @@ class AttendanceController extends Controller
         $targetStatus = strtolower($request->status);
 
         if ($targetStatus === 'reset') {
-            Attendance::where('class_id', $class->id)
+            $existing = Attendance::where('class_id', $class->id)
                 ->where('user_id', $studentId)
                 ->where('date', $date)
-                ->delete();
+                ->first();
+
+            if ($existing) {
+                $oldStatus = $existing->status;
+                $existing->delete();
+                if ($user) {
+                    AttendanceAuditLog::create([
+                        'attendance_id' => null,
+                        'class_id' => $class->id,
+                        'student_id' => $studentId,
+                        'changed_by' => $user->id,
+                        'old_status' => $oldStatus,
+                        'new_status' => 'reset',
+                        'note' => 'កំណត់វត្តមានឡើងវិញ',
+                    ]);
+                }
+            }
 
             return response()->json([
                 'status' => true,
@@ -467,6 +509,12 @@ class AttendanceController extends Controller
 
         $scannedAt = in_array($targetStatus, ['absent', 'excused'], true) ? null : Carbon::now();
 
+        $existingBefore = Attendance::where('class_id', $class->id)
+            ->where('user_id', $studentId)
+            ->where('date', $date)
+            ->first();
+        $oldStatus = $existingBefore ? $existingBefore->status : null;
+
         $attendance = Attendance::updateOrCreate(
             [
                 'class_id' => $class->id,
@@ -479,6 +527,22 @@ class AttendanceController extends Controller
                 'note' => $note,
             ]
         );
+
+        if ($user && $oldStatus !== $targetStatus) {
+            AttendanceAuditLog::create([
+                'attendance_id' => $attendance->id,
+                'class_id' => $class->id,
+                'student_id' => $studentId,
+                'changed_by' => $user->id,
+                'old_status' => $oldStatus,
+                'new_status' => $targetStatus,
+                'note' => $note,
+            ]);
+        }
+
+        if ($targetStatus === 'absent') {
+            AbsenceWarningService::checkAndWarnForStudents([(int)$studentId], $class);
+        }
 
         return response()->json([
             'status' => true,

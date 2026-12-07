@@ -151,12 +151,14 @@ class ClassController extends Controller
             ], 403);
         }
 
+        $this->normalizeClassRequest($request);
+
         $request->validate([
             'subject_name' => 'required|string|max:255',
             'subject_code' => 'required|string|max:50',
             'department' => 'nullable|string|max:255',
             'generation' => 'nullable|string|max:255',
-            'year_level' => 'nullable|integer|min:1|max:6',
+            'year_level' => 'nullable|integer|min:1|max:5',
             'lecturer_id' => 'nullable|exists:users,id',
             'room' => 'nullable|string|max:100',
             'day_of_week' => 'nullable|string|max:50',
@@ -185,7 +187,7 @@ class ClassController extends Controller
             'subject_name' => $request->subject_name,
             'subject_code' => $code,
             'department' => $department,
-            'generation' => $request->filled('generation') ? trim($request->generation) : null,
+            'generation' => $request->filled('generation') ? ClassModel::normalizeGeneration($request->generation) : null,
             'year_level' => $request->filled('year_level') ? (int)$request->year_level : null,
             'room' => $request->room,
             'day_of_week' => $request->day_of_week,
@@ -286,7 +288,12 @@ class ClassController extends Controller
         $class->is_qr_active = $request->is_qr_active;
 
         if ($request->filled('qr_token')) {
-            $class->qr_token = $request->qr_token;
+            $newToken = trim((string)$request->qr_token);
+            if (!empty($class->qr_token) && $class->qr_token !== $newToken) {
+                $class->previous_qr_token = $class->qr_token;
+                $class->qr_rotated_at = \Carbon\Carbon::now();
+            }
+            $class->qr_token = $newToken;
         }
 
         $class->save();
@@ -316,12 +323,14 @@ class ClassController extends Controller
             ], 404);
         }
 
+        $this->normalizeClassRequest($request);
+
         $request->validate([
             'subject_name' => 'sometimes|required|string|max:255',
             'subject_code' => 'sometimes|required|string|max:50',
             'department' => 'nullable|string|max:255',
             'generation' => 'nullable|string|max:255',
-            'year_level' => 'nullable|integer|min:1|max:6',
+            'year_level' => 'nullable|integer|min:1|max:5',
             'lecturer_id' => 'nullable|exists:users,id',
             'room' => 'nullable|string|max:100',
             'day_of_week' => 'nullable|string|max:50',
@@ -338,7 +347,7 @@ class ClassController extends Controller
         if ($request->filled('subject_name')) $class->subject_name = $request->subject_name;
         if ($request->filled('subject_code')) $class->subject_code = strtoupper(trim($request->subject_code));
         if ($request->has('department')) $class->department = $request->filled('department') ? trim($request->department) : null;
-        if ($request->has('generation')) $class->generation = $request->filled('generation') ? trim($request->generation) : null;
+        if ($request->has('generation')) $class->generation = $request->filled('generation') ? ClassModel::normalizeGeneration($request->generation) : null;
         if ($request->has('year_level')) $class->year_level = $request->filled('year_level') ? (int)$request->year_level : null;
         if ($request->has('lecturer_id') && $request->lecturer_id) $class->user_id = $request->lecturer_id;
         if ($request->has('room')) $class->room = $request->room;
@@ -485,5 +494,34 @@ class ClassController extends Controller
             'message' => 'ទាញយកបញ្ជីឈ្មោះសិស្សក្នុងថ្នាក់បានជោគជ័យ',
             'data' => $students,
         ], 200);
+    }
+
+    private function normalizeClassRequest(Request $request): void
+    {
+        $updates = [];
+
+        $textFields = ['subject_code', 'generation', 'room', 'time', 'class_date', 'semester', 'academic_year'];
+        foreach ($textFields as $field) {
+            if ($request->has($field) && $request->input($field) !== null) {
+                $clean = trim((string) ClassModel::toArabicDigits((string) $request->input($field)));
+                $updates[$field] = $clean !== '' ? $clean : null;
+            }
+        }
+
+        $intFields = ['year_level', 'student_count', 'completed_sessions', 'total_sessions'];
+        foreach ($intFields as $field) {
+            if ($request->has($field) && $request->input($field) !== null && $request->input($field) !== '') {
+                $numStr = trim((string) ClassModel::toArabicDigits((string) $request->input($field)));
+                if (is_numeric($numStr)) {
+                    $updates[$field] = (int) $numStr;
+                } elseif (preg_match('/(\d+)/', $numStr, $matches)) {
+                    $updates[$field] = (int) $matches[1];
+                }
+            }
+        }
+
+        if (!empty($updates)) {
+            $request->merge($updates);
+        }
     }
 }

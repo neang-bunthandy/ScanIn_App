@@ -31,12 +31,15 @@ class ClassModel extends Model
         'description',
         'is_qr_active',
         'qr_token',
+        'previous_qr_token',
+        'qr_rotated_at',
         'auto_absent_synced_at',
     ];
 
     protected $casts = [
         'is_qr_active' => 'boolean',
         'class_date' => 'date:Y-m-d',
+        'qr_rotated_at' => 'datetime',
         'auto_absent_synced_at' => 'datetime',
         'student_count' => 'integer',
         'completed_sessions' => 'integer',
@@ -46,6 +49,58 @@ class ClassModel extends Model
     public function lecturer()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (ClassModel $classModel) {
+            if ($classModel->subject_code !== null) {
+                $classModel->subject_code = strtoupper(trim((string) self::toArabicDigits((string) $classModel->subject_code)));
+            }
+            if ($classModel->generation !== null) {
+                $classModel->generation = self::normalizeGeneration((string) $classModel->generation);
+            }
+            if ($classModel->room !== null) {
+                $classModel->room = self::toArabicDigits(trim((string) $classModel->room));
+            }
+            if ($classModel->time !== null) {
+                $classModel->time = self::toArabicDigits(trim((string) $classModel->time));
+            }
+            if ($classModel->semester !== null) {
+                $classModel->semester = self::toArabicDigits(trim((string) $classModel->semester));
+            }
+            if ($classModel->academic_year !== null) {
+                $classModel->academic_year = self::toArabicDigits(trim((string) $classModel->academic_year));
+            }
+            if ($classModel->year_level !== null && !is_int($classModel->year_level)) {
+                $yearStr = (string) self::toArabicDigits((string) $classModel->year_level);
+                if (preg_match('/(\d+)/', $yearStr, $matches)) {
+                    $classModel->year_level = (int) $matches[1];
+                }
+            }
+        });
+    }
+
+    public static function toArabicDigits(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $khmer = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+        $arabic = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        return str_replace($khmer, $arabic, $value);
+    }
+
+    public static function normalizeGeneration(?string $gen): ?string
+    {
+        if ($gen === null) {
+            return null;
+        }
+        $clean = trim($gen);
+        if ($clean === '') {
+            return null;
+        }
+        return self::toArabicDigits($clean);
     }
 
     public static function extractGenNumber(?string $gen): ?int

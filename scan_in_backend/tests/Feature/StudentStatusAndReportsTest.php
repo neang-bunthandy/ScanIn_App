@@ -72,6 +72,19 @@ class StudentStatusAndReportsTest extends TestCase
         $this->assertEquals('2022', $yearRow['intake_year']);
         $this->assertEquals(2, $yearRow['departments'][$deptIt]);
         $this->assertEquals(1, $yearRow['departments'][$deptCs]);
+
+        $rangeRes = $this->actingAs($admin)->getJson('/api/admin/reports/student-stats?from_year=2022&to_year=2023&department=' . urlencode($deptIt))
+            ->assertStatus(200)
+            ->json('data');
+        $this->assertEquals(2, $rangeRes['summary']['total_students']);
+        $this->assertCount(1, $rangeRes['by_intake_year']);
+
+        // Default 5 years per page pagination check
+        $pagedRes = $this->actingAs($admin)->getJson('/api/admin/reports/student-stats?year_page=1&years_per_page=5')
+            ->assertStatus(200)
+            ->json('data');
+        $this->assertLessThanOrEqual(5, count($pagedRes['by_intake_year']));
+        $this->assertEquals(5, $pagedRes['year_pagination']['years_per_page']);
     }
 
     public function test_graduated_and_inactive_students_are_blocked_from_active_classes_but_kept_in_reports(): void

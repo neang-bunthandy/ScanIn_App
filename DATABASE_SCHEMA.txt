@@ -2,7 +2,7 @@
 SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
 ====================================================================
 
-1. CORE BUSINESS TABLES (6 TABLES)
+1. CORE BUSINESS TABLES (9 TABLES)
 --------------------------------------------------------------------
 
 [1] users
@@ -27,8 +27,9 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - phone             (varchar, nullable)
       - avatar_url        (varchar, nullable)
       - device_id         (varchar, nullable)    -- Bound device ID for Face ID / QR
-      - fcm_token         (varchar, nullable)    -- Firebase Cloud Messaging token (Push)
-      - remember_token    (varchar, nullable)
+      - fcm_token            (varchar, nullable)    -- Firebase Cloud Messaging token (Push)
+      - must_change_password (tinyint)              -- 1 = force password change on first login
+      - remember_token       (varchar, nullable)
       - created_at        (timestamp, nullable)
       - updated_at        (timestamp, nullable)
 
@@ -54,6 +55,8 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - description        (text, nullable)
       - is_qr_active          (tinyint)            -- 1 = active, 0 = inactive
       - qr_token              (varchar, nullable)
+      - previous_qr_token     (varchar, nullable)  -- 10s grace-window token after rotation
+      - qr_rotated_at         (timestamp, nullable)
       - auto_absent_synced_at (timestamp, nullable) -- One-time auto-absent sync marker
       - created_at         (timestamp, nullable)
       - updated_at         (timestamp, nullable)
@@ -100,6 +103,7 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - target_year_level (tinyint, nullable)
       - target_class_id   (bigint, FK -> classes.id, nullable)
       - target_generation (varchar, nullable)
+      - target_user_id    (bigint, FK -> users.id, nullable) -- Personal warning target
       - sent_count        (int)                          -- Number of FCM pushes delivered
       - created_at        (timestamp, nullable)
       - updated_at        (timestamp, nullable)
@@ -113,6 +117,48 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - read_at         (timestamp, nullable)
       - created_at      (timestamp, nullable)
       - updated_at      (timestamp, nullable)
+
+[7] leave_requests
+    Description: Stores student in-app leave requests, optional attachments, and approvals.
+    Columns:
+      - id             (bigint, PK, auto_increment)
+      - user_id        (bigint, FK -> users.id)
+      - class_id       (bigint, FK -> classes.id)
+      - leave_date     (date)
+      - reason         (text)
+      - attachment_url (varchar, nullable)
+      - status         (enum)                  -- 'pending' | 'approved' | 'rejected'
+      - reviewed_by    (bigint, FK -> users.id, nullable)
+      - review_note    (varchar, nullable)
+      - reviewed_at    (timestamp, nullable)
+      - created_at     (timestamp, nullable)
+      - updated_at     (timestamp, nullable)
+
+[8] attendance_audit_logs
+    Description: Tracks manual attendance status changes and leave approvals for accountability.
+    Columns:
+      - id            (bigint, PK, auto_increment)
+      - attendance_id (bigint, FK -> attendances.id, nullable)
+      - class_id      (bigint, FK -> classes.id)
+      - student_id    (bigint, FK -> users.id)
+      - changed_by    (bigint, FK -> users.id)
+      - old_status    (varchar, nullable)
+      - new_status    (varchar)
+      - note          (varchar, nullable)
+      - created_at    (timestamp, nullable)
+      - updated_at    (timestamp, nullable)
+
+[9] absence_warnings
+    Description: Prevents duplicate warnings once a student reaches >= 5 absences per subject.
+    Columns:
+      - id           (bigint, PK, auto_increment)
+      - user_id      (bigint, FK -> users.id)
+      - subject_key  (varchar)                 -- Normalized subject_code or subject_name
+      - subject_name (varchar)
+      - absent_count (int)
+      - warned_at    (timestamp)
+      - created_at   (timestamp, nullable)
+      - updated_at   (timestamp, nullable)
 
 
 2. AUTHENTICATION & LARAVEL SYSTEM TABLES

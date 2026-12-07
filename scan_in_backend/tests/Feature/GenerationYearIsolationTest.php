@@ -21,7 +21,7 @@ class GenerationYearIsolationTest extends TestCase
             'password' => Hash::make('secret123'),
         ]);
 
-        $dept = 'ព័ត៌មានវិទ្យា (IT)';
+        $dept = 'YearIsoDept-' . uniqid();
 
         $year2Student = User::factory()->create([
             'role' => 'student',
@@ -186,5 +186,131 @@ class GenerationYearIsolationTest extends TestCase
 
         $this->assertEquals(3, $stuGen16->fresh()->year_level);
         $this->assertEquals(2, $stuGen15->fresh()->year_level);
+    }
+
+    public function test_create_update_and_import_students_convert_khmer_digits_to_arabic(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $lecturer = User::factory()->create(['role' => 'lecturer']);
+
+        // 1. Create student with Khmer digits in every numeric/code/date field
+        $createRes = $this->actingAs($admin)->postJson('/api/students', [
+            'name' => 'សិស្ស តេស្តលេខខ្មែរ',
+            'latin_name' => 'KHMER DIGIT TEST',
+            'email' => 'khmer.digit.test១@scanin.app',
+            'password' => 'password123',
+            'student_code' => 'IT២០-៩៩១',
+            'gender' => 'ប្រុស',
+            'date_of_birth' => '២០០៥-០៦-០៦',
+            'department' => 'ព័ត៌មានវិទ្យា (IT)',
+            'generation' => 'ជំនាន់ទី ២០ (Gen ២០)',
+            'intake_year' => '២០២៣',
+            'year_level' => '៤',
+            'phone' => '០១២៣៤៥៦៧៨',
+        ])->assertStatus(201)->json('data');
+
+        $this->assertEquals('IT20-991', $createRes['student_code']);
+        $this->assertEquals('khmer.digit.test1@scanin.app', $createRes['email']);
+        $this->assertEquals('2005-06-06', $createRes['date_of_birth']);
+        $this->assertEquals('ជំនាន់ទី 20 (Gen 20)', $createRes['generation']);
+        $this->assertEquals('2023', $createRes['intake_year']);
+        $this->assertEquals(4, $createRes['year_level']);
+        $this->assertEquals('012345678', $createRes['phone']);
+
+        // 2. Update student with Khmer digits
+        $studentId = $createRes['id'];
+        $updateRes = $this->actingAs($admin)->putJson("/api/students/{$studentId}", [
+            'student_code' => 'IT២០-៩៩២',
+            'generation' => 'ជំនាន់ទី ២១ (Gen ២១)',
+            'intake_year' => '២០២៤',
+            'year_level' => 'ឆ្នាំទី ៣',
+            'date_of_birth' => '២០០៦-០៧-១៥',
+            'phone' => '០៩៨៧៦៥៤៣២',
+        ])->assertStatus(200)->json('data');
+
+        $this->assertEquals('IT20-992', $updateRes['student_code']);
+        $this->assertEquals('ជំនាន់ទី 21 (Gen 21)', $updateRes['generation']);
+        $this->assertEquals('2024', $updateRes['intake_year']);
+        $this->assertEquals(3, $updateRes['year_level']);
+        $this->assertEquals('2006-07-15', $updateRes['date_of_birth']);
+        $this->assertEquals('098765432', $updateRes['phone']);
+
+        // 3. Import students: duplicate code in Khmer digits should be skipped, new row should convert to Arabic
+        $importRes = $this->actingAs($admin)->postJson('/api/students/import', [
+            'students' => [
+                [
+                    'student_code' => 'IT២០-៩៩២',
+                    'name' => 'សិស្ស ស្ទួនកូដ',
+                    'generation' => 'ជំនាន់ទី ២១ (Gen ២១)',
+                ],
+                [
+                    'student_code' => 'IT២០-៩៩៣',
+                    'name' => 'សិស្ស Import លេខខ្មែរ',
+                    'latin_name' => 'IMPORT KHMER',
+                    'gender' => 'ស្រី',
+                    'date_of_birth' => '២០០៥-១២-២៥',
+                    'department' => 'IT',
+                    'generation' => 'ជំនាន់ទី ២០ (Gen ២០)',
+                    'intake_year' => '២០២៣',
+                    'year_level' => 'ឆ្នាំទី ៤',
+                    'phone' => '០១១២២៣៣៤៤',
+                ],
+            ],
+        ])->assertStatus(200)->json();
+
+        $this->assertEquals(1, $importRes['imported_count']);
+        $this->assertEquals(1, $importRes['skipped_count']);
+
+        $importedStudent = User::where('student_code', 'IT20-993')->first();
+        $this->assertNotNull($importedStudent);
+        $this->assertEquals('2005-12-25', $importedStudent->date_of_birth);
+        $this->assertEquals('ជំនាន់ទី 20 (Gen 20)', $importedStudent->generation);
+        $this->assertEquals('2023', $importedStudent->intake_year);
+        $this->assertEquals(4, $importedStudent->year_level);
+        $this->assertEquals('011223344', $importedStudent->phone);
+
+        // 4. Create class with Khmer digits
+        $classRes = $this->actingAs($admin)->postJson('/api/classes', [
+            'subject_name' => 'កម្មវិធីទូរស័ព្ទ',
+            'subject_code' => 'CS៤០១',
+            'lecturer_id' => $lecturer->id,
+            'department' => 'ព័ត៌មានវិទ្យា (IT)',
+            'generation' => 'ជំនាន់ទី ២០ (Gen ២០)',
+            'year_level' => '៤',
+            'room' => 'បន្ទប់ ២០៤',
+            'time' => '០៧:០០ - ០៨:៣០',
+            'semester' => '២',
+            'academic_year' => '២០២៥-២០២៦',
+        ])->assertStatus(201)->json('data');
+
+        $this->assertEquals('CS401', $classRes['subject_code']);
+        $this->assertEquals('ជំនាន់ទី 20 (Gen 20)', $classRes['generation']);
+        $this->assertEquals(4, $classRes['year_level']);
+        $this->assertEquals('បន្ទប់ 204', $classRes['room']);
+        $this->assertEquals('07:00 - 08:30', $classRes['time']);
+        $this->assertEquals('2', $classRes['semester']);
+        $this->assertEquals('2025-2026', $classRes['academic_year']);
+
+        // 5. Server-side pagination & search (30 per page default, plus Khmer-digit search)
+        $pageRes = $this->actingAs($admin)->getJson('/api/students?paginate=1&per_page=30&page=1')
+            ->assertStatus(200)
+            ->json();
+        $this->assertLessThanOrEqual(30, count($pageRes['data']));
+        $this->assertEquals(30, $pageRes['meta']['per_page']);
+        $this->assertGreaterThanOrEqual(2, $pageRes['meta']['total']);
+
+        $searchRes = $this->actingAs($admin)->getJson('/api/students?paginate=1&per_page=30&search=' . urlencode('IT២០-៩៩៣'))
+            ->assertStatus(200)
+            ->json();
+        $this->assertEquals(1, $searchRes['meta']['total']);
+        $this->assertEquals('IT20-993', $searchRes['data'][0]['student_code']);
+
+        // 6. Lecturers pagination & search (30 per page default)
+        $lecPageRes = $this->actingAs($admin)->getJson('/api/lecturers?paginate=1&per_page=30&page=1')
+            ->assertStatus(200)
+            ->json();
+        $this->assertLessThanOrEqual(30, count($lecPageRes['data']));
+        $this->assertEquals(30, $lecPageRes['meta']['per_page']);
+        $this->assertGreaterThanOrEqual(1, $lecPageRes['meta']['total']);
     }
 }

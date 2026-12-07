@@ -5,6 +5,7 @@ import 'core/app_colors.dart';
 import 'models/user_model.dart';
 import 'services/auth_service.dart';
 import 'screens/login_screen.dart';
+import 'screens/force_change_password_screen.dart';
 import 'screens/student/student_home_screen.dart';
 import 'screens/lecturer/lecturer_home_screen.dart';
 import 'core/app_theme.dart';
@@ -91,6 +92,9 @@ class _AuthWrapperState extends State<AuthWrapper> {
     }
 
     if (_user != null) {
+      if (_user!.mustChangePassword) {
+        return ForceChangePasswordScreen(user: _user!);
+      }
       if (_user!.isStudent) {
         return StudentHomeScreen(user: _user);
       } else {
