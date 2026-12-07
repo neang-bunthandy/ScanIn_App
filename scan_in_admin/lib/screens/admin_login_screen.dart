@@ -354,7 +354,10 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: () {
-                    downloadUrlFile('/downloads/scanin.apk', filename: 'ScanIn.apk');
+                    downloadUrlFile(
+                      'https://github.com/neang-bunthandy/ScanIn_App/releases/latest/download/ScanIn.apk',
+                      filename: 'ScanIn.apk',
+                    );
                   },
                   icon: const Icon(Icons.android_rounded, size: 18, color: Color(0xFF16A34A)),
                   label: Text(
