@@ -86,6 +86,21 @@ class FcmService
 
     private static function loadCredentials(): ?array
     {
+        $rawEnv = env('FIREBASE_CREDENTIALS_JSON');
+        if (is_string($rawEnv) && trim($rawEnv) !== '') {
+            $trimmed = trim($rawEnv);
+            $decoded = json_decode($trimmed, true);
+            if (!is_array($decoded)) {
+                $b64 = base64_decode($trimmed, true);
+                if (is_string($b64)) {
+                    $decoded = json_decode($b64, true);
+                }
+            }
+            if (is_array($decoded) && !empty($decoded['project_id']) && !empty($decoded['client_email']) && !empty($decoded['private_key'])) {
+                return $decoded;
+            }
+        }
+
         $path = storage_path('app/firebase_credentials.json');
         if (!is_file($path)) {
             return null;
