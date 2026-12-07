@@ -612,7 +612,9 @@
       - **Web Admin (`scan_in_admin`)៖** បន្ថែម `វេនសិក្សា` ក្នុង `ClassService`, `AdminStudentsScreen` (Filter, Form, Excel template & Import default), `AdminClassesScreen` (Dropdown + auto-suggest `total_sessions`), និង Reports/Stats។
       - **Mobile App (`scan_in_app`)៖** បង្ហាញ Badge `វេនសិក្សា` លើ Card ថ្នាក់រៀន (សិស្ស/គ្រូ) + Form ថ្នាក់របស់គ្រូ។
       - **Verify & Deploy៖** `php artisan test`, `flutter analyze`, Push Git (Railway auto-migrate), Rebuild & Deploy Web Admin (`firebase deploy --only hosting`)។
-    - **ចំណាំបន្ថែម៖** ថ្ងៃនេះបានជួសជុលបញ្ហា Excel `.xlsx` Import (`Null check operator used on a null value` ក្នុង `decodeExcelBytesSafely`) និង Batch Import 50 នាក់/ម្ដង រួចរាល់ក្នុង Git (`1bfa119`) — កុំភ្លេច Rebuild & Deploy Web Admin ពេលបើកម៉ាស៊ីនវិញ។
+    - **ចំណាំបន្ថែម & FFCF Audit បិទវគ្គ (យប់ 07 ធ្នូ 2026)៖**
+      - ជួសជុលបញ្ហា Excel `.xlsx` Import (`Null check operator used on a null value` ក្នុង `decodeExcelBytesSafely`) និង Batch Import 50 នាក់/ម្ដង រួចរាល់ — កុំភ្លេច Rebuild & Deploy Web Admin ពេលបើកម៉ាស៊ីនវិញ។
+      - អនុវត្ត FFCF Audit៖ លុបថតចាស់ `scan_in/build_corrupt`, ប្ដូរ Dart null-aware map elements (`'k': ?v`) ទាំង ១០ កន្លែងក្នុង `scan_in_admin/lib/services/class_service.dart` ទៅជា `if (v != null)` ធម្មតាតាម `CLEANUP_RULE.md`, អាប់ដេត `README.md`, និងផ្ទៀងផ្ទាត់ `flutter analyze --no-pub` ទាំង `scan_in_admin` & `scan_in` (**No issues found!**)។
 
 
 

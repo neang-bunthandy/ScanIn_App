@@ -177,8 +177,10 @@ flutter run
 
 ## 📚 ឯកសារយោងបន្ថែម (Documentation)
 
-* 📘 **[NOTEBOOK.md](file:///C:/Flutter_Project/Scan_In_App/NOTEBOOK.md)** ៖ កំណត់ត្រាការងារលម្អិតគ្រប់ដំណាក់កាល (Tasks 1–25) និង FFC Audit History។
+* 📘 **[NOTEBOOK.md](file:///C:/Flutter_Project/Scan_In_App/NOTEBOOK.md)** ៖ កំណត់ត្រាការងារលម្អិតគ្រប់ដំណាក់កាល និង FFCF Audit History។
 * 📄 **[APP_OVERVIEW.txt](file:///C:/Flutter_Project/Scan_In_App/APP_OVERVIEW.txt)** ៖ ទិដ្ឋភាពទូទៅនៃប្រព័ន្ធ គោលបំណងចម្បង ការបែងចែកសិទ្ធិតាម Role និងបញ្ជី Endpoints ទាំងអស់។
-* 🗄️ **[DATABASE_SCHEMA.txt](file:///C:/Flutter_Project/Scan_In_App/DATABASE_SCHEMA.txt)** ៖ រចនាសម្ព័ន្ធតារាង Database ទាំងអស់ (`users`, `classes`, `attendances`, `campus_settings`, `announcements`, `announcement_reads`)។
+* 🗄️ **[DATABASE_SCHEMA.txt](file:///C:/Flutter_Project/Scan_In_App/DATABASE_SCHEMA.txt)** ៖ រចនាសម្ព័ន្ធតារាង Database ទាំង ៩ (`users`, `classes`, `attendances`, `campus_settings`, `announcements`, `announcement_reads`, `leave_requests`, `attendance_audit_logs`, `absence_warnings`)។
+* ☁️ **[DEPLOYMENT_GUIDE.md](file:///C:/Flutter_Project/Scan_In_App/DEPLOYMENT_GUIDE.md)** ៖ មគ្គុទ្ទេសក៍ Deploy ឡើង Cloud (Railway + Firebase Hosting + Master Admin CLI)។
+* 🛡️ **[PRODUCTION_CHECKLIST.md](file:///C:/Flutter_Project/Scan_In_App/PRODUCTION_CHECKLIST.md)** ៖ បញ្ជីត្រួតពិនិត្យសុវត្ថិភាព Backup និងផលិតកម្មពិតប្រាកដ។
 * 🏫 **[JUNIOR_HIGH_SCHOOL_PLAN.txt](file:///C:/Flutter_Project/Scan_In_App/JUNIOR_HIGH_SCHOOL_PLAN.txt)** ៖ ផែនការគំនិតដាច់ដោយឡែកសម្រាប់ការបម្លែងទៅប្រព័ន្ធកម្រិតអនុវិទ្យាល័យ។
-* 🧹 **[CLEANUP_RULE.md](file:///C:/Flutter_Project/Scan_In_App/CLEANUP_RULE.md)** ៖ ច្បាប់ត្រួតពិនិត្យ FFC, សម្អាតកូដ/ទិន្នន័យតេស្ត, អាប់ដេតឯកសារ និង Push ឡើង GitHub។
+* 🧹 **[CLEANUP_RULE.md](file:///C:/Flutter_Project/Scan_In_App/CLEANUP_RULE.md)** ៖ ច្បាប់ត្រួតពិនិត្យ FFCF, សម្អាតកូដ/ទិន្នន័យតេស្ត, អាប់ដេតឯកសារ និង Push ឡើង GitHub។

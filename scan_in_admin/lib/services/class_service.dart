@@ -591,7 +591,7 @@ class ClassService {
   }) async {
     try {
       final token = await AuthService.getToken();
-      final body = {
+      final body = <String, dynamic>{
         'name': name.trim(),
         'latin_name': latinName?.trim() ?? '',
         'email': toArabicDigits(email).trim().toLowerCase(),
@@ -602,10 +602,12 @@ class ClassService {
         'department': department ?? '',
         'generation': normalizeGeneration(generation),
         'intake_year': toArabicDigits(intakeYear).trim(),
-        'year_level': ?yearLevel,
         'status': status ?? 'active',
         'phone': toArabicDigits(phone).trim(),
       };
+      if (yearLevel != null) {
+        body['year_level'] = yearLevel;
+      }
 
       final response = await http.post(
         Uri.parse(ApiConfig.studentsUrl),
@@ -657,10 +659,14 @@ class ClassService {
         'department': department ?? '',
         'generation': normalizeGeneration(generation),
         'intake_year': toArabicDigits(intakeYear).trim(),
-        'year_level': ?yearLevel,
-        'status': ?status,
         'phone': toArabicDigits(phone).trim(),
       };
+      if (yearLevel != null) {
+        body['year_level'] = yearLevel;
+      }
+      if (status != null) {
+        body['status'] = status;
+      }
       if (password != null && password.isNotEmpty) {
         body['password'] = password;
       }
@@ -720,9 +726,10 @@ class ClassService {
       String lastMessage = 'Import ជោគជ័យ';
 
       for (int start = 0; start < normalizedList.length; start += batchSize) {
-        final int end = (start + batchSize < normalizedList.length)
-            ? start + batchSize
-            : normalizedList.length;
+        int end = start + batchSize;
+        if (end > normalizedList.length) {
+          end = normalizedList.length;
+        }
         final batch = normalizedList.sublist(start, end);
 
         final response = await http.post(
@@ -816,12 +823,19 @@ class ClassService {
   }) async {
     try {
       final token = await AuthService.getToken();
-      final body = <String, dynamic>{
-        if (generation != null && generation.isNotEmpty) 'generation': normalizeGeneration(generation),
-        if (intakeYear != null && intakeYear.isNotEmpty) 'intake_year': toArabicDigits(intakeYear).trim(),
-        if (department != null && department.isNotEmpty) 'department': department,
-        'from_year_level': ?fromYearLevel,
-      };
+      final body = <String, dynamic>{};
+      if (generation != null && generation.isNotEmpty) {
+        body['generation'] = normalizeGeneration(generation);
+      }
+      if (intakeYear != null && intakeYear.isNotEmpty) {
+        body['intake_year'] = toArabicDigits(intakeYear).trim();
+      }
+      if (department != null && department.isNotEmpty) {
+        body['department'] = department;
+      }
+      if (fromYearLevel != null) {
+        body['from_year_level'] = fromYearLevel;
+      }
       final response = await http.post(
         Uri.parse(ApiConfig.promoteStudentsUrl),
         headers: {
@@ -858,11 +872,19 @@ class ClassService {
       final token = await AuthService.getToken();
       final body = <String, dynamic>{
         'status': status,
-        if (generation != null && generation.isNotEmpty) 'generation': normalizeGeneration(generation),
-        if (intakeYear != null && intakeYear.isNotEmpty) 'intake_year': toArabicDigits(intakeYear).trim(),
-        if (department != null && department.isNotEmpty) 'department': department,
-        'year_level': ?yearLevel,
       };
+      if (generation != null && generation.isNotEmpty) {
+        body['generation'] = normalizeGeneration(generation);
+      }
+      if (intakeYear != null && intakeYear.isNotEmpty) {
+        body['intake_year'] = toArabicDigits(intakeYear).trim();
+      }
+      if (department != null && department.isNotEmpty) {
+        body['department'] = department;
+      }
+      if (yearLevel != null) {
+        body['year_level'] = yearLevel;
+      }
       final response = await http.post(
         Uri.parse(ApiConfig.bulkStudentStatusUrl),
         headers: {
@@ -952,21 +974,27 @@ class ClassService {
   }) async {
     try {
       final token = await AuthService.getToken();
-      final body = {
+      final body = <String, dynamic>{
         'subject_name': subjectName,
         'subject_code': toArabicDigits(subjectCode).trim().toUpperCase(),
         'department': department ?? '',
         'generation': normalizeGeneration(generation),
-        'year_level': ?yearLevel,
         'lecturer_id': lecturerId,
         'academic_year': toArabicDigits(academicYear).trim(),
         'semester': toArabicDigits(semester).trim(),
         'room': toArabicDigits(room).trim(),
         'day_of_week': dayOfWeek ?? '',
         'time': toArabicDigits(time).trim(),
-        if (classDate != null) 'class_date': toArabicDigits(classDate).trim(),
-        'total_sessions': ?totalSessions,
       };
+      if (yearLevel != null) {
+        body['year_level'] = yearLevel;
+      }
+      if (classDate != null) {
+        body['class_date'] = toArabicDigits(classDate).trim();
+      }
+      if (totalSessions != null) {
+        body['total_sessions'] = totalSessions;
+      }
 
       final response = await http.post(
         Uri.parse(ApiConfig.classesUrl),
@@ -1006,22 +1034,30 @@ class ClassService {
   }) async {
     try {
       final token = await AuthService.getToken();
-      final body = {
+      final body = <String, dynamic>{
         'subject_name': subjectName,
         'subject_code': toArabicDigits(subjectCode).trim().toUpperCase(),
         'department': department ?? '',
         'generation': normalizeGeneration(generation),
-        'year_level': ?yearLevel,
         'lecturer_id': lecturerId,
         'academic_year': toArabicDigits(academicYear).trim(),
         'semester': toArabicDigits(semester).trim(),
         'room': toArabicDigits(room).trim(),
         'day_of_week': dayOfWeek ?? '',
         'time': toArabicDigits(time).trim(),
-        if (classDate != null) 'class_date': toArabicDigits(classDate).trim(),
-        'total_sessions': ?totalSessions,
-        'completed_sessions': ?completedSessions,
       };
+      if (yearLevel != null) {
+        body['year_level'] = yearLevel;
+      }
+      if (classDate != null) {
+        body['class_date'] = toArabicDigits(classDate).trim();
+      }
+      if (totalSessions != null) {
+        body['total_sessions'] = totalSessions;
+      }
+      if (completedSessions != null) {
+        body['completed_sessions'] = completedSessions;
+      }
 
       final response = await http.put(
         Uri.parse(ApiConfig.classDetailUrl(id)),
