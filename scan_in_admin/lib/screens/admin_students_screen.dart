@@ -142,7 +142,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
     String selectedShift = 'weekday_morning';
     String selectedStatus = 'active';
     final phoneCtrl = TextEditingController(text: '098 765 432');
-    String selectedGender = 'ប្រុស (Male)';
+    String selectedGender = 'ប្រុស';
     final dobCtrl = TextEditingController(text: '2004-01-01');
 
     final created = await showDialog<bool>(
@@ -294,14 +294,14 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                         child: DropdownButtonFormField<String>(
                           initialValue: selectedGender,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('ភេទ (Gender)', 'Gender'),
+                            labelText: AppLanguage.tr('ភេទ', 'Gender'),
                             prefixIcon: const Icon(Icons.wc_rounded, size: 20),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
                           items: const [
-                            DropdownMenuItem(value: 'ប្រុស (Male)', child: Text('ប្រុស (Male)')),
-                            DropdownMenuItem(value: 'ស្រី (Female)', child: Text('ស្រី (Female)')),
+                            DropdownMenuItem(value: 'ប្រុស', child: Text('ប្រុស')),
+                            DropdownMenuItem(value: 'ស្រី', child: Text('ស្រី')),
                           ],
                           onChanged: (val) {
                             if (val != null) selectedGender = val;
@@ -328,7 +328,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                   TextField(
                     controller: phoneCtrl,
                     decoration: InputDecoration(
-                      labelText: AppLanguage.tr('លេខទូរស័ព្ទ (Phone Number)', 'Phone Number'),
+                      labelText: AppLanguage.tr('លេខទូរស័ព្ទ', 'Phone Number'),
                       prefixIcon: const Icon(Icons.phone_outlined, size: 20),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -342,7 +342,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                         flex: 3,
                         child: EditableComboField(
                           controller: generationCtrl,
-                          labelText: AppLanguage.tr('ជំនាន់ (Generation)', 'Generation'),
+                          labelText: AppLanguage.tr('ជំនាន់', 'Generation'),
                           hintText: 'ឧ. ជំនាន់ទី 16 (Gen 16)',
                           suggestions: genOptions,
                         ),
@@ -377,7 +377,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                           isExpanded: true,
                           initialValue: selectedYearLevel,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('ឆ្នាំសិក្សាបច្ចុប្បន្ន (Year Level)', 'Current Year Level'),
+                            labelText: AppLanguage.tr('ឆ្នាំសិក្សាបច្ចុប្បន្ន', 'Current Year Level'),
                             prefixIcon: const Icon(Icons.stairs_rounded, size: 20),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -399,7 +399,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                           isExpanded: true,
                           initialValue: selectedStatus,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('ស្ថានភាព (Status)', 'Status'),
+                            labelText: AppLanguage.tr('ស្ថានភាព', 'Status'),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                           ),
@@ -421,7 +421,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                     isExpanded: true,
                     initialValue: selectedShift,
                     decoration: InputDecoration(
-                      labelText: AppLanguage.tr('វេនសិក្សា (Study Shift)', 'Study Shift'),
+                      labelText: AppLanguage.tr('វេនសិក្សា', 'Study Shift'),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     ),
@@ -562,7 +562,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
     String selectedStatus = ClassService.presetStatuses.contains(rawStatus) ? rawStatus : 'active';
     String? selectedShift = ClassService.normalizeShift(stu['shift']?.toString());
     final phoneCtrl = TextEditingController(text: stu['phone'] ?? '');
-    String selectedGender = (stu['gender'] != null && stu['gender'].toString().contains('ស្រី')) ? 'ស្រី (Female)' : 'ប្រុស (Male)';
+    String selectedGender = (stu['gender'] != null && stu['gender'].toString().contains('ស្រី')) ? 'ស្រី' : 'ប្រុស';
     final dobCtrl = TextEditingController(text: stu['date_of_birth'] ?? '');
 
     final updated = await showDialog<bool>(
@@ -653,7 +653,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                         child: TextField(
                           controller: codeCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('អត្តលេខសិស្ស (Student ID)', 'Student ID'),
+                            labelText: AppLanguage.tr('អត្តលេខសិស្ស', 'Student ID'),
                             prefixIcon: const Icon(Icons.badge_outlined, size: 20),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -665,7 +665,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                         child: TextField(
                           controller: phoneCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('លេខទូរស័ព្ទ (Phone)', 'Phone Number'),
+                            labelText: AppLanguage.tr('លេខទូរស័ព្ទ', 'Phone Number'),
                             prefixIcon: const Icon(Icons.phone_outlined, size: 20),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -712,14 +712,14 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                         child: DropdownButtonFormField<String>(
                           initialValue: selectedGender,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('ភេទ (Gender)', 'Gender'),
+                            labelText: AppLanguage.tr('ភេទ', 'Gender'),
                             prefixIcon: const Icon(Icons.wc_rounded, size: 20),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
                           items: const [
-                            DropdownMenuItem(value: 'ប្រុស (Male)', child: Text('ប្រុស (Male)')),
-                            DropdownMenuItem(value: 'ស្រី (Female)', child: Text('ស្រី (Female)')),
+                            DropdownMenuItem(value: 'ប្រុស', child: Text('ប្រុស')),
+                            DropdownMenuItem(value: 'ស្រី', child: Text('ស្រី')),
                           ],
                           onChanged: (val) {
                             if (val != null) selectedGender = val;
@@ -756,7 +756,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                         flex: 3,
                         child: EditableComboField(
                           controller: generationCtrl,
-                          labelText: AppLanguage.tr('ជំនាន់ (Generation)', 'Generation'),
+                          labelText: AppLanguage.tr('ជំនាន់', 'Generation'),
                           hintText: 'ឧ. ជំនាន់ទី 16 (Gen 16)',
                           suggestions: genOptions,
                         ),
@@ -791,7 +791,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                           isExpanded: true,
                           initialValue: selectedYearLevel,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('ឆ្នាំសិក្សាបច្ចុប្បន្ន (Year Level)', 'Current Year Level'),
+                            labelText: AppLanguage.tr('ឆ្នាំសិក្សាបច្ចុប្បន្ន', 'Current Year Level'),
                             prefixIcon: const Icon(Icons.stairs_rounded, size: 20),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -813,7 +813,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                           isExpanded: true,
                           initialValue: selectedStatus,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('ស្ថានភាព (Status)', 'Status'),
+                            labelText: AppLanguage.tr('ស្ថានភាព', 'Status'),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                           ),
@@ -835,7 +835,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                     isExpanded: true,
                     initialValue: selectedShift,
                     decoration: InputDecoration(
-                      labelText: AppLanguage.tr('វេនសិក្សា (Study Shift)', 'Study Shift'),
+                      labelText: AppLanguage.tr('វេនសិក្សា', 'Study Shift'),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     ),
@@ -1317,7 +1317,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                   flex: 3,
                                   child: EditableComboField(
                                     controller: batchGenCtrl,
-                                    labelText: AppLanguage.tr('ជំនាន់រួម (Generation)', 'Batch Generation'),
+                                    labelText: AppLanguage.tr('ជំនាន់រួម', 'Batch Generation'),
                                     hintText: 'ឧ. ជំនាន់ទី 16 (Gen 16)',
                                     suggestions: genOptions,
                                     onChanged: (_) => parseCsv(csvTextCtrl.text, setDlgState),
@@ -1353,7 +1353,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                     key: ValueKey('import-yl-$batchYearLevel'),
                                     initialValue: batchYearLevel,
                                     decoration: InputDecoration(
-                                      labelText: AppLanguage.tr('ឆ្នាំទី (Year Level)', 'Year Level'),
+                                      labelText: AppLanguage.tr('ឆ្នាំទី', 'Year Level'),
                                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                     ),
@@ -1385,7 +1385,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                               isExpanded: true,
                               initialValue: batchShift,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('វេនសិក្សាលំនាំដើម (Default Shift)', 'Default Study Shift'),
+                                labelText: AppLanguage.tr('វេនសិក្សាលំនាំដើម', 'Default Study Shift'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                               ),
@@ -1499,7 +1499,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                             Expanded(
                               child: Text(
                                 AppLanguage.tr(
-                                  'ឬបិទភ្ជាប់ (Paste) ទិន្នន័យខាងក្រោម៖',
+                                  'ឬបិទភ្ជាប់ ទិន្នន័យខាងក្រោម៖',
                                   'Or paste rows below:',
                                 ),
                                 style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
@@ -1514,7 +1514,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                         onChanged: (val) => parseCsv(val, setDlgState),
                         decoration: InputDecoration(
                           hintText: AppLanguage.tr(
-                            'បិទភ្ជាប់ (Paste) ទិន្នន័យ CSV ឬ Excel នៅទីនេះ...\nឧ. IT20-001,កាទិក វីរ៉ាច,KATHIK VIRAJ,ប្រុស,2005-06-06,kathik.viraj@scanin.app,ព័ត៌មានវិទ្យា (IT),ជំនាន់ទី 20 (Gen 20),2023,4,012345001',
+                            'បិទភ្ជាប់ ទិន្នន័យ CSV ឬ Excel នៅទីនេះ...\nឧ. IT20-001,កាទិក វីរ៉ាច,KATHIK VIRAJ,ប្រុស,2005-06-06,kathik.viraj@scanin.app,ព័ត៌មានវិទ្យា (IT),ជំនាន់ទី 20 (Gen 20),2023,4,012345001',
                             'Paste CSV or Excel rows here...\ne.g. IT20-001,កាទិក វីរ៉ាច,KATHIK VIRAJ,ប្រុស,2005-06-06,kathik.viraj@scanin.app,IT,Gen 20,2023,4,012345001',
                           ),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -1961,7 +1961,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
 
     if (!isAdmin && !_isLoading) {
       return AdminScaffold(
-        title: AppLanguage.tr('គ្មានសិទ្ធិ (Access Denied)', 'Access Denied'),
+        title: AppLanguage.tr('គ្មានសិទ្ធិ', 'Access Denied'),
         currentRoute: AppRoutes.students,
         body: Center(
           child: Text(
@@ -1976,7 +1976,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
     }
 
     return AdminScaffold(
-      title: AppLanguage.tr('គ្រប់គ្រងសិស្ស/និស្សិត (Students Management)', 'Students Management'),
+      title: AppLanguage.tr('គ្រប់គ្រងសិស្ស/និស្សិត', 'Students Management'),
       currentRoute: AppRoutes.students,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
@@ -2154,7 +2154,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                   items: [
                                     DropdownMenuItem<String?>(
                                       value: null,
-                                      child: Text(AppLanguage.tr('គ្រប់ជំនាន់ (All)', 'All Generations')),
+                                      child: Text(AppLanguage.tr('គ្រប់ជំនាន់', 'All Generations')),
                                     ),
                                     ...ClassService.buildGenerationOptions(_availableGenerations).map(
                                       (g) => DropdownMenuItem<String?>(value: g, child: Text(g, overflow: TextOverflow.ellipsis)),
@@ -2424,7 +2424,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                           DataColumn(
                                             label: Padding(
                                               padding: const EdgeInsets.only(right: 16),
-                                              child: Text(AppLanguage.tr('សកម្មភាព (Actions)', 'Actions')),
+                                              child: Text(AppLanguage.tr('សកម្មភាព', 'Actions')),
                                             ),
                                           ),
                                         ],

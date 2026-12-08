@@ -102,17 +102,17 @@ class _ClassDetailScreenState extends State<ClassDetailScreen> {
               const SizedBox(height: 14),
               ListTile(
                 leading: const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A)),
-                title: Text(AppLanguage.tr('មករៀន (Present)', 'Present'), style: TextStyle(color: textCol)),
+                title: Text(AppLanguage.tr('មករៀន', 'Present'), style: TextStyle(color: textCol)),
                 onTap: () => Navigator.pop(bCtx, 'present'),
               ),
               ListTile(
                 leading: const Icon(Icons.access_time_filled_rounded, color: Color(0xFFD97706)),
-                title: Text(AppLanguage.tr('មកយឺត (Late)', 'Late'), style: TextStyle(color: textCol)),
+                title: Text(AppLanguage.tr('មកយឺត', 'Late'), style: TextStyle(color: textCol)),
                 onTap: () => Navigator.pop(bCtx, 'late'),
               ),
               ListTile(
                 leading: const Icon(Icons.cancel_rounded, color: Color(0xFFDC2626)),
-                title: Text(AppLanguage.tr('អវត្តមាន (Absent)', 'Absent'), style: TextStyle(color: textCol)),
+                title: Text(AppLanguage.tr('អវត្តមាន', 'Absent'), style: TextStyle(color: textCol)),
                 onTap: () => Navigator.pop(bCtx, 'absent'),
               ),
               const Divider(),
@@ -481,8 +481,8 @@ class _ClassDetailScreenState extends State<ClassDetailScreen> {
                             Expanded(
                               child: Text(
                                 widget.attendance!.isPresent
-                                    ? AppLanguage.tr('អ្នកបានកត់វត្តមាន (Present) រួចរាល់ហើយ', 'You have already checked in (Present)')
-                                    : AppLanguage.tr('អ្នកបានកត់វត្តមានយឺត (Late) រួចរាល់ហើយ', 'You have already checked in (Late)'),
+                                    ? AppLanguage.tr('អ្នកបានកត់វត្តមាន រួចរាល់ហើយ', 'You have already checked in')
+                                    : AppLanguage.tr('អ្នកបានកត់វត្តមានយឺត រួចរាល់ហើយ', 'You have already checked in'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: widget.attendance!.isPresent

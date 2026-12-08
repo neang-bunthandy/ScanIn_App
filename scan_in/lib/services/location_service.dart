@@ -24,7 +24,7 @@ class LocationService {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         return const GpsLocationResult(
-          errorMessage: 'សូមបើកទីតាំង GPS (Location) លើទូរស័ព្ទរបស់អ្នកជាមុនសិន!',
+          errorMessage: 'សូមបើកទីតាំង GPS លើទូរស័ព្ទរបស់អ្នកជាមុនសិន!',
         );
       }
 

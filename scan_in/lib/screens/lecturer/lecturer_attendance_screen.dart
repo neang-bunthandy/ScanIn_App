@@ -76,7 +76,7 @@ class _LecturerAttendanceScreenState extends State<LecturerAttendanceScreen> {
                   color: Colors.transparent,
                   child: ListTile(
                     leading: const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A)),
-                    title: Text(AppLanguage.tr('វត្តមាន (Present)', 'Present'), style: TextStyle(fontWeight: FontWeight.w600, color: textCol)),
+                    title: Text(AppLanguage.tr('វត្តមាន', 'Present'), style: TextStyle(fontWeight: FontWeight.w600, color: textCol)),
                     trailing: item.isPresent ? const Icon(Icons.done, color: Color(0xFF16A34A)) : null,
                     onTap: () {
                       Navigator.pop(context);
@@ -88,7 +88,7 @@ class _LecturerAttendanceScreenState extends State<LecturerAttendanceScreen> {
                   color: Colors.transparent,
                   child: ListTile(
                     leading: const Icon(Icons.access_time_filled_rounded, color: Color(0xFFD97706)),
-                    title: Text(AppLanguage.tr('មកយឺត (Late)', 'Late'), style: TextStyle(fontWeight: FontWeight.w600, color: textCol)),
+                    title: Text(AppLanguage.tr('មកយឺត', 'Late'), style: TextStyle(fontWeight: FontWeight.w600, color: textCol)),
                     trailing: item.isLate ? const Icon(Icons.done, color: Color(0xFFD97706)) : null,
                     onTap: () {
                       Navigator.pop(context);
@@ -100,7 +100,7 @@ class _LecturerAttendanceScreenState extends State<LecturerAttendanceScreen> {
                   color: Colors.transparent,
                   child: ListTile(
                     leading: const Icon(Icons.cancel_rounded, color: Color(0xFFDC2626)),
-                    title: Text(AppLanguage.tr('អវត្តមាន (Absent)', 'Absent'), style: TextStyle(fontWeight: FontWeight.w600, color: textCol)),
+                    title: Text(AppLanguage.tr('អវត្តមាន', 'Absent'), style: TextStyle(fontWeight: FontWeight.w600, color: textCol)),
                     trailing: item.isAbsent ? const Icon(Icons.done, color: Color(0xFFDC2626)) : null,
                     onTap: () {
                       Navigator.pop(context);

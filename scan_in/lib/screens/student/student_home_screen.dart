@@ -234,7 +234,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          AppLanguage.tr('វត្តមាន (Present)', 'Present'),
+                          AppLanguage.tr('វត្តមាន', 'Present'),
                           style: const TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.bold, fontSize: 11),
                         ),
                       ),

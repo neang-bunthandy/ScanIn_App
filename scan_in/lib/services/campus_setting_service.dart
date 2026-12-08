@@ -27,7 +27,7 @@ class CampusSettingModel {
     return CampusSettingModel(
       campusName: (json['campus_name'] as String?)?.trim().isNotEmpty == true
           ? (json['campus_name'] as String).trim()
-          : 'បរិវេណសាលា (Campus)',
+          : 'បរិវេណសាលា',
       campusLat: json['campus_lat'] is num
           ? (json['campus_lat'] as num).toDouble()
           : double.tryParse(json['campus_lat']?.toString() ?? ''),

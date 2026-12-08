@@ -164,7 +164,7 @@ class _LecturerProfileScreenState extends State<LecturerProfileScreen> {
                     backgroundColor: AppColors.primaryLight,
                     child: Icon(Icons.camera_alt_rounded, color: AppColors.primary),
                   ),
-                  title: Text(AppLanguage.tr('ថតរូបផ្ទាល់ (Camera)', 'Take Photo (Camera)')),
+                  title: Text(AppLanguage.tr('ថតរូបផ្ទាល់', 'Take Photo')),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickAndUploadAvatar(ImageSource.camera);
@@ -178,7 +178,7 @@ class _LecturerProfileScreenState extends State<LecturerProfileScreen> {
                     backgroundColor: AppColors.primaryLight,
                     child: Icon(Icons.photo_library_rounded, color: AppColors.primary),
                   ),
-                  title: Text(AppLanguage.tr('ជ្រើសរើសពីរូបភាព (Gallery)', 'Choose from Gallery')),
+                  title: Text(AppLanguage.tr('ជ្រើសរើសពីរូបភាព', 'Choose from Gallery')),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickAndUploadAvatar(ImageSource.gallery);
@@ -314,7 +314,7 @@ class _LecturerProfileScreenState extends State<LecturerProfileScreen> {
       builder: (ctx) => SimpleDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
-          AppLanguage.tr('ជ្រើសរើសភាសា (Language)', 'Select Language'),
+          AppLanguage.tr('ជ្រើសរើសភាសា', 'Select Language'),
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         children: [
@@ -405,7 +405,7 @@ class _LecturerProfileScreenState extends State<LecturerProfileScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        AppLanguage.tr('កំណែទម្រង់៖ v1.0.0 (Lecturer Portal)', 'Version: v1.0.0 (Lecturer Portal)'),
+                        AppLanguage.tr('កំណែទម្រង់៖ v1.0.0', 'Version: v1.0.0'),
                         style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                       ),
                     ],
@@ -900,7 +900,7 @@ class _LecturerProfileScreenState extends State<LecturerProfileScreen> {
                         child: const Icon(Icons.language_rounded, size: 20, color: AppColors.primary),
                       ),
                       title: Text(
-                        AppLanguage.tr('ភាសា (Language)', 'Language'),
+                        AppLanguage.tr('ភាសា', 'Language'),
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textCol),
                       ),
                       trailing: Text(
@@ -949,7 +949,7 @@ class _LecturerProfileScreenState extends State<LecturerProfileScreen> {
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textCol),
                       ),
                       trailing: const Text(
-                        'v1.0.0 (Lecturer)',
+                        'v1.0.0',
                         style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                       ),
                       onTap: _showAboutDialog,

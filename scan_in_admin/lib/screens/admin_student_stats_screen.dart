@@ -144,14 +144,14 @@ class _AdminStudentStatsScreenState extends State<AdminStudentStatsScreen> {
 
     final yearSheet = excel[defaultSheet];
     yearSheet.appendRow([
-      TextCellValue('ឆ្នាំចូលរៀន (Intake Year)'),
-      TextCellValue('ជំនាន់ (Generations)'),
-      TextCellValue('សរុបរួម (Total)'),
-      TextCellValue('កំពុងរៀន (Active)'),
-      TextCellValue('រៀនចប់ (Graduated)'),
-      TextCellValue('ឈប់ (Inactive)'),
-      TextCellValue('ប្រុស (Male)'),
-      TextCellValue('ស្រី (Female)'),
+      TextCellValue('ឆ្នាំចូលរៀន'),
+      TextCellValue('ជំនាន់'),
+      TextCellValue('សរុបរួម'),
+      TextCellValue('កំពុងរៀន'),
+      TextCellValue('រៀនចប់'),
+      TextCellValue('ឈប់'),
+      TextCellValue('ប្រុស'),
+      TextCellValue('ស្រី'),
       ...depts.map((d) => TextCellValue(d)),
     ]);
 
@@ -353,9 +353,9 @@ class _AdminStudentStatsScreenState extends State<AdminStudentStatsScreen> {
   </div>
   <div class="summary">
     <div class="sum-box"><div class="num">${summary['total_students'] ?? 0}</div><div class="lbl">សរុប (ប្រុស ${summary['male_count'] ?? 0} / ស្រី ${summary['female_count'] ?? 0})</div></div>
-    <div class="sum-box"><div class="num" style="color:#16a34a;">${summary['active_count'] ?? 0}</div><div class="lbl">កំពុងសិក្សា (Active)</div></div>
-    <div class="sum-box"><div class="num" style="color:#0284c7;">${summary['graduated_count'] ?? 0}</div><div class="lbl">រៀនចប់ (Graduated)</div></div>
-    <div class="sum-box"><div class="num" style="color:#d97706;">${summary['inactive_count'] ?? 0}</div><div class="lbl">ឈប់ / ផ្អាក (Inactive)</div></div>
+    <div class="sum-box"><div class="num" style="color:#16a34a;">${summary['active_count'] ?? 0}</div><div class="lbl">កំពុងសិក្សា</div></div>
+    <div class="sum-box"><div class="num" style="color:#0284c7;">${summary['graduated_count'] ?? 0}</div><div class="lbl">រៀនចប់</div></div>
+    <div class="sum-box"><div class="num" style="color:#d97706;">${summary['inactive_count'] ?? 0}</div><div class="lbl">ឈប់ / ផ្អាក</div></div>
   </div>
   <h3>១. តារាងសរុបតាមឆ្នាំចូលរៀន និងគ្រប់ជំនាញ</h3>
   <table>
@@ -675,7 +675,7 @@ class _AdminStudentStatsScreenState extends State<AdminStudentStatsScreen> {
                                 items: [
                                   DropdownMenuItem<String?>(
                                     value: null,
-                                    child: Text(AppLanguage.tr('ទាំងអស់ (All)', 'All Statuses')),
+                                    child: Text(AppLanguage.tr('ទាំងអស់', 'All Statuses')),
                                   ),
                                   ...ClassService.presetStatuses.map(
                                     (s) => DropdownMenuItem<String?>(
@@ -746,7 +746,7 @@ class _AdminStudentStatsScreenState extends State<AdminStudentStatsScreen> {
                           ),
                           _buildKpiCard(
                             width: cardWidth,
-                            title: AppLanguage.tr('កំពុងសិក្សា (Active)', 'Currently Studying'),
+                            title: AppLanguage.tr('កំពុងសិក្សា', 'Currently Studying'),
                             value: '${summary['active_count'] ?? 0}',
                             subtitle: AppLanguage.tr('អាចស្កេនកត់វត្តមាន', 'Active in classes'),
                             icon: Icons.school_rounded,
@@ -758,7 +758,7 @@ class _AdminStudentStatsScreenState extends State<AdminStudentStatsScreen> {
                           ),
                           _buildKpiCard(
                             width: cardWidth,
-                            title: AppLanguage.tr('រៀនចប់ (Graduated)', 'Graduated Students'),
+                            title: AppLanguage.tr('រៀនចប់', 'Graduated Students'),
                             value: '${summary['graduated_count'] ?? 0}',
                             subtitle: AppLanguage.tr('ទិន្នន័យរក្សាទុកអចិន្ត្រៃយ៍', 'Archived alumni records'),
                             icon: Icons.workspace_premium_rounded,
@@ -770,7 +770,7 @@ class _AdminStudentStatsScreenState extends State<AdminStudentStatsScreen> {
                           ),
                           _buildKpiCard(
                             width: cardWidth,
-                            title: AppLanguage.tr('ឈប់ / ផ្អាក (Inactive)', 'Inactive / Dropped'),
+                            title: AppLanguage.tr('ឈប់ / ផ្អាក', 'Inactive / Dropped'),
                             value: '${summary['inactive_count'] ?? 0}',
                             subtitle: AppLanguage.tr(
                               '${summary['departments_count'] ?? 0} ជំនាញ · ${summary['intake_years_count'] ?? 0} ឆ្នាំ',
@@ -1132,7 +1132,7 @@ class _AdminStudentStatsScreenState extends State<AdminStudentStatsScreen> {
                   children: [
                     _buildGenderLegendItem(
                       color: const Color(0xFF2563EB),
-                      label: AppLanguage.tr('ប្រុស (Male)', 'Male'),
+                      label: AppLanguage.tr('ប្រុស', 'Male'),
                       count: maleCount,
                       percent: malePct,
                       textCol: textCol,
@@ -1141,7 +1141,7 @@ class _AdminStudentStatsScreenState extends State<AdminStudentStatsScreen> {
                     const SizedBox(height: 12),
                     _buildGenderLegendItem(
                       color: const Color(0xFFEC4899),
-                      label: AppLanguage.tr('ស្រី (Female)', 'Female'),
+                      label: AppLanguage.tr('ស្រី', 'Female'),
                       count: femaleCount,
                       percent: femalePct,
                       textCol: textCol,

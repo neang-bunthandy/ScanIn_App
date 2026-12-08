@@ -563,13 +563,13 @@ class _AdminScaffoldState extends State<AdminScaffold> {
     confirmPasswordCtrl.dispose();
   }
 
-  /// ផ្ទាំងកំណត់ទីតាំង GPS សាលា (Campus Geofencing Settings) សម្រាប់ Admin / Sub-Admin
+  /// ផ្ទាំងកំណត់ទីតាំង GPS សាលា សម្រាប់ Admin / Sub-Admin
   Future<void> _showCampusGpsDialog() async {
     final current = await CampusSettingService.getSettings();
     if (!mounted) return;
 
     final nameCtrl = TextEditingController(
-      text: current?.campusName ?? 'សាកលវិទ្យាល័យ (Main Campus)',
+      text: current?.campusName ?? 'សាកលវិទ្យាល័យ',
     );
     final pasteCtrl = TextEditingController(
       text: (current?.campusLat != null && current?.campusLng != null)
@@ -919,7 +919,7 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                       if (!isLecturer) ...[
                         _buildNavItem(
                           icon: Icons.dashboard_rounded,
-                          title: AppLanguage.tr('ទំព័រដើម (Dashboard)', 'Dashboard'),
+                          title: AppLanguage.tr('ទំព័រដើម', 'Dashboard'),
                           route: AppRoutes.dashboard,
                           isCompact: isCompact,
                         ),
@@ -1008,6 +1008,8 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                   alignment: Alignment.centerLeft,
                   child: Row(
                     children: [
+                      _buildNotificationBell(isDark, textCol),
+                      const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           widget.title,
@@ -1046,8 +1048,6 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                                     ],
                                   ),
                                 ),
-
-                              _buildNotificationBell(isDark, textCol),
 
                               PopupMenuButton<String>(
                                 tooltip: AppLanguage.tr('ម៉ឺនុយគណនី', 'Account Menu'),
@@ -1150,7 +1150,7 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                                           ),
                                           const SizedBox(width: 10),
                                           Text(
-                                            AppLanguage.tr('ចាកចេញ (Logout)', 'Logout'),
+                                            AppLanguage.tr('ចាកចេញ', 'Logout'),
                                             style: const TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.bold,
@@ -1192,7 +1192,7 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                                             ),
                                             Text(
                                               isLecturer
-                                                  ? 'គ្រូបង្រៀន (Lecturer)'
+                                                  ? 'គ្រូបង្រៀន'
                                                   : (_currentUser?.isSubAdmin == true
                                                       ? 'ការិយាល័យសិក្សា (Sub-Admin)'
                                                       : 'Master Admin'),

@@ -176,7 +176,7 @@ class _AdminLeaveRequestsScreenState extends State<AdminLeaveRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     return AdminScaffold(
-      title: AppLanguage.tr('សំណើសុំច្បាប់សិស្ស (Leave Requests)', 'Student Leave Requests'),
+      title: AppLanguage.tr('សំណើសុំច្បាប់សិស្ស', 'Student Leave Requests'),
       currentRoute: AppRoutes.leaveRequests,
       body: Padding(
         padding: const EdgeInsets.all(20),

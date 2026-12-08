@@ -212,13 +212,13 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
     String selectedSemester = '1';
     DateTime? selectedDate = DateTime.now();
     const weekDaysKhmer = [
-      'ច័ន្ទ (Mon)',
-      'អង្គារ (Tue)',
-      'ពុធ (Wed)',
-      'ព្រហស្បតិ៍ (Thu)',
-      'សុក្រ (Fri)',
-      'សៅរ៍ (Sat)',
-      'អាទិត្យ (Sun)',
+      'ច័ន្ទ',
+      'អង្គារ',
+      'ពុធ',
+      'ព្រហស្បតិ៍',
+      'សុក្រ',
+      'សៅរ៍',
+      'អាទិត្យ',
     ];
     String selectedDay = weekDaysKhmer[selectedDate.weekday - 1];
     final deptCtrl = TextEditingController(text: ClassService.presetDepartments.first);
@@ -414,7 +414,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                           Expanded(
                             child: EditableComboField(
                               controller: academicYearCtrl,
-                              labelText: AppLanguage.tr('ឆ្នាំសិក្សា (Academic Year)', 'Academic Year'),
+                              labelText: AppLanguage.tr('ឆ្នាំសិក្សា', 'Academic Year'),
                               hintText: 'ឧ. 2026-2027',
                               suggestions: academicYearOptions,
                             ),
@@ -425,13 +425,13 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                               key: ValueKey('sem_$selectedSemester'),
                               initialValue: ['1', '2'].contains(selectedSemester) ? selectedSemester : '1',
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('ឆមាស (Semester)', 'Semester'),
+                                labelText: AppLanguage.tr('ឆមាស', 'Semester'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
                               items: const [
-                                DropdownMenuItem(value: '1', child: Text('ឆមាសទី ១ (Sem 1)')),
-                                DropdownMenuItem(value: '2', child: Text('ឆមាសទី ២ (Sem 2)')),
+                                DropdownMenuItem(value: '1', child: Text('ឆមាសទី ១')),
+                                DropdownMenuItem(value: '2', child: Text('ឆមាសទី ២')),
                               ],
                               onChanged: (val) {
                                 if (val != null) setDlgState(() => selectedSemester = val);
@@ -500,7 +500,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                             child: TextField(
                               controller: roomCtrl,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('បន្ទប់រៀន (Room)', 'Room'),
+                                labelText: AppLanguage.tr('បន្ទប់រៀន', 'Room'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
@@ -511,7 +511,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                             child: TextField(
                               controller: timeCtrl,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('ម៉ោងរៀន (Time)', 'Time'),
+                                labelText: AppLanguage.tr('ម៉ោងរៀន', 'Time'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
@@ -575,7 +575,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                               },
                               child: InputDecorator(
                                 decoration: InputDecoration(
-                                  labelText: AppLanguage.tr('កាលបរិច្ឆេទ (Session Date)', 'Session Date'),
+                                  labelText: AppLanguage.tr('កាលបរិច្ឆេទ', 'Session Date'),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                   suffixIcon: const Icon(Icons.calendar_month_rounded, color: AppColors.primary),
@@ -599,18 +599,18 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                               isExpanded: true,
                               initialValue: weekDaysKhmer.contains(selectedDay) ? selectedDay : weekDaysKhmer.first,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('ថ្ងៃរៀន (Day of Week)', 'Day of Week'),
+                                labelText: AppLanguage.tr('ថ្ងៃរៀន', 'Day of Week'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
                               items: const [
-                                DropdownMenuItem(value: 'ច័ន្ទ (Mon)', child: Text('ច័ន្ទ (Monday)')),
-                                DropdownMenuItem(value: 'អង្គារ (Tue)', child: Text('អង្គារ (Tuesday)')),
-                                DropdownMenuItem(value: 'ពុធ (Wed)', child: Text('ពុធ (Wednesday)')),
-                                DropdownMenuItem(value: 'ព្រហស្បតិ៍ (Thu)', child: Text('ព្រហស្បតិ៍ (Thursday)')),
-                                DropdownMenuItem(value: 'សុក្រ (Fri)', child: Text('សុក្រ (Friday)')),
-                                DropdownMenuItem(value: 'សៅរ៍ (Sat)', child: Text('សៅរ៍ (Saturday)')),
-                                DropdownMenuItem(value: 'អាទិត្យ (Sun)', child: Text('អាទិត្យ (Sunday)')),
+                                DropdownMenuItem(value: 'ច័ន្ទ', child: Text('ច័ន្ទ')),
+                                DropdownMenuItem(value: 'អង្គារ', child: Text('អង្គារ')),
+                                DropdownMenuItem(value: 'ពុធ', child: Text('ពុធ')),
+                                DropdownMenuItem(value: 'ព្រហស្បតិ៍', child: Text('ព្រហស្បតិ៍')),
+                                DropdownMenuItem(value: 'សុក្រ', child: Text('សុក្រ')),
+                                DropdownMenuItem(value: 'សៅរ៍', child: Text('សៅរ៍')),
+                                DropdownMenuItem(value: 'អាទិត្យ', child: Text('អាទិត្យ')),
                               ],
                               onChanged: (val) {
                                 if (val != null) setDlgState(() => selectedDay = val);
@@ -628,7 +628,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                               controller: totalSessionsCtrl,
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('សប្តាហ៍សរុប (Default 15)', 'Total Weeks'),
+                                labelText: AppLanguage.tr('សប្តាហ៍សរុប', 'Total Weeks'),
                                 hintText: '15',
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -643,7 +643,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                         key: ValueKey('lec_$selectedLecturerId'),
                         initialValue: (lecturers.any((l) => l['id'] == selectedLecturerId)) ? selectedLecturerId : (lecturers.isNotEmpty ? lecturers.first['id'] as int? : null),
                         decoration: InputDecoration(
-                          labelText: AppLanguage.tr('ចាត់តាំងគ្រូបង្រៀន (Assign Lecturer)', 'Assign Lecturer'),
+                          labelText: AppLanguage.tr('ចាត់តាំងគ្រូបង្រៀន', 'Assign Lecturer'),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           prefixIcon: const Icon(Icons.person_pin_rounded, color: AppColors.primary),
@@ -652,7 +652,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                             ? [
                                 const DropdownMenuItem(
                                   value: 1,
-                                  child: Text('គ្រូគំរូ (Default Lecturer)'),
+                                  child: Text('គ្រូគំរូ'),
                                 ),
                               ]
                             : lecturers.map((lec) {
@@ -671,7 +671,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                       const SizedBox(height: 14),
                       EditableComboField(
                         controller: deptCtrl,
-                        labelText: AppLanguage.tr('សម្រាប់ដេប៉ាតឺម៉ង់ / ជំនាញ (Department)', 'Target Department'),
+                        labelText: AppLanguage.tr('សម្រាប់ដេប៉ាតឺម៉ង់ / ជំនាញ', 'Target Department'),
                         hintText: 'ឧ. ព័ត៌មានវិទ្យា (IT) ឬវាយបញ្ចូលថ្មី',
                         prefixIcon: Icons.account_balance_outlined,
                         suggestions: deptOptions,
@@ -685,7 +685,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                               isExpanded: true,
                               initialValue: ClassService.yearLevels.contains(selectedYearLevel) ? selectedYearLevel : 1,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('សម្រាប់ឆ្នាំទី (Year Level)', 'Target Year Level'),
+                                labelText: AppLanguage.tr('សម្រាប់ឆ្នាំទី', 'Target Year Level'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                               ),
@@ -717,7 +717,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                         isExpanded: true,
                         initialValue: selectedShift,
                         decoration: InputDecoration(
-                          labelText: AppLanguage.tr('វេនសិក្សា (Study Shift)', 'Study Shift'),
+                          labelText: AppLanguage.tr('វេនសិក្សា', 'Study Shift'),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                         ),
@@ -852,15 +852,15 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
         ? DateTime.tryParse(c.classDate!)
         : null;
     const weekDaysKhmer = [
-      'ច័ន្ទ (Mon)',
-      'អង្គារ (Tue)',
-      'ពុធ (Wed)',
-      'ព្រហស្បតិ៍ (Thu)',
-      'សុក្រ (Fri)',
-      'សៅរ៍ (Sat)',
-      'អាទិត្យ (Sun)',
+      'ច័ន្ទ',
+      'អង្គារ',
+      'ពុធ',
+      'ព្រហស្បតិ៍',
+      'សុក្រ',
+      'សៅរ៍',
+      'អាទិត្យ',
     ];
-    String selectedDay = c.dayOfWeek.isNotEmpty ? c.dayOfWeek : 'ច័ន្ទ (Mon)';
+    String selectedDay = c.dayOfWeek.isNotEmpty ? c.dayOfWeek : 'ច័ន្ទ';
     final deptOptions = ClassService.buildDepartmentOptions(
       _classes.map((item) => item.department ?? ''),
     );
@@ -926,7 +926,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                           Expanded(
                             child: EditableComboField(
                               controller: academicYearCtrl,
-                              labelText: AppLanguage.tr('ឆ្នាំសិក្សា (Academic Year)', 'Academic Year'),
+                              labelText: AppLanguage.tr('ឆ្នាំសិក្សា', 'Academic Year'),
                               hintText: 'ឧ. 2026-2027',
                               suggestions: academicYearOptions,
                             ),
@@ -936,13 +936,13 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                             child: DropdownButtonFormField<String>(
                               initialValue: ['1', '2'].contains(selectedSemester) ? selectedSemester : '1',
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('ឆមាស (Semester)', 'Semester'),
+                                labelText: AppLanguage.tr('ឆមាស', 'Semester'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
                               items: const [
-                                DropdownMenuItem(value: '1', child: Text('ឆមាសទី ១ (Sem 1)')),
-                                DropdownMenuItem(value: '2', child: Text('ឆមាសទី ២ (Sem 2)')),
+                                DropdownMenuItem(value: '1', child: Text('ឆមាសទី ១')),
+                                DropdownMenuItem(value: '2', child: Text('ឆមាសទី ២')),
                               ],
                               onChanged: (val) {
                                 if (val != null) setDlgState(() => selectedSemester = val);
@@ -985,7 +985,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                             child: TextField(
                               controller: roomCtrl,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('បន្ទប់រៀន (Room)', 'Room'),
+                                labelText: AppLanguage.tr('បន្ទប់រៀន', 'Room'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
@@ -996,7 +996,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                             child: TextField(
                               controller: timeCtrl,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('ម៉ោងរៀន (Time)', 'Time'),
+                                labelText: AppLanguage.tr('ម៉ោងរៀន', 'Time'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
@@ -1060,7 +1060,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                               },
                               child: InputDecorator(
                                 decoration: InputDecoration(
-                                  labelText: AppLanguage.tr('កាលបរិច្ឆេទ (Session Date)', 'Session Date'),
+                                  labelText: AppLanguage.tr('កាលបរិច្ឆេទ', 'Session Date'),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                   suffixIcon: const Icon(Icons.calendar_month_rounded, color: AppColors.primary),
@@ -1081,22 +1081,22 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                           Expanded(
                             child: DropdownButtonFormField<String>(
                               isExpanded: true,
-                              initialValue: ['ច័ន្ទ (Mon)', 'អង្គារ (Tue)', 'ពុធ (Wed)', 'ព្រហស្បតិ៍ (Thu)', 'សុក្រ (Fri)', 'សៅរ៍ (Sat)', 'អាទិត្យ (Sun)'].contains(selectedDay)
+                              initialValue: ['ច័ន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហស្បតិ៍', 'សុក្រ', 'សៅរ៍', 'អាទិត្យ'].contains(selectedDay)
                                   ? selectedDay
-                                  : 'ច័ន្ទ (Mon)',
+                                  : 'ច័ន្ទ',
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('ថ្ងៃរៀន (Day of Week)', 'Day of Week'),
+                                labelText: AppLanguage.tr('ថ្ងៃរៀន', 'Day of Week'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
                               items: const [
-                                DropdownMenuItem(value: 'ច័ន្ទ (Mon)', child: Text('ច័ន្ទ (Monday)')),
-                                DropdownMenuItem(value: 'អង្គារ (Tue)', child: Text('អង្គារ (Tuesday)')),
-                                DropdownMenuItem(value: 'ពុធ (Wed)', child: Text('ពុធ (Wednesday)')),
-                                DropdownMenuItem(value: 'ព្រហស្បតិ៍ (Thu)', child: Text('ព្រហស្បតិ៍ (Thursday)')),
-                                DropdownMenuItem(value: 'សុក្រ (Fri)', child: Text('សុក្រ (Friday)')),
-                                DropdownMenuItem(value: 'សៅរ៍ (Sat)', child: Text('សៅរ៍ (Saturday)')),
-                                DropdownMenuItem(value: 'អាទិត្យ (Sun)', child: Text('អាទិត្យ (Sunday)')),
+                                DropdownMenuItem(value: 'ច័ន្ទ', child: Text('ច័ន្ទ')),
+                                DropdownMenuItem(value: 'អង្គារ', child: Text('អង្គារ')),
+                                DropdownMenuItem(value: 'ពុធ', child: Text('ពុធ')),
+                                DropdownMenuItem(value: 'ព្រហស្បតិ៍', child: Text('ព្រហស្បតិ៍')),
+                                DropdownMenuItem(value: 'សុក្រ', child: Text('សុក្រ')),
+                                DropdownMenuItem(value: 'សៅរ៍', child: Text('សៅរ៍')),
+                                DropdownMenuItem(value: 'អាទិត្យ', child: Text('អាទិត្យ')),
                               ],
                               onChanged: (val) {
                                 if (val != null) setDlgState(() => selectedDay = val);
@@ -1109,7 +1109,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                       DropdownButtonFormField<int>(
                         initialValue: selectedLecturerId,
                         decoration: InputDecoration(
-                          labelText: AppLanguage.tr('ចាត់តាំងគ្រូបង្រៀន (Assign Lecturer)', 'Assign Lecturer'),
+                          labelText: AppLanguage.tr('ចាត់តាំងគ្រូបង្រៀន', 'Assign Lecturer'),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           prefixIcon: const Icon(Icons.person_pin_rounded, color: AppColors.primary),
@@ -1130,7 +1130,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                       const SizedBox(height: 14),
                       EditableComboField(
                         controller: deptCtrl,
-                        labelText: AppLanguage.tr('សម្រាប់ដេប៉ាតឺម៉ង់ / ជំនាញ (Department)', 'Target Department'),
+                        labelText: AppLanguage.tr('សម្រាប់ដេប៉ាតឺម៉ង់ / ជំនាញ', 'Target Department'),
                         hintText: 'ឧ. ព័ត៌មានវិទ្យា (IT) ឬវាយបញ្ចូលថ្មី',
                         prefixIcon: Icons.account_balance_outlined,
                         suggestions: deptOptions,
@@ -1143,7 +1143,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                               isExpanded: true,
                               initialValue: selectedYearLevel,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('សម្រាប់ឆ្នាំទី (Year Level)', 'Target Year Level'),
+                                labelText: AppLanguage.tr('សម្រាប់ឆ្នាំទី', 'Target Year Level'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                               ),
@@ -1175,7 +1175,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                         isExpanded: true,
                         initialValue: selectedShift,
                         decoration: InputDecoration(
-                          labelText: AppLanguage.tr('វេនសិក្សា (Study Shift)', 'Study Shift'),
+                          labelText: AppLanguage.tr('វេនសិក្សា', 'Study Shift'),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                         ),
@@ -1203,7 +1203,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                               controller: completedSessionsCtrl,
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('សប្តាហ៍បានរៀន (Completed)', 'Completed Weeks'),
+                                labelText: AppLanguage.tr('សប្តាហ៍បានរៀន', 'Completed Weeks'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
@@ -1215,7 +1215,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                               controller: totalSessionsCtrl,
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(
-                                labelText: AppLanguage.tr('សប្តាហ៍សរុប (Default 15)', 'Total Weeks'),
+                                labelText: AppLanguage.tr('សប្តាហ៍សរុប', 'Total Weeks'),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               ),
@@ -1228,7 +1228,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                         isExpanded: true,
                         initialValue: selectedShift,
                         decoration: InputDecoration(
-                          labelText: AppLanguage.tr('វេនសិក្សា (Study Shift)', 'Study Shift'),
+                          labelText: AppLanguage.tr('វេនសិក្សា', 'Study Shift'),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                         ),
@@ -1971,7 +1971,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                                                     children: [
                                                       const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 18),
                                                       const SizedBox(width: 10),
-                                                      Text(AppLanguage.tr('មករៀន (Present)', 'Present'), style: TextStyle(color: textCol)),
+                                                      Text(AppLanguage.tr('មករៀន', 'Present'), style: TextStyle(color: textCol)),
                                                     ],
                                                   ),
                                                 ),
@@ -1981,7 +1981,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                                                     children: [
                                                       const Icon(Icons.access_time_filled_rounded, color: Color(0xFFD97706), size: 18),
                                                       const SizedBox(width: 10),
-                                                      Text(AppLanguage.tr('មកយឺត (Late)', 'Late'), style: TextStyle(color: textCol)),
+                                                      Text(AppLanguage.tr('មកយឺត', 'Late'), style: TextStyle(color: textCol)),
                                                     ],
                                                   ),
                                                 ),
@@ -1991,7 +1991,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                                                     children: [
                                                       const Icon(Icons.cancel_rounded, color: Color(0xFFDC2626), size: 18),
                                                       const SizedBox(width: 10),
-                                                      Text(AppLanguage.tr('អវត្តមាន (Absent)', 'Absent'), style: TextStyle(color: textCol)),
+                                                      Text(AppLanguage.tr('អវត្តមាន', 'Absent'), style: TextStyle(color: textCol)),
                                                     ],
                                                   ),
                                                 ),
@@ -2082,8 +2082,8 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
 
     return AdminScaffold(
       title: isAdmin
-          ? AppLanguage.tr('គ្រប់គ្រងថ្នាក់រៀន (Classes Management)', 'Classes Management')
-          : AppLanguage.tr('ថ្នាក់បង្រៀនរបស់ខ្ញុំ (My Teaching Classes)', 'My Teaching Classes'),
+          ? AppLanguage.tr('គ្រប់គ្រងថ្នាក់រៀន', 'Classes Management')
+          : AppLanguage.tr('ថ្នាក់បង្រៀនរបស់ខ្ញុំ', 'My Teaching Classes'),
       currentRoute: AppRoutes.classes,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
@@ -2374,7 +2374,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                                       DataColumn(label: Text(AppLanguage.tr('កាលវិភាគ', 'Schedule'))),
                                       DataColumn(label: Text(AppLanguage.tr('ឆមាស/ឆ្នាំ', 'Semester/Year'))),
                                       DataColumn(label: Text(AppLanguage.tr('ស្ថានភាព QR', 'QR Status'))),
-                                      DataColumn(label: Text(AppLanguage.tr('សកម្មភាព (Actions)', 'Actions'))),
+                                      DataColumn(label: Text(AppLanguage.tr('សកម្មភាព', 'Actions'))),
                                     ],
                               rows: _groupedClasses.map((grouped) {
                                  final c = grouped.primarySession;

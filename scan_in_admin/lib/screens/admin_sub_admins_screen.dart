@@ -167,7 +167,7 @@ class _AdminSubAdminsScreenState extends State<AdminSubAdminsScreen> {
                         TextFormField(
                           controller: nameCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('ឈ្មោះជាអក្សរខ្មែរ (Name)', 'Khmer Name'),
+                            labelText: AppLanguage.tr('ឈ្មោះជាអក្សរខ្មែរ', 'Khmer Name'),
                             hintText: 'ឧ. ស៊ុន ចាន់ដា',
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -184,7 +184,7 @@ class _AdminSubAdminsScreenState extends State<AdminSubAdminsScreen> {
                         TextFormField(
                           controller: latinNameCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('ឈ្មោះជាអក្សរឡាតាំង (Latin Name)', 'Latin Name'),
+                            labelText: AppLanguage.tr('ឈ្មោះជាអក្សរឡាតាំង', 'Latin Name'),
                             hintText: 'ឧ. Sun Chanda',
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -239,11 +239,11 @@ class _AdminSubAdminsScreenState extends State<AdminSubAdminsScreen> {
 
                         EditableComboField(
                           controller: deptCtrl,
-                          labelText: AppLanguage.tr('ការិយាល័យ / ដេប៉ាតឺម៉ង់ (Department)', 'Department / Office'),
+                          labelText: AppLanguage.tr('ការិយាល័យ / ដេប៉ាតឺម៉ង់', 'Department / Office'),
                           hintText: 'ឧ. ការិយាល័យសិក្សា',
                           suggestions: const [
                             'ការិយាល័យសិក្សា (Academic Affairs)',
-                            'ការិយាល័យរដ្ឋបាល (Administration Office)',
+                            'ការិយាល័យរដ្ឋបាល',
                             'ព័ត៌មានវិទ្យា (IT)',
                             'ទូទៅ (General)',
                           ],
@@ -253,7 +253,7 @@ class _AdminSubAdminsScreenState extends State<AdminSubAdminsScreen> {
                         TextFormField(
                           controller: phoneCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('លេខទូរស័ព្ទ (Phone)', 'Phone Number'),
+                            labelText: AppLanguage.tr('លេខទូរស័ព្ទ', 'Phone Number'),
                             hintText: '012 345 678',
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -475,11 +475,11 @@ class _AdminSubAdminsScreenState extends State<AdminSubAdminsScreen> {
 
                         EditableComboField(
                           controller: deptCtrl,
-                          labelText: AppLanguage.tr('ការិយាល័យ / ដេប៉ាតឺម៉ង់ (Department)', 'Department / Office'),
+                          labelText: AppLanguage.tr('ការិយាល័យ / ដេប៉ាតឺម៉ង់', 'Department / Office'),
                           hintText: 'ឧ. ការិយាល័យសិក្សា',
                           suggestions: const [
                             'ការិយាល័យសិក្សា (Academic Affairs)',
-                            'ការិយាល័យរដ្ឋបាល (Administration Office)',
+                            'ការិយាល័យរដ្ឋបាល',
                             'ព័ត៌មានវិទ្យា (IT)',
                             'ទូទៅ (General)',
                           ],
@@ -489,7 +489,7 @@ class _AdminSubAdminsScreenState extends State<AdminSubAdminsScreen> {
                         TextFormField(
                           controller: phoneCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('លេខទូរស័ព្ទ (Phone)', 'Phone Number'),
+                            labelText: AppLanguage.tr('លេខទូរស័ព្ទ', 'Phone Number'),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
@@ -499,13 +499,13 @@ class _AdminSubAdminsScreenState extends State<AdminSubAdminsScreen> {
                         DropdownButtonFormField<String>(
                           initialValue: status,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('ស្ថានភាព (Status)', 'Status'),
+                            labelText: AppLanguage.tr('ស្ថានភាព', 'Status'),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
                           items: const [
-                            DropdownMenuItem(value: 'active', child: Text('សកម្ម (Active)')),
-                            DropdownMenuItem(value: 'inactive', child: Text('អសកម្ម (Inactive / ផ្អាក)')),
+                            DropdownMenuItem(value: 'active', child: Text('សកម្ម')),
+                            DropdownMenuItem(value: 'inactive', child: Text('អសកម្ម')),
                           ],
                           onChanged: (val) {
                             if (val != null) setDlgState(() => status = val);
@@ -850,7 +850,7 @@ class _AdminSubAdminsScreenState extends State<AdminSubAdminsScreen> {
                                               borderRadius: BorderRadius.circular(6),
                                             ),
                                             child: Text(
-                                              isActive ? 'សកម្ម (Active)' : 'អសកម្ម (Inactive)',
+                                              isActive ? 'សកម្ម' : 'អសកម្ម',
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.bold,

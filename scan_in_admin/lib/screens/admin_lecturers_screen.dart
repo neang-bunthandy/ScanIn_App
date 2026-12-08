@@ -235,7 +235,7 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
                         child: TextField(
                           controller: staffIdCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('អត្តលេខគ្រូ (Staff ID)', 'Staff ID'),
+                            labelText: AppLanguage.tr('អត្តលេខគ្រូ', 'Staff ID'),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
@@ -246,7 +246,7 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
                         child: TextField(
                           controller: phoneCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('លេខទូរស័ព្ទ (Phone)', 'Phone Number'),
+                            labelText: AppLanguage.tr('លេខទូរស័ព្ទ', 'Phone Number'),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
@@ -465,7 +465,7 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
                         child: TextField(
                           controller: staffIdCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('អត្តលេខគ្រូ (Staff ID)', 'Staff ID'),
+                            labelText: AppLanguage.tr('អត្តលេខគ្រូ', 'Staff ID'),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
@@ -476,7 +476,7 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
                         child: TextField(
                           controller: phoneCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLanguage.tr('លេខទូរស័ព្ទ (Phone)', 'Phone Number'),
+                            labelText: AppLanguage.tr('លេខទូរស័ព្ទ', 'Phone Number'),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
@@ -647,7 +647,7 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
 
     if (!isAdmin && !_isLoading) {
       return AdminScaffold(
-        title: AppLanguage.tr('គ្មានសិទ្ធិ (Access Denied)', 'Access Denied'),
+        title: AppLanguage.tr('គ្មានសិទ្ធិ', 'Access Denied'),
         currentRoute: AppRoutes.lecturers,
         body: Center(
           child: Text(
@@ -662,7 +662,7 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
     }
 
     return AdminScaffold(
-      title: AppLanguage.tr('គ្រប់គ្រងគ្រូបង្រៀន (Lecturers Management)', 'Lecturers Management'),
+      title: AppLanguage.tr('គ្រប់គ្រងគ្រូបង្រៀន', 'Lecturers Management'),
       currentRoute: AppRoutes.lecturers,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
@@ -890,13 +890,13 @@ class _AdminLecturersScreenState extends State<AdminLecturersScreen> {
                                     ),
                                     columns: [
                                       DataColumn(label: Text(AppLanguage.tr('ID', 'ID'))),
-                                      DataColumn(label: Text(AppLanguage.tr('អត្តលេខ (Staff ID)', 'Staff ID'))),
+                                      DataColumn(label: Text(AppLanguage.tr('អត្តលេខ', 'Staff ID'))),
                                       DataColumn(label: Text(AppLanguage.tr('ឈ្មោះគ្រូបង្រៀន', 'Lecturer Name'))),
                                       DataColumn(label: Text(AppLanguage.tr('អ៊ីមែល', 'Email'))),
                                       DataColumn(label: Text(AppLanguage.tr('ដេប៉ាតឺម៉ង់', 'Department'))),
                                       DataColumn(label: Text(AppLanguage.tr('លេខទូរស័ព្ទ', 'Phone'))),
                                       DataColumn(label: Text(AppLanguage.tr('ថ្នាក់បង្រៀន', 'Classes'))),
-                                      DataColumn(label: Text(AppLanguage.tr('សកម្មភាព (Actions)', 'Actions'))),
+                                      DataColumn(label: Text(AppLanguage.tr('សកម្មភាព', 'Actions'))),
                                     ],
                                     rows: _lecturers.map((lec) {
                                       final id = lec['id'];

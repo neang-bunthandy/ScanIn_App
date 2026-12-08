@@ -62,7 +62,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final activeQrCount = _classes.where((c) => c.isQrActive).length;
 
     return AdminScaffold(
-      title: AppLanguage.tr('ទំព័រដើម (Dashboard)', 'Dashboard'),
+      title: AppLanguage.tr('ទំព័រដើម', 'Dashboard'),
       currentRoute: AppRoutes.dashboard,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primary))

@@ -41,15 +41,15 @@ class ClassService {
   static String yearLevelLabel(int? level) {
     switch (level) {
       case 1:
-        return 'ឆ្នាំទី ១ (Year 1)';
+        return 'ឆ្នាំទី ១';
       case 2:
-        return 'ឆ្នាំទី ២ (Year 2)';
+        return 'ឆ្នាំទី ២';
       case 3:
-        return 'ឆ្នាំទី ៣ (Year 3)';
+        return 'ឆ្នាំទី ៣';
       case 4:
-        return 'ឆ្នាំទី ៤ (Year 4)';
+        return 'ឆ្នាំទី ៤';
       case 5:
-        return 'ឆ្នាំទី ៥ (Year 5)';
+        return 'ឆ្នាំទី ៥';
       default:
         return 'មិនទាន់កំណត់ឆ្នាំទី';
     }
@@ -125,12 +125,12 @@ class ClassService {
   static String studentStatusLabel(String? status) {
     switch ((status ?? 'active').toLowerCase()) {
       case 'graduated':
-        return 'រៀនចប់ (Graduated)';
+        return 'រៀនចប់';
       case 'inactive':
-        return 'ឈប់រៀន / ផ្អាក (Inactive)';
+        return 'ឈប់រៀន / ផ្អាក';
       case 'active':
       default:
-        return 'កំពុងរៀន (Active)';
+        return 'កំពុងរៀន';
     }
   }
 

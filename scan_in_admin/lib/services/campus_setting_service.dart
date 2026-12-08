@@ -21,7 +21,7 @@ class CampusSettingModel {
 
   factory CampusSettingModel.fromJson(Map<String, dynamic> json) {
     return CampusSettingModel(
-      campusName: json['campus_name'] as String? ?? 'សាកលវិទ្យាល័យ (Main Campus)',
+      campusName: json['campus_name'] as String? ?? 'សាកលវិទ្យាល័យ',
       campusLat: json['campus_lat'] is num
           ? (json['campus_lat'] as num).toDouble()
           : double.tryParse(json['campus_lat']?.toString() ?? ''),

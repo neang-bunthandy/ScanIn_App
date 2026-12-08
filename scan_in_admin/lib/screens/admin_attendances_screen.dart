@@ -223,7 +223,7 @@ class _AdminAttendancesScreenState extends State<AdminAttendancesScreen> {
 
     final subjectTitle = selectedClass != null
         ? '${_escapeHtml(selectedClass.subjectCode)} — ${_escapeHtml(selectedClass.subjectName)}'
-        : 'គ្រប់មុខវិជ្ជា (All Classes)';
+        : 'គ្រប់មុខវិជ្ជា';
     final deptInfo = selectedClass != null ? _escapeHtml(selectedClass.department ?? '-') : '-';
     final lecturerInfo = selectedClass != null ? _escapeHtml(selectedClass.lecturerName ?? '-') : '-';
 
@@ -294,7 +294,7 @@ class _AdminAttendancesScreenState extends State<AdminAttendancesScreen> {
 </head>
 <body>
   <div class="header">
-    <h1>របាយការណ៍វត្តមាននិស្សិត (Student Attendance Report)</h1>
+    <h1>របាយការណ៍វត្តមាននិស្សិត</h1>
     <p>ScanIn Smart Attendance System • ថ្ងៃបោះពុម្ព៖ $today</p>
   </div>
   <div class="meta">
@@ -308,11 +308,11 @@ class _AdminAttendancesScreenState extends State<AdminAttendancesScreen> {
     </div>
   </div>
   <div class="summary">
-    <div class="sum-box"><div class="num">$total</div><div class="lbl">សរុប (Total)</div></div>
-    <div class="sum-box"><div class="num" style="color:#16a34a;">$present</div><div class="lbl">មករៀន (Present)</div></div>
-    <div class="sum-box"><div class="num" style="color:#d97706;">$lateCount</div><div class="lbl">យឺត (Late)</div></div>
-    <div class="sum-box"><div class="num" style="color:#2563eb;">$excused</div><div class="lbl">ច្បាប់ (Excused)</div></div>
-    <div class="sum-box"><div class="num" style="color:#dc2626;">$absent</div><div class="lbl">អវត្តមាន (Absent)</div></div>
+    <div class="sum-box"><div class="num">$total</div><div class="lbl">សរុប</div></div>
+    <div class="sum-box"><div class="num" style="color:#16a34a;">$present</div><div class="lbl">មករៀន</div></div>
+    <div class="sum-box"><div class="num" style="color:#d97706;">$lateCount</div><div class="lbl">យឺត</div></div>
+    <div class="sum-box"><div class="num" style="color:#2563eb;">$excused</div><div class="lbl">ច្បាប់</div></div>
+    <div class="sum-box"><div class="num" style="color:#dc2626;">$absent</div><div class="lbl">អវត្តមាន</div></div>
   </div>
   <table>
     <thead>
@@ -409,28 +409,28 @@ class _AdminAttendancesScreenState extends State<AdminAttendancesScreen> {
                       runSpacing: 8,
                       children: [
                         _buildStatusChoice(
-                          label: AppLanguage.tr('វត្តមាន (Present)', 'Present'),
+                          label: AppLanguage.tr('វត្តមាន', 'Present'),
                           icon: Icons.check_circle_rounded,
                           color: const Color(0xFF16A34A),
                           isSelected: currentStatus == 'present',
                           onTap: () => setDlgState(() => currentStatus = 'present'),
                         ),
                         _buildStatusChoice(
-                          label: AppLanguage.tr('មកយឺត (Late)', 'Late'),
+                          label: AppLanguage.tr('មកយឺត', 'Late'),
                           icon: Icons.access_time_filled_rounded,
                           color: const Color(0xFFD97706),
                           isSelected: currentStatus == 'late',
                           onTap: () => setDlgState(() => currentStatus = 'late'),
                         ),
                         _buildStatusChoice(
-                          label: AppLanguage.tr('អវត្តមាន (Absent)', 'Absent'),
+                          label: AppLanguage.tr('អវត្តមាន', 'Absent'),
                           icon: Icons.cancel_rounded,
                           color: const Color(0xFFDC2626),
                           isSelected: currentStatus == 'absent',
                           onTap: () => setDlgState(() => currentStatus = 'absent'),
                         ),
                         _buildStatusChoice(
-                          label: AppLanguage.tr('មានច្បាប់ (Excused)', 'Excused'),
+                          label: AppLanguage.tr('មានច្បាប់', 'Excused'),
                           icon: Icons.event_note_rounded,
                           color: const Color(0xFF2563EB),
                           isSelected: currentStatus == 'excused',
@@ -442,7 +442,7 @@ class _AdminAttendancesScreenState extends State<AdminAttendancesScreen> {
 
                     // Quick Note Presets
                     Text(
-                      AppLanguage.tr('កំណត់សម្គាល់ (Note / Excuse Reason)៖', 'Note / Reason:'),
+                      AppLanguage.tr('កំណត់សម្គាល់៖', 'Note / Reason:'),
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: textCol),
                     ),
                     const SizedBox(height: 8),
@@ -450,10 +450,10 @@ class _AdminAttendancesScreenState extends State<AdminAttendancesScreen> {
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        _buildQuickChip('មានច្បាប់ឈឺ (Sick Leave)', noteCtrl),
-                        _buildQuickChip('ធុរៈគ្រួសារ (Family)', noteCtrl),
-                        _buildQuickChip('មកយឺត (Late arrival)', noteCtrl),
-                        _buildQuickChip('ទូរស័ព្ទអស់ថ្ម (No battery)', noteCtrl),
+                        _buildQuickChip('មានច្បាប់ឈឺ', noteCtrl),
+                        _buildQuickChip('ធុរៈគ្រួសារ', noteCtrl),
+                        _buildQuickChip('មកយឺត', noteCtrl),
+                        _buildQuickChip('ទូរស័ព្ទអស់ថ្ម', noteCtrl),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -589,7 +589,7 @@ class _AdminAttendancesScreenState extends State<AdminAttendancesScreen> {
 
     return AdminScaffold(
       title: isLecturer
-          ? AppLanguage.tr('វត្តមានសិស្សក្នុងថ្នាក់ (Class Attendance)', 'Class Attendance')
+          ? AppLanguage.tr('វត្តមានសិស្សក្នុងថ្នាក់', 'Class Attendance')
           : AppLanguage.tr('របាយការណ៍ និងគ្រប់គ្រងវត្តមាន', 'Attendance Management'),
       currentRoute: AppRoutes.attendances,
       body: RefreshIndicator(
@@ -797,23 +797,23 @@ class _AdminAttendancesScreenState extends State<AdminAttendancesScreen> {
                               DataColumn(label: Text(AppLanguage.tr('កាលបរិច្ឆេទ', 'Date'))),
                               DataColumn(label: Text(AppLanguage.tr('ម៉ោងស្កេន', 'Scanned Time'))),
                               DataColumn(label: Text(AppLanguage.tr('សម្គាល់', 'Note'))),
-                              DataColumn(label: Text(AppLanguage.tr('សកម្មភាព (Actions)', 'Actions'))),
+                              DataColumn(label: Text(AppLanguage.tr('សកម្មភាព', 'Actions'))),
                             ],
                             rows: _attendances.map((a) {
                               Color statusColor;
                               String statusLabel;
                               if (a.isLate) {
                                 statusColor = const Color(0xFFD97706);
-                                statusLabel = AppLanguage.tr('យឺត (Late)', 'Late');
+                                statusLabel = AppLanguage.tr('យឺត', 'Late');
                               } else if (a.isAbsent) {
                                 statusColor = const Color(0xFFDC2626);
-                                statusLabel = AppLanguage.tr('អវត្តមាន (Absent)', 'Absent');
+                                statusLabel = AppLanguage.tr('អវត្តមាន', 'Absent');
                               } else if (a.isExcused) {
                                 statusColor = const Color(0xFF2563EB);
-                                statusLabel = AppLanguage.tr('មានច្បាប់ (Excused)', 'Excused');
+                                statusLabel = AppLanguage.tr('មានច្បាប់', 'Excused');
                               } else {
                                 statusColor = const Color(0xFF16A34A);
-                                statusLabel = AppLanguage.tr('មក (Present)', 'Present');
+                                statusLabel = AppLanguage.tr('មក', 'Present');
                               }
 
                               return DataRow(
