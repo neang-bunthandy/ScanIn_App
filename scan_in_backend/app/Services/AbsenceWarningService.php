@@ -11,7 +11,8 @@ use App\Models\User;
 
 class AbsenceWarningService
 {
-    public const THRESHOLD = 5;
+    public const THRESHOLD = 10;
+    public const WEEKEND_THRESHOLD = 5;
 
     public static function checkAndWarnForStudents(array $studentIds, ClassModel $class): int
     {
@@ -40,7 +41,7 @@ class AbsenceWarningService
             $subjectClassIds = [$class->id];
         }
 
-        $threshold = ($normalizedShift === 'weekend') ? 3 : self::THRESHOLD;
+        $threshold = ($normalizedShift === 'weekend') ? self::WEEKEND_THRESHOLD : self::THRESHOLD;
         $sessionHours = $class->getDurationHours();
 
         $lecturer = $class->user_id ? User::find($class->user_id) : null;

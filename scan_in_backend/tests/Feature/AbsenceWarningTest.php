@@ -32,7 +32,7 @@ class AbsenceWarningTest extends TestCase
         ], $overrides));
     }
 
-    public function test_student_receives_single_warning_at_five_absences_for_subject(): void
+    public function test_student_receives_single_warning_at_ten_absences_for_weekday_and_five_for_weekend(): void
     {
         Cache::forget('fcm_oauth_access_token');
         Http::fake([
@@ -60,8 +60,8 @@ class AbsenceWarningTest extends TestCase
             'time' => '08:00 - 10:00',
         ]);
 
-        // Add 4 absences -> should NOT trigger warning
-        for ($i = 1; $i <= 4; $i++) {
+        // Add 9 absences -> should NOT trigger warning (Mon-Fri threshold = 10)
+        for ($i = 1; $i <= 9; $i++) {
             Attendance::create([
                 'class_id' => $class->id,
                 'user_id' => $student->id,
@@ -74,7 +74,7 @@ class AbsenceWarningTest extends TestCase
         AbsenceWarningService::checkAndWarnForStudents([$student->id], $class);
         $this->assertEquals(0, AbsenceWarning::where('user_id', $student->id)->count());
 
-        // 5th absence via lecturer manual endpoint -> MUST trigger warning + personal inbox announcement
+        // 10th absence via lecturer manual endpoint -> MUST trigger warning + personal inbox announcement
         $this->actingAs($lecturer, 'sanctum')
             ->postJson('/api/attendances/manual', [
                 'class_id' => $class->id,
@@ -87,18 +87,56 @@ class AbsenceWarningTest extends TestCase
         $this->assertDatabaseHas('absence_warnings', [
             'user_id' => $student->id,
             'subject_key' => 'alg401',
+            'absent_count' => 10,
+        ]);
+
+        // Weekend class triggers warning at 5 absences
+        $weekendClass = ClassModel::create([
+            'user_id' => $lecturer->id,
+            'subject_name' => 'Weekend Lab',
+            'subject_code' => 'WLAB401',
+            'department' => 'IT',
+            'year_level' => 4,
+            'shift' => 'weekend',
+            'room' => '102',
+            'day_of_week' => 'Saturday',
+            'time' => '08:00 - 11:30',
+        ]);
+        for ($i = 1; $i <= 4; $i++) {
+            Attendance::create([
+                'class_id' => $weekendClass->id,
+                'user_id' => $student->id,
+                'status' => 'absent',
+                'check_in_method' => 'auto',
+                'date' => Carbon::today()->subDays($i + 1)->toDateString(),
+            ]);
+        }
+        AbsenceWarningService::checkAndWarnForStudents([$student->id], $weekendClass);
+        $this->assertEquals(0, AbsenceWarning::where('user_id', $student->id)->where('subject_key', 'wlab401')->count());
+
+        Attendance::create([
+            'class_id' => $weekendClass->id,
+            'user_id' => $student->id,
+            'status' => 'absent',
+            'check_in_method' => 'auto',
+            'date' => Carbon::today()->subDays(1)->toDateString(),
+        ]);
+        AbsenceWarningService::checkAndWarnForStudents([$student->id], $weekendClass);
+        $this->assertDatabaseHas('absence_warnings', [
+            'user_id' => $student->id,
+            'subject_key' => 'wlab401',
             'absent_count' => 5,
         ]);
 
         // Student sees warning in Inbox, otherStudent does NOT
         $stuInbox = $this->actingAs($student, 'sanctum')->getJson('/api/announcements');
         $stuInbox->assertStatus(200);
-        $this->assertCount(1, $stuInbox->json('data'));
+        $this->assertCount(2, $stuInbox->json('data'));
 
         $otherInbox = $this->actingAs($otherStudent, 'sanctum')->getJson('/api/announcements');
         $this->assertCount(0, $otherInbox->json('data'));
 
-        // 6th absence must NOT create a duplicate warning
+        // Additional absence must NOT create a duplicate warning for alg401
         $this->actingAs($lecturer, 'sanctum')
             ->postJson('/api/attendances/manual', [
                 'class_id' => $class->id,
@@ -108,6 +146,6 @@ class AbsenceWarningTest extends TestCase
             ])
             ->assertStatus(200);
 
-        $this->assertEquals(1, AbsenceWarning::where('user_id', $student->id)->count());
+        $this->assertEquals(1, AbsenceWarning::where('user_id', $student->id)->where('subject_key', 'alg401')->count());
     }
 }
