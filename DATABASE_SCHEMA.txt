@@ -26,6 +26,8 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - status            (varchar)              -- 'active' | 'graduated' | 'inactive'
       - phone             (varchar, nullable)
       - avatar_url        (varchar, nullable)
+      - avatar_data       (longtext, nullable)   -- Base64 persistent avatar backup in MySQL
+      - avatar_mime       (varchar, nullable)    -- Image MIME type (e.g. image/jpeg)
       - device_id         (varchar, nullable)    -- Bound device ID for Face ID / QR
       - fcm_token            (varchar, nullable)    -- Firebase Cloud Messaging token (Push)
       - must_change_password (tinyint)              -- 1 = force password change on first login
@@ -126,7 +128,9 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - class_id       (bigint, FK -> classes.id)
       - leave_date     (date)
       - reason         (text)
-      - attachment_url (varchar, nullable)
+      - attachment_url  (varchar, nullable)
+      - attachment_data (longtext, nullable)   -- Base64 persistent attachment backup in MySQL
+      - attachment_mime (varchar, nullable)    -- Attachment MIME type
       - status         (enum)                  -- 'pending' | 'approved' | 'rejected'
       - reviewed_by    (bigint, FK -> users.id, nullable)
       - review_note    (varchar, nullable)

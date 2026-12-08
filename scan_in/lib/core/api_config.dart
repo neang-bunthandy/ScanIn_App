@@ -52,6 +52,7 @@ class ApiConfig {
   static String get baseUrl => '$baseOrigin/api';
 
   static String get loginUrl => '$baseUrl/login';
+  static String get meUrl => '$baseUrl/me';
   static String get logoutUrl => '$baseUrl/logout';
   static String get changePasswordUrl => '$baseUrl/user/change-password';
   static String get uploadAvatarUrl => '$baseUrl/profile/avatar';

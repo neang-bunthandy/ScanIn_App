@@ -115,6 +115,36 @@ class AuthService {
     }
   }
 
+  static Future<UserModel?> fetchCurrentUser() async {
+    try {
+      final token = await getToken();
+      if (token == null || token.isEmpty) {
+        return await getCurrentUser();
+      }
+      final response = await http
+          .get(
+            Uri.parse(ApiConfig.meUrl),
+            headers: {
+              'Accept': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        if (data['user'] != null) {
+          final freshUser = UserModel.fromJson(data['user'] as Map<String, dynamic>);
+          await updateCurrentUser(freshUser);
+          return freshUser;
+        }
+      }
+    } catch (_) {
+      // Fallback to cached user when offline or timed out.
+    }
+    return getCurrentUser();
+  }
+
   static Future<bool> isLoggedIn() async {
     final token = await getToken();
     return token != null && token.isNotEmpty;

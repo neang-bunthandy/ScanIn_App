@@ -38,6 +38,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'avatar_data',
+        'avatar_mime',
     ];
 
     protected function casts(): array

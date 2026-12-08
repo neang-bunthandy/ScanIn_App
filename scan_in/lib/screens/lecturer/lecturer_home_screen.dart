@@ -34,8 +34,8 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
   UserModel? _cachedLecturer;
 
   UserModel get lecturer {
-    if (widget.user != null) return widget.user!;
     if (_cachedLecturer != null) return _cachedLecturer!;
+    if (widget.user != null) return widget.user!;
     return UserModel(
       id: 0,
       name: AppLanguage.tr('លោកគ្រូ / អ្នកគ្រូ', 'Lecturer'),
@@ -68,7 +68,11 @@ class _LecturerHomeScreenState extends State<LecturerHomeScreen> {
     if (cached != null && mounted) {
       setState(() => _cachedLecturer = cached);
     }
-    final activeUser = widget.user ?? cached ?? _cachedLecturer;
+    final freshUser = await AuthService.fetchCurrentUser();
+    if (freshUser != null && mounted) {
+      setState(() => _cachedLecturer = freshUser);
+    }
+    final activeUser = freshUser ?? cached ?? _cachedLecturer ?? widget.user;
     final remoteClasses = await ClassService.getLecturerClasses();
 
     final filteredClasses = (activeUser != null && activeUser.role == 'lecturer')

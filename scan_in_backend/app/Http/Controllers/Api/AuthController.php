@@ -172,8 +172,15 @@ class AuthController extends Controller
         $filename = 'avatar_' . $user->id . '_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $extension;
         $path = $file->storeAs('avatars', $filename, 'public');
 
+        $rawBytes = @file_get_contents($file->getRealPath());
+        $mimeType = $file->getMimeType() ?: 'image/jpeg';
+
         $avatarUrl = '/storage/' . $path;
         $user->avatar_url = $avatarUrl;
+        if ($rawBytes !== false) {
+            $user->avatar_data = base64_encode($rawBytes);
+            $user->avatar_mime = $mimeType;
+        }
         $user->save();
 
         return response()->json([

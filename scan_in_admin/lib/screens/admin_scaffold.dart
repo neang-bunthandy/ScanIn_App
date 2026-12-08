@@ -1,4 +1,5 @@
 // Shared Web Admin sidebar, top profile bar, and layout scaffold.
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -7,10 +8,12 @@ import '../core/api_config.dart';
 import '../core/app_colors.dart';
 import '../core/app_language.dart';
 import '../core/app_routes.dart';
+import '../models/leave_request_model.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import '../services/campus_setting_service.dart';
 import '../services/class_service.dart';
+import '../services/leave_request_service.dart';
 import '../utils/web_export_helper.dart';
 
 class AdminScaffold extends StatefulWidget {
@@ -32,6 +35,8 @@ class AdminScaffold extends StatefulWidget {
 class _AdminScaffoldState extends State<AdminScaffold> {
   UserModel? _currentUser;
   bool _reportsExpanded = false;
+  List<LeaveRequestModel> _pendingLeaves = [];
+  Timer? _notificationTimer;
 
   @override
   void initState() {
@@ -42,6 +47,26 @@ class _AdminScaffoldState extends State<AdminScaffold> {
     _currentUser = AuthService.cachedUser;
     if (_currentUser == null) {
       _loadUser();
+    }
+    _loadPendingLeaves();
+    _notificationTimer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _loadPendingLeaves(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _notificationTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadPendingLeaves() async {
+    final items = await LeaveRequestService.getLeaveRequests(status: 'pending');
+    if (mounted) {
+      setState(() {
+        _pendingLeaves = items;
+      });
     }
   }
 
@@ -1022,6 +1047,8 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                                   ),
                                 ),
 
+                              _buildNotificationBell(isDark, textCol),
+
                               PopupMenuButton<String>(
                                 tooltip: AppLanguage.tr('ម៉ឺនុយគណនី', 'Account Menu'),
                                 offset: const Offset(0, 48),
@@ -1201,6 +1228,232 @@ class _AdminScaffoldState extends State<AdminScaffold> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildNotificationBell(bool isDark, Color textCol) {
+    final int pendingCount = _pendingLeaves.length;
+    final Color subTextCol = isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
+    final Color menuBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+
+    String badgeText = '$pendingCount';
+    if (pendingCount > 99) {
+      badgeText = '99+';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 10),
+      child: PopupMenuButton<String>(
+        tooltip: AppLanguage.tr('ការជូនដំណឹងសំណើសុំច្បាប់', 'Leave Request Notifications'),
+        offset: const Offset(0, 48),
+        constraints: const BoxConstraints(minWidth: 320, maxWidth: 360),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        elevation: 8,
+        color: menuBg,
+        onOpened: () {
+          _loadPendingLeaves();
+        },
+        onSelected: (value) {
+          if (value == 'open_leaves') {
+            _navigateTo(AppRoutes.leaveRequests);
+          }
+        },
+        itemBuilder: (context) {
+          final List<PopupMenuEntry<String>> entries = [];
+
+          entries.add(
+            PopupMenuItem<String>(
+              enabled: false,
+              height: 44,
+              child: Row(
+                children: [
+                  const Icon(Icons.notifications_active_rounded, size: 18, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      AppLanguage.tr(
+                        'សំណើសុំច្បាប់ថ្មី ($pendingCount)',
+                        'Pending Leave Requests ($pendingCount)',
+                      ),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.bold,
+                        color: textCol,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+          entries.add(const PopupMenuDivider(height: 1));
+
+          if (_pendingLeaves.isEmpty) {
+            entries.add(
+              PopupMenuItem<String>(
+                enabled: false,
+                height: 64,
+                child: Center(
+                  child: Text(
+                    AppLanguage.tr('មិនមានសំណើសុំច្បាប់ថ្មីទេ', 'No pending leave requests'),
+                    style: TextStyle(fontSize: 12.5, color: subTextCol),
+                  ),
+                ),
+              ),
+            );
+          } else {
+            int maxShow = _pendingLeaves.length;
+            if (maxShow > 6) {
+              maxShow = 6;
+            }
+            for (int i = 0; i < maxShow; i++) {
+              final item = _pendingLeaves[i];
+              String studentTitle = item.studentName;
+              if (item.studentCode != null && item.studentCode!.isNotEmpty) {
+                studentTitle = '${item.studentName} (${item.studentCode})';
+              }
+              entries.add(
+                PopupMenuItem<String>(
+                  value: 'open_leaves',
+                  height: 68,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.event_note_rounded,
+                          size: 18,
+                          color: Color(0xFFD97706),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              studentTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: textCol,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${item.className} • ${item.leaveDate}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              item.reason,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 11.5, color: subTextCol),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          }
+
+          entries.add(const PopupMenuDivider(height: 1));
+          entries.add(
+            PopupMenuItem<String>(
+              value: 'open_leaves',
+              height: 42,
+              child: Center(
+                child: Text(
+                  AppLanguage.tr('មើលសំណើសុំច្បាប់ទាំងអស់ →', 'View All Leave Requests →'),
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          return entries;
+        },
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: pendingCount > 0
+                ? const Color(0xFFEF4444).withValues(alpha: 0.10)
+                : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: pendingCount > 0
+                  ? const Color(0xFFEF4444).withValues(alpha: 0.35)
+                  : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+            ),
+          ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Center(
+                child: Icon(
+                  pendingCount > 0
+                      ? Icons.notifications_active_rounded
+                      : Icons.notifications_none_rounded,
+                  size: 22,
+                  color: pendingCount > 0 ? const Color(0xFFEF4444) : textCol,
+                ),
+              ),
+              if (pendingCount > 0)
+                Positioned(
+                  right: -4,
+                  top: -4,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEF4444),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        badgeText,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          height: 1.1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

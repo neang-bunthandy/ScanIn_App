@@ -529,18 +529,27 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                     CircleAvatar(
                       radius: 44,
                       backgroundColor: AppColors.primaryLight,
-                      backgroundImage: student.avatarUrl != null && student.avatarUrl!.isNotEmpty
-                          ? NetworkImage(ApiConfig.resolveImageUrl(student.avatarUrl) ?? student.avatarUrl!)
-                          : null,
                       child: _isUploadingAvatar
                           ? const SizedBox(
                               width: 28,
                               height: 28,
                               child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
                             )
-                          : (student.avatarUrl == null || student.avatarUrl!.isEmpty
-                              ? const Icon(Icons.person, size: 52, color: AppColors.primary)
-                              : null),
+                          : (student.avatarUrl != null && student.avatarUrl!.isNotEmpty
+                              ? ClipOval(
+                                  child: Image.network(
+                                    ApiConfig.resolveImageUrl(student.avatarUrl) ?? student.avatarUrl!,
+                                    width: 88,
+                                    height: 88,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => const Icon(
+                                      Icons.person,
+                                      size: 52,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                )
+                              : const Icon(Icons.person, size: 52, color: AppColors.primary)),
                     ),
                     InkWell(
                       onTap: _isUploadingAvatar ? null : _showChangeAvatarSheet,

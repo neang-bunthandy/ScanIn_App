@@ -538,18 +538,27 @@ class _LecturerProfileScreenState extends State<LecturerProfileScreen> {
                         CircleAvatar(
                           radius: 44,
                           backgroundColor: AppColors.primaryLight,
-                          backgroundImage: lecturer.avatarUrl != null && lecturer.avatarUrl!.isNotEmpty
-                              ? NetworkImage(ApiConfig.resolveImageUrl(lecturer.avatarUrl) ?? lecturer.avatarUrl!)
-                              : null,
                           child: _isUploadingAvatar
                               ? const SizedBox(
                                   width: 28,
                                   height: 28,
                                   child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
                                 )
-                              : (lecturer.avatarUrl == null || lecturer.avatarUrl!.isEmpty
-                                  ? const Icon(Icons.person, size: 52, color: AppColors.primary)
-                                  : null),
+                              : (lecturer.avatarUrl != null && lecturer.avatarUrl!.isNotEmpty
+                                  ? ClipOval(
+                                      child: Image.network(
+                                        ApiConfig.resolveImageUrl(lecturer.avatarUrl) ?? lecturer.avatarUrl!,
+                                        width: 88,
+                                        height: 88,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, _, _) => const Icon(
+                                          Icons.person,
+                                          size: 52,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    )
+                                  : const Icon(Icons.person, size: 52, color: AppColors.primary)),
                         ),
                         InkWell(
                           onTap: _isUploadingAvatar ? null : _showChangeAvatarSheet,

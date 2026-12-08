@@ -13,10 +13,17 @@ class LeaveRequest extends Model
         'leave_date',
         'reason',
         'attachment_url',
+        'attachment_data',
+        'attachment_mime',
         'status',
         'reviewed_by',
         'review_note',
         'reviewed_at',
+    ];
+
+    protected $hidden = [
+        'attachment_data',
+        'attachment_mime',
     ];
 
     protected $casts = [

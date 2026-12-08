@@ -39,8 +39,8 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
   String _selectedLanguage = 'ខ្មែរ (Khmer)';
 
   UserModel get student {
-    if (widget.user != null) return widget.user!;
     if (_cachedStudent != null) return _cachedStudent!;
+    if (widget.user != null) return widget.user!;
     return UserModel(
       id: 0,
       name: AppLanguage.tr('សិស្ស / និស្សិត', 'Student'),
@@ -62,6 +62,10 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
     final cached = await AuthService.getCurrentUser();
     if (cached != null && mounted) {
       setState(() => _cachedStudent = cached);
+    }
+    final freshUser = await AuthService.fetchCurrentUser();
+    if (freshUser != null && mounted) {
+      setState(() => _cachedStudent = freshUser);
     }
     final remoteClasses = await ClassService.getStudentClasses();
     final remoteAttendances = await AttendanceService.getMyAttendanceHistory();

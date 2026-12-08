@@ -21,25 +21,65 @@ $registerApiRoutes = function () {
     Route::get('/avatars/{filename}', function ($filename) {
         $safeName = basename((string)$filename);
         $path = storage_path('app/public/avatars/' . $safeName);
-        if (!file_exists($path)) {
-            abort(404);
+        if (file_exists($path)) {
+            return response()->file($path, [
+                'Access-Control-Allow-Origin' => '*',
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
         }
-        return response()->file($path, [
-            'Access-Control-Allow-Origin' => '*',
-            'Cache-Control' => 'public, max-age=86400',
-        ]);
+
+        $user = \App\Models\User::where('avatar_url', '/storage/avatars/' . $safeName)
+            ->first(['avatar_data', 'avatar_mime']);
+        if ($user && !empty($user->avatar_data)) {
+            $binary = base64_decode($user->avatar_data, true);
+            if ($binary !== false) {
+                $dir = dirname($path);
+                if (!is_dir($dir)) {
+                    @mkdir($dir, 0755, true);
+                }
+                @file_put_contents($path, $binary);
+
+                return response($binary, 200, [
+                    'Content-Type' => $user->avatar_mime ?: 'image/jpeg',
+                    'Access-Control-Allow-Origin' => '*',
+                    'Cache-Control' => 'public, max-age=86400',
+                ]);
+            }
+        }
+
+        abort(404);
     });
 
     Route::get('/leave-attachments/{filename}', function ($filename) {
         $safeName = basename((string)$filename);
         $path = storage_path('app/public/leave_attachments/' . $safeName);
-        if (!file_exists($path)) {
-            abort(404);
+        if (file_exists($path)) {
+            return response()->file($path, [
+                'Access-Control-Allow-Origin' => '*',
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
         }
-        return response()->file($path, [
-            'Access-Control-Allow-Origin' => '*',
-            'Cache-Control' => 'public, max-age=86400',
-        ]);
+
+        $leave = \App\Models\LeaveRequest::where('attachment_url', '/storage/leave_attachments/' . $safeName)
+            ->first(['attachment_data', 'attachment_mime']);
+        if ($leave && !empty($leave->attachment_data)) {
+            $binary = base64_decode($leave->attachment_data, true);
+            if ($binary !== false) {
+                $dir = dirname($path);
+                if (!is_dir($dir)) {
+                    @mkdir($dir, 0755, true);
+                }
+                @file_put_contents($path, $binary);
+
+                return response($binary, 200, [
+                    'Content-Type' => $leave->attachment_mime ?: 'image/jpeg',
+                    'Access-Control-Allow-Origin' => '*',
+                    'Cache-Control' => 'public, max-age=86400',
+                ]);
+            }
+        }
+
+        abort(404);
     });
 
     Route::middleware('auth:sanctum')->group(function () {

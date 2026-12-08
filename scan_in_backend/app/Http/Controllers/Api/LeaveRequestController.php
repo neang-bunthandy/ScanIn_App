@@ -110,9 +110,17 @@ class LeaveRequestController extends Controller
         }
 
         $attachmentUrl = null;
+        $attachmentData = null;
+        $attachmentMime = null;
         if ($request->hasFile('attachment')) {
-            $path = $request->file('attachment')->store('leave_attachments', 'public');
+            $uploadedFile = $request->file('attachment');
+            $path = $uploadedFile->store('leave_attachments', 'public');
             $attachmentUrl = '/storage/' . $path;
+            $rawBytes = @file_get_contents($uploadedFile->getRealPath());
+            if ($rawBytes !== false) {
+                $attachmentData = base64_encode($rawBytes);
+                $attachmentMime = $uploadedFile->getMimeType() ?: 'image/jpeg';
+            }
         }
 
         $leaveRequest = LeaveRequest::create([
@@ -121,6 +129,8 @@ class LeaveRequestController extends Controller
             'leave_date' => $leaveDate,
             'reason' => trim($validated['reason']),
             'attachment_url' => $attachmentUrl,
+            'attachment_data' => $attachmentData,
+            'attachment_mime' => $attachmentMime,
             'status' => 'pending',
         ]);
 
