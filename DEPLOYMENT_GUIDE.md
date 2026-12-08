@@ -185,3 +185,14 @@ flutter build apk --release --dart-define=API_URL=https://scaninapp-production.u
    cd C:\Flutter_Project\Scan_In_App\scan_in
    flutter build apk --release --dart-define=API_URL=https://scaninapp-production.up.railway.app
    ```
+
+---
+
+## ផ្នែកទី ៦៖ កត់ចំណាំសំខាន់សម្រាប់ APK Update & GitHub Releases
+
+1. **ដំឡើង Version ក្នុង `scan_in/pubspec.yaml` មុន Build APK ថ្មី៖**
+   - កែបន្ទាត់ `version: 1.0.0+1` ➔ **`version: 1.1.0+2`** (លេខខាងក្រោយ `+` គឺ Android `versionCode` ត្រូវធំជាងជំនាន់មុនជានិច្ច) ដើម្បីឱ្យទូរស័ព្ទសិស្សដំឡើង Update ជាន់លើ App ចាស់បានដោយមិនបាច់លុបចោល។
+2. **បង្ហោះឡើង GitHub Releases (មិនច្រឡំជំនាន់គ្នា)៖**
+   - ប្ដូរឈ្មោះ `scan_in/build/app/outputs/flutter-apk/app-release.apk` ទៅជា **`ScanIn.apk`**។
+   - ចូល GitHub ➔ **Releases** (ខាងស្ដាំ) ➔ **Draft a new release** ➔ បង្កើត Tag ថ្មី (ឧ. `v1.1.0`) ➔ Attach **`ScanIn.apk`** ➔ **Publish release**។
+   - GitHub បែងចែក File តាម Tag នីមួយៗដាច់ដោយឡែក (`v1.0.0`, `v1.1.0`...) ឯប៊ូតុងទាញយកលើ Web Admin (`releases/latest/download/ScanIn.apk`) នឹងបញ្ជូនទៅ **Release ចុងក្រោយគេ** ដោយស្វ័យប្រវត្តិ។
