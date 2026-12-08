@@ -1008,8 +1008,6 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                   alignment: Alignment.centerLeft,
                   child: Row(
                     children: [
-                      _buildNotificationBell(isDark, textCol),
-                      const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           widget.title,
@@ -1215,6 +1213,7 @@ class _AdminScaffoldState extends State<AdminScaffold> {
                                   ),
                                 ),
                               ),
+                              _buildNotificationBell(isDark, textCol),
                             ],
                           ),
                     ],
@@ -1243,7 +1242,7 @@ class _AdminScaffoldState extends State<AdminScaffold> {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(right: 10),
+      padding: const EdgeInsets.only(left: 10),
       child: PopupMenuButton<String>(
         tooltip: AppLanguage.tr('ការជូនដំណឹងសំណើសុំច្បាប់', 'Leave Request Notifications'),
         offset: const Offset(0, 48),
