@@ -615,6 +615,12 @@
     - **ចំណាំបន្ថែម & FFCF Audit បិទវគ្គ (យប់ 07 ធ្នូ 2026)៖**
       - ជួសជុលបញ្ហា Excel `.xlsx` Import (`Null check operator used on a null value` ក្នុង `decodeExcelBytesSafely`) និង Batch Import 50 នាក់/ម្ដង រួចរាល់ — កុំភ្លេច Rebuild & Deploy Web Admin ពេលបើកម៉ាស៊ីនវិញ។
       - អនុវត្ត FFCF Audit៖ លុបថតចាស់ `scan_in/build_corrupt`, ប្ដូរ Dart null-aware map elements (`'k': ?v`) ទាំង ១០ កន្លែងក្នុង `scan_in_admin/lib/services/class_service.dart` ទៅជា `if (v != null)` ធម្មតាតាម `CLEANUP_RULE.md`, អាប់ដេត `README.md`, និងផ្ទៀងផ្ទាត់ `flutter analyze --no-pub` ទាំង `scan_in_admin` & `scan_in` (**No issues found!**)។
+13. **ជំហានទី ១២ — Profile Sync, Notification Bell, Shift Threshold & UI Cleanup + FFCF Audit (០៨ ធ្នូ 2026) ✅ រួចរាល់ ១០០%៖**
+    - **រក្សាទុករូបថតអចិន្ត្រៃយ៍ក្នុង MySQL + Mobile `/api/me` Sync (`c414967`)៖** បន្ថែម `avatar_data`/`avatar_mime` (`users`) និង `attachment_data`/`attachment_mime` (`leave_requests`) ការពារកុំឱ្យបាត់រូបពេល Railway Restart + Sync Profile គ្រប់ទូរស័ព្ទលើ Mobile App។
+    - **កណ្ដឹងជូនដំណឹងសំណើសុំច្បាប់ (`🔔`) (`4f3db7c`)៖** បន្ថែម Notification Bell + Red Badge នៅខាងស្ដាំនៃ Profile ក្នុង `AdminScaffold` (ប្រើបានទាំង Master Admin, Sub-Admin និង Lecturer លើ Web, Auto-refresh 30s)។
+    - **ប្រព័ន្ធវេនសិក្សា ៤ ប្រភេទ + Threshold (`20662dd`, `72b253d`)៖** Migration `shift`, Shift Isolation ក្នុង Class/QR/Auto-Absent/Import Excel, និងកំណត់ Absence Warning (`សៅរ៍–អាទិត្យ = 5 ដង`, `ចន្ទ–សុក្រ = 10 ដង`)។
+    - **សម្អាត UI ភាសាខ្មែរ (`af91f94`, `0d9c28c`)៖** លុបវង់ក្រចកអង់គ្លេសមិនចាំបាច់ 225 កន្លែងលើ 19 Files ទាំង Web & Mobile (រក្សាតែពាក្យបច្ចេកទេស និងតម្លៃ DB)។
+    - **FFCF Audit បិទវគ្គ (០៨ ធ្នូ 2026)៖** `php artisan test` (**62 passed, 401 assertions**), `flutter analyze --no-pub` ទាំង `scan_in_admin` & `scan_in` (**No issues found!**), Local MySQL ស្អាតគ្មាន Data Test (`admin: 1, sub_admin: 1, lecturer: 1, student: 42, test_emails: []`), អាប់ដេត `DATABASE_SCHEMA.txt` & `NOTEBOOK.md` រួចរាល់ — រង់ចាំ Deploy សរុបឡើង Cloud (`git push` + `firebase deploy` + `flutter build apk`)។
 
 
 
