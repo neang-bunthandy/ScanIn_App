@@ -11,6 +11,7 @@ class ClassModel {
   final String? department;
   final String? generation;
   final int? yearLevel;
+  final String? shift;
   final String room;
   final String dayOfWeek;
   final String time;
@@ -36,6 +37,7 @@ class ClassModel {
     this.department,
     this.generation,
     this.yearLevel,
+    this.shift,
     required this.room,
     required this.dayOfWeek,
     required this.time,
@@ -136,6 +138,7 @@ class ClassModel {
       yearLevel: json['year_level'] is int
           ? json['year_level'] as int
           : int.tryParse(json['year_level']?.toString() ?? ''),
+      shift: json['shift']?.toString(),
       room: json['room'] as String? ?? '',
       dayOfWeek: json['day_of_week'] as String? ?? '',
       time: json['time'] as String? ?? '',
@@ -166,6 +169,7 @@ class ClassModel {
       'department': department,
       'generation': generation,
       'year_level': yearLevel,
+      'shift': shift,
       'room': room,
       'day_of_week': dayOfWeek,
       'time': time,
@@ -193,6 +197,7 @@ class ClassModel {
     String? department,
     String? generation,
     int? yearLevel,
+    String? shift,
     String? room,
     String? dayOfWeek,
     String? time,
@@ -218,6 +223,7 @@ class ClassModel {
       department: department ?? this.department,
       generation: generation ?? this.generation,
       yearLevel: yearLevel ?? this.yearLevel,
+      shift: shift ?? this.shift,
       room: room ?? this.room,
       dayOfWeek: dayOfWeek ?? this.dayOfWeek,
       time: time ?? this.time,

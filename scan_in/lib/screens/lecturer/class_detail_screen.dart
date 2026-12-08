@@ -306,6 +306,7 @@ class _ClassDetailScreenState extends State<ClassDetailScreen> {
                               if (c.department != null && c.department!.isNotEmpty) c.department!,
                               if (c.yearLevel != null) 'ឆ្នាំទី ${c.yearLevel}',
                               if (c.generation != null && c.generation!.isNotEmpty) c.generation!,
+                              if (ClassModel.shiftLabel(c.shift).isNotEmpty) ClassModel.shiftLabel(c.shift),
                             ].join(' · '),
                             style: TextStyle(
                               fontSize: 12.5,

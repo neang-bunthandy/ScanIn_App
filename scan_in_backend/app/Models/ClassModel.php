@@ -19,6 +19,7 @@ class ClassModel extends Model
         'department',
         'generation',
         'year_level',
+        'shift',
         'room',
         'day_of_week',
         'time',
@@ -78,6 +79,9 @@ class ClassModel extends Model
                     $classModel->year_level = (int) $matches[1];
                 }
             }
+            if ($classModel->shift !== null) {
+                $classModel->shift = self::normalizeShift((string) $classModel->shift);
+            }
         });
     }
 
@@ -127,6 +131,107 @@ class ClassModel extends Model
             return $numA === $numB;
         }
         return false;
+    }
+
+    public static function normalizeShift(?string $shift): ?string
+    {
+        if ($shift === null) {
+            return null;
+        }
+        $clean = strtolower(trim($shift));
+        if ($clean === '') {
+            return null;
+        }
+
+        if (
+            $clean === 'weekend' ||
+            str_contains($clean, 'weekend') ||
+            str_contains($clean, 'sat') ||
+            str_contains($clean, 'sun') ||
+            str_contains($clean, 'សៅរ៍') ||
+            str_contains($clean, 'អាទិត្យ') ||
+            str_contains($clean, 'ចុងសប្តាហ៍')
+        ) {
+            return 'weekend';
+        }
+
+        if (
+            $clean === 'weekday_morning' ||
+            $clean === 'morning' ||
+            str_contains($clean, 'morning') ||
+            str_contains($clean, 'ព្រឹក')
+        ) {
+            return 'weekday_morning';
+        }
+
+        if (
+            $clean === 'weekday_afternoon' ||
+            $clean === 'afternoon' ||
+            str_contains($clean, 'afternoon') ||
+            str_contains($clean, 'រសៀល')
+        ) {
+            return 'weekday_afternoon';
+        }
+
+        if (
+            $clean === 'weekday_evening' ||
+            $clean === 'evening' ||
+            $clean === 'night' ||
+            str_contains($clean, 'evening') ||
+            str_contains($clean, 'night') ||
+            str_contains($clean, 'យប់') ||
+            str_contains($clean, 'ល្ងាច')
+        ) {
+            return 'weekday_evening';
+        }
+
+        return null;
+    }
+
+    public static function shiftLabel(?string $shift): string
+    {
+        $norm = self::normalizeShift($shift);
+        if ($norm === 'weekday_morning') {
+            return 'ចន្ទ–សុក្រ (ព្រឹក)';
+        }
+        if ($norm === 'weekday_afternoon') {
+            return 'ចន្ទ–សុក្រ (រសៀល)';
+        }
+        if ($norm === 'weekday_evening') {
+            return 'ចន្ទ–សុក្រ (យប់)';
+        }
+        if ($norm === 'weekend') {
+            return 'សៅរ៍–អាទិត្យ';
+        }
+        return '';
+    }
+
+    public static function matchesShift(?string $studentShift, ?string $classShift): bool
+    {
+        $normClass = self::normalizeShift($classShift);
+        if ($normClass === null) {
+            return true;
+        }
+        $normStudent = self::normalizeShift($studentShift);
+        if ($normStudent === null) {
+            return false;
+        }
+        return $normStudent === $normClass;
+    }
+
+    public function getDurationHours(): float
+    {
+        $bounds = $this->parseTimeBounds();
+        if ($bounds !== null) {
+            $minutes = $bounds['start']->diffInMinutes($bounds['end']);
+            if ($minutes > 0) {
+                return round($minutes / 60.0, 2);
+            }
+        }
+        if ($this->shift === 'weekend') {
+            return 3.0;
+        }
+        return 1.5;
     }
 
     public function attendances()

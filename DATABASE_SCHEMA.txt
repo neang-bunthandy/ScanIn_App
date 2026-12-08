@@ -23,6 +23,7 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - generation        (varchar, nullable)    -- Batch / Generation
       - intake_year       (varchar, nullable)    -- Start year
       - year_level        (tinyint, nullable)    -- Year 1 to 5
+      - shift             (varchar, nullable)    -- 'weekday_morning' | 'weekday_afternoon' | 'weekday_evening' | 'weekend'
       - status            (varchar)              -- 'active' | 'graduated' | 'inactive'
       - phone             (varchar, nullable)
       - avatar_url        (varchar, nullable)
@@ -45,6 +46,7 @@ SCANIN APP — DATABASE SCHEMA & ERD REFERENCE (FOR THESIS / DIAGRAMS)
       - department         (varchar, nullable)
       - generation         (varchar, nullable)
       - year_level         (tinyint, nullable)     -- Year 1 to 5
+      - shift              (varchar, nullable)     -- 'weekday_morning' | 'weekday_afternoon' | 'weekday_evening' | 'weekend'
       - room               (varchar, nullable)
       - day_of_week        (varchar, nullable)
       - time               (varchar, nullable)     -- e.g. '07:00 - 08:30'

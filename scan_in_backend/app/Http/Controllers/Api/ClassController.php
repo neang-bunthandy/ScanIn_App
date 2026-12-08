@@ -59,6 +59,20 @@ class ClassController extends Controller
                           ->orWhere('generation', '');
                     });
                 }
+
+                $studentShift = ClassModel::normalizeShift($user->shift);
+                if ($studentShift !== null) {
+                    $query->where(function ($q) use ($studentShift) {
+                        $q->whereNull('shift')
+                          ->orWhere('shift', '')
+                          ->orWhere('shift', $studentShift);
+                    });
+                } else {
+                    $query->where(function ($q) {
+                        $q->whereNull('shift')
+                          ->orWhere('shift', '');
+                    });
+                }
             } else {
                 $query->whereRaw('1 = 0');
             }
@@ -72,6 +86,12 @@ class ClassController extends Controller
         }
         if ($request->filled('year_level')) {
             $query->where('year_level', (int) ClassModel::toArabicDigits((string) $request->year_level));
+        }
+        if ($request->filled('shift')) {
+            $targetShift = ClassModel::normalizeShift((string) $request->shift);
+            if ($targetShift !== null) {
+                $query->where('shift', $targetShift);
+            }
         }
         if ($request->filled('generation')) {
             $targetGen = ClassModel::normalizeGeneration((string) $request->generation);
@@ -104,7 +124,7 @@ class ClassController extends Controller
                 $q->whereNull('status')
                   ->orWhere('status', 'active');
             })
-            ->select('department', 'year_level', 'generation')
+            ->select('department', 'year_level', 'generation', 'shift')
             ->get();
 
         $sessionCounts = \App\Models\Attendance::selectRaw('class_id, COUNT(DISTINCT date) as total_days')
@@ -133,11 +153,13 @@ class ClassController extends Controller
                 $classDept = trim((string)$c->department);
                 $classYear = $c->year_level !== null ? (int)$c->year_level : null;
                 $classGen = trim((string)($c->generation ?? ''));
+                $classShift = ClassModel::normalizeShift($c->shift);
 
-                $realStudentCount = $allStudents->filter(function ($s) use ($classDept, $classYear, $classGen) {
+                $realStudentCount = $allStudents->filter(function ($s) use ($classDept, $classYear, $classGen, $classShift) {
                     if (trim((string)$s->department) !== $classDept) return false;
                     if ($classYear !== null && (int)($s->year_level ?? 0) !== $classYear) return false;
                     if ($classGen !== '' && !\App\Models\ClassModel::matchesGeneration($s->generation, $classGen)) return false;
+                    if ($classShift !== null && !\App\Models\ClassModel::matchesShift($s->shift, $classShift)) return false;
                     return true;
                 })->count();
             }
@@ -164,6 +186,9 @@ class ClassController extends Controller
                 'department' => $c->department,
                 'generation' => $c->generation,
                 'year_level' => $c->year_level !== null ? (int)$c->year_level : null,
+                'shift' => $c->shift,
+                'shift_label' => ClassModel::shiftLabel($c->shift),
+                'duration_hours' => $c->getDurationHours(),
                 'room' => $c->room,
                 'day_of_week' => $c->day_of_week,
                 'time' => $c->time,
@@ -217,6 +242,7 @@ class ClassController extends Controller
             'department' => 'nullable|string|max:255',
             'generation' => 'nullable|string|max:255',
             'year_level' => 'nullable|integer|min:1|max:5',
+            'shift' => 'nullable|string|max:50',
             'lecturer_id' => 'nullable|exists:users,id',
             'room' => 'nullable|string|max:100',
             'day_of_week' => 'nullable|string|max:50',
@@ -239,6 +265,8 @@ class ClassController extends Controller
 
         $code = strtoupper(trim($request->subject_code));
         $qrToken = $request->qr_token ?? ('SCANIN-' . $code . '-' . date('Y'));
+        $normalizedShift = $request->filled('shift') ? ClassModel::normalizeShift($request->shift) : null;
+        $defaultTotalSessions = ($normalizedShift !== null && $normalizedShift !== 'weekend') ? 30 : 15;
 
         $class = ClassModel::create([
             'user_id' => $userId,
@@ -247,6 +275,7 @@ class ClassController extends Controller
             'department' => $department,
             'generation' => $request->filled('generation') ? ClassModel::normalizeGeneration($request->generation) : null,
             'year_level' => $request->filled('year_level') ? (int)$request->year_level : null,
+            'shift' => $normalizedShift,
             'room' => $request->room,
             'day_of_week' => $request->day_of_week,
             'time' => $request->time,
@@ -255,7 +284,7 @@ class ClassController extends Controller
             'academic_year' => $request->academic_year ?? date('Y'),
             'student_count' => $request->student_count ?? 0,
             'completed_sessions' => $request->input('completed_sessions') ?? 0,
-            'total_sessions' => $request->input('total_sessions') ?: 15,
+            'total_sessions' => $request->input('total_sessions') ?: $defaultTotalSessions,
             'description' => $request->description,
             'is_qr_active' => $request->is_qr_active ?? false,
             'qr_token' => $qrToken,
@@ -389,6 +418,7 @@ class ClassController extends Controller
             'department' => 'nullable|string|max:255',
             'generation' => 'nullable|string|max:255',
             'year_level' => 'nullable|integer|min:1|max:5',
+            'shift' => 'nullable|string|max:50',
             'lecturer_id' => 'nullable|exists:users,id',
             'room' => 'nullable|string|max:100',
             'day_of_week' => 'nullable|string|max:50',
@@ -407,6 +437,7 @@ class ClassController extends Controller
         if ($request->has('department')) $class->department = $request->filled('department') ? trim($request->department) : null;
         if ($request->has('generation')) $class->generation = $request->filled('generation') ? ClassModel::normalizeGeneration($request->generation) : null;
         if ($request->has('year_level')) $class->year_level = $request->filled('year_level') ? (int)$request->year_level : null;
+        if ($request->has('shift')) $class->shift = $request->filled('shift') ? ClassModel::normalizeShift($request->shift) : null;
         if ($request->has('lecturer_id') && $request->lecturer_id) $class->user_id = $request->lecturer_id;
         if ($request->has('room')) $class->room = $request->room;
         if ($request->has('day_of_week')) $class->day_of_week = $request->day_of_week;
@@ -519,6 +550,10 @@ class ClassController extends Controller
                 $studentsQuery->where('generation', trim((string)$class->generation));
             }
         }
+        $classShift = ClassModel::normalizeShift($class->shift);
+        if ($classShift !== null) {
+            $studentsQuery->where('shift', $classShift);
+        }
 
         $students = $studentsQuery
             ->orderBy('student_code')
@@ -536,6 +571,7 @@ class ClassController extends Controller
                     'generation' => $s->generation,
                     'intake_year' => $s->intake_year,
                     'year_level' => $s->year_level !== null ? (int)$s->year_level : null,
+                    'shift' => $s->shift,
                     'status' => $s->status ?? 'active',
                     'phone' => $s->phone,
                     'gender' => $s->gender,
@@ -576,6 +612,10 @@ class ClassController extends Controller
                     $updates[$field] = (int) $matches[1];
                 }
             }
+        }
+
+        if ($request->has('shift') && $request->input('shift') !== null) {
+            $updates['shift'] = ClassModel::normalizeShift((string) $request->input('shift'));
         }
 
         if (!empty($updates)) {

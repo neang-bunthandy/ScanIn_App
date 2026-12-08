@@ -61,6 +61,67 @@ class ClassService {
     'inactive',
   ];
 
+  static const List<String> presetShifts = [
+    'weekday_morning',
+    'weekday_afternoon',
+    'weekday_evening',
+    'weekend',
+  ];
+
+  static String? normalizeShift(String? raw) {
+    if (raw == null) return null;
+    final clean = raw.trim().toLowerCase();
+    if (clean.isEmpty) return null;
+
+    if (clean == 'weekend' ||
+        clean.contains('weekend') ||
+        clean.contains('sat') ||
+        clean.contains('sun') ||
+        clean.contains('សៅរ៍') ||
+        clean.contains('អាទិត្យ') ||
+        clean.contains('ចុងសប្តាហ៍')) {
+      return 'weekend';
+    }
+    if (clean == 'weekday_morning' ||
+        clean == 'morning' ||
+        clean.contains('morning') ||
+        clean.contains('ព្រឹក')) {
+      return 'weekday_morning';
+    }
+    if (clean == 'weekday_afternoon' ||
+        clean == 'afternoon' ||
+        clean.contains('afternoon') ||
+        clean.contains('រសៀល')) {
+      return 'weekday_afternoon';
+    }
+    if (clean == 'weekday_evening' ||
+        clean == 'evening' ||
+        clean == 'night' ||
+        clean.contains('evening') ||
+        clean.contains('night') ||
+        clean.contains('យប់') ||
+        clean.contains('ល្ងាច')) {
+      return 'weekday_evening';
+    }
+    return null;
+  }
+
+  static String shiftLabel(String? shift) {
+    final norm = normalizeShift(shift);
+    if (norm == 'weekday_morning') return 'ចន្ទ–សុក្រ (ព្រឹក)';
+    if (norm == 'weekday_afternoon') return 'ចន្ទ–សុក្រ (រសៀល)';
+    if (norm == 'weekday_evening') return 'ចន្ទ–សុក្រ (យប់)';
+    if (norm == 'weekend') return 'សៅរ៍–អាទិត្យ';
+    return 'មិនទាន់កំណត់វេន';
+  }
+
+  static int recommendedTotalSessions(String? shift) {
+    final norm = normalizeShift(shift);
+    if (norm == 'weekend') return 15;
+    if (norm != null) return 30;
+    return 15;
+  }
+
   static String studentStatusLabel(String? status) {
     switch ((status ?? 'active').toLowerCase()) {
       case 'graduated':
@@ -534,6 +595,7 @@ class ClassService {
     String? generation,
     String? intakeYear,
     int? yearLevel,
+    String? shift,
     String? department,
     String? status,
   }) async {
@@ -547,6 +609,7 @@ class ClassService {
         if (generation != null && generation.isNotEmpty) 'generation': normalizeGeneration(generation),
         if (intakeYear != null && intakeYear.isNotEmpty) 'intake_year': toArabicDigits(intakeYear).trim(),
         if (yearLevel != null) 'year_level': '$yearLevel',
+        if (shift != null && shift.isNotEmpty) 'shift': shift,
         if (department != null && department.isNotEmpty) 'department': department,
         if (status != null && status.isNotEmpty) 'status': status,
       };
@@ -586,6 +649,7 @@ class ClassService {
     String? generation,
     String? intakeYear,
     int? yearLevel,
+    String? shift,
     String? status,
     String? phone,
   }) async {
@@ -607,6 +671,9 @@ class ClassService {
       };
       if (yearLevel != null) {
         body['year_level'] = yearLevel;
+      }
+      if (shift != null && shift.isNotEmpty) {
+        body['shift'] = normalizeShift(shift) ?? shift;
       }
 
       final response = await http.post(
@@ -644,6 +711,7 @@ class ClassService {
     String? generation,
     String? intakeYear,
     int? yearLevel,
+    String? shift,
     String? status,
     String? phone,
   }) async {
@@ -663,6 +731,9 @@ class ClassService {
       };
       if (yearLevel != null) {
         body['year_level'] = yearLevel;
+      }
+      if (shift != null) {
+        body['shift'] = shift.isNotEmpty ? (normalizeShift(shift) ?? '') : '';
       }
       if (status != null) {
         body['status'] = status;
@@ -966,6 +1037,7 @@ class ClassService {
     String? department,
     String? generation,
     int? yearLevel,
+    String? shift,
     String? room,
     String? dayOfWeek,
     String? time,
@@ -988,6 +1060,9 @@ class ClassService {
       };
       if (yearLevel != null) {
         body['year_level'] = yearLevel;
+      }
+      if (shift != null && shift.isNotEmpty) {
+        body['shift'] = normalizeShift(shift) ?? shift;
       }
       if (classDate != null) {
         body['class_date'] = toArabicDigits(classDate).trim();
@@ -1025,6 +1100,7 @@ class ClassService {
     String? department,
     String? generation,
     int? yearLevel,
+    String? shift,
     String? room,
     String? dayOfWeek,
     String? time,
@@ -1048,6 +1124,9 @@ class ClassService {
       };
       if (yearLevel != null) {
         body['year_level'] = yearLevel;
+      }
+      if (shift != null) {
+        body['shift'] = shift.isNotEmpty ? (normalizeShift(shift) ?? '') : '';
       }
       if (classDate != null) {
         body['class_date'] = toArabicDigits(classDate).trim();

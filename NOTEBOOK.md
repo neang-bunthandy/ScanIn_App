@@ -599,7 +599,7 @@
     - បន្ថែម DB Composite Indexes (`2026_12_07_000006_add_performance_indexes`), Pagination លើ `Classes`, `LeaveRequests`, `AuditLogs`, និងឯកសារ Deploy (`Procfile`, `.env.production.example`, `firebase.json`, `DEPLOYMENT_GUIDE.md`)។
     - Deploy Backend + MySQL ជោគជ័យលើ **Railway** (`https://scaninapp-production.up.railway.app`) + បង្កើត Master Admin (`masteradmin@scanin.edu.kh`) + បន្ថែម `FIREBASE_CREDENTIALS_JSON` ក្នុង `FcmService.php` សម្រាប់ Cloud Push Notification។
     - Deploy Web Admin ជោគជ័យលើ **Firebase Hosting** (`https://scanin-app-notification.web.app`), បង្កើត **Logo ថ្មី ScanIn** + ប្ដូរឈ្មោះ App (`ScanIn` / `ScanIn Admin` + PWA manifest) និងប៊ូតុងទាញយក `ScanIn.apk` តាម GitHub Releases។
-12. **ជំហានទី ១១ — ប្រព័ន្ធវេនសិក្សា Study Shift (ចន្ទ–សុក្រ vs សៅរ៍–អាទិត្យ) ⏳ រង់ចាំអនុវត្តថ្ងៃស្អែក (កត់ត្រា 07 ធ្នូ 2026)៖**
+12. **ជំហានទី ១១ — ប្រព័ន្ធវេនសិក្សា Study Shift (ចន្ទ–សុក្រ vs សៅរ៍–អាទិត្យ) ✅ រួចរាល់ ១០០% (០៨ ធ្នូ 2026)៖**
     - **វេនសិក្សាទាំង ៤ ប្រភេទ (គ្មាន Group A/B ទេ)៖**
       - `weekday_morning` — ចន្ទ–សុក្រ (ព្រឹក)
       - `weekday_afternoon` — ចន្ទ–សុក្រ (រសៀល)

@@ -84,7 +84,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
     for (final c in _filteredClasses) {
       final codeKey = c.subjectCode.trim().toUpperCase();
       final key = codeKey.isNotEmpty
-          ? '${codeKey}_${c.department ?? ''}_${ClassService.normalizeGeneration(c.generation)}'
+          ? '${codeKey}_${c.department ?? ''}_${ClassService.normalizeGeneration(c.generation)}_${ClassService.normalizeShift(c.shift) ?? ''}'
           : 'ID_${c.id}';
       map.putIfAbsent(key, () => []).add(c);
     }
@@ -199,7 +199,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
     final codeCtrl = TextEditingController();
     final roomCtrl = TextEditingController(text: 'Room A-101');
     final timeCtrl = TextEditingController(text: '07:00 - 08:30');
-    final totalSessionsCtrl = TextEditingController(text: '15');
+    final totalSessionsCtrl = TextEditingController(text: '30');
     final academicYearOptions = ClassService.buildAcademicYearOptions(
       _classes.map((c) => c.academicYear),
     );
@@ -237,6 +237,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
         .toList();
 
     int selectedYearLevel = 1;
+    String selectedShift = 'weekday_morning';
     int? selectedLecturerId;
 
     final lecturers = await ClassService.getLecturers();
@@ -711,6 +712,30 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 14),
+                      DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        initialValue: selectedShift,
+                        decoration: InputDecoration(
+                          labelText: AppLanguage.tr('វេនសិក្សា (Study Shift)', 'Study Shift'),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        ),
+                        items: ClassService.presetShifts
+                            .map((sh) => DropdownMenuItem<String>(
+                                  value: sh,
+                                  child: Text(ClassService.shiftLabel(sh), overflow: TextOverflow.ellipsis),
+                                ))
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setDlgState(() {
+                              selectedShift = val;
+                              totalSessionsCtrl.text = '${ClassService.recommendedTotalSessions(val)}';
+                            });
+                          }
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -765,6 +790,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                       department: deptVal,
                       generation: generationCtrl.text.trim(),
                       yearLevel: selectedYearLevel,
+                      shift: selectedShift,
                       lecturerId: selectedLecturerId ?? 1,
                       academicYear: academicYearCtrl.text.trim().isNotEmpty
                           ? academicYearCtrl.text.trim()
@@ -846,6 +872,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
     int selectedYearLevel = (c.yearLevel != null && c.yearLevel! >= 1 && c.yearLevel! <= 5)
         ? c.yearLevel!
         : 1;
+    String? selectedShift = ClassService.normalizeShift(c.shift);
     final genOptions = ClassService.buildGenerationOptions(
       _classes.map((item) => item.generation ?? ''),
     );
@@ -1144,6 +1171,31 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                         ],
                       ),
                       const SizedBox(height: 14),
+                      DropdownButtonFormField<String?>(
+                        isExpanded: true,
+                        initialValue: selectedShift,
+                        decoration: InputDecoration(
+                          labelText: AppLanguage.tr('វេនសិក្សា (Study Shift)', 'Study Shift'),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        ),
+                        items: [
+                          DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text(AppLanguage.tr('មិនទាន់កំណត់វេន', 'Not specified')),
+                          ),
+                          ...ClassService.presetShifts.map(
+                            (sh) => DropdownMenuItem<String?>(
+                              value: sh,
+                              child: Text(ClassService.shiftLabel(sh), overflow: TextOverflow.ellipsis),
+                            ),
+                          ),
+                        ],
+                        onChanged: (val) {
+                          setDlgState(() => selectedShift = val);
+                        },
+                      ),
+                      const SizedBox(height: 14),
                       Row(
                         children: [
                           Expanded(
@@ -1170,6 +1222,30 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 14),
+                      DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        initialValue: selectedShift,
+                        decoration: InputDecoration(
+                          labelText: AppLanguage.tr('វេនសិក្សា (Study Shift)', 'Study Shift'),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        ),
+                        items: ClassService.presetShifts
+                            .map((sh) => DropdownMenuItem<String>(
+                                  value: sh,
+                                  child: Text(ClassService.shiftLabel(sh), overflow: TextOverflow.ellipsis),
+                                ))
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setDlgState(() {
+                              selectedShift = val;
+                              totalSessionsCtrl.text = '${ClassService.recommendedTotalSessions(val)}';
+                            });
+                          }
+                        },
                       ),
                     ],
                   ),
@@ -1227,6 +1303,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                       department: deptVal,
                       generation: generationCtrl.text.trim(),
                       yearLevel: selectedYearLevel,
+                      shift: selectedShift ?? '',
                       lecturerId: selectedLecturerId,
                       academicYear: academicYearCtrl.text.trim().isNotEmpty
                           ? academicYearCtrl.text.trim()
@@ -1721,7 +1798,7 @@ class _AdminClassesScreenState extends State<AdminClassesScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${c.subjectName} (${c.subjectCode}) · ${c.department ?? "គ្មានដេប៉ាតឺម៉ង់"}${c.yearLevel != null ? " · ឆ្នាំទី ${c.yearLevel}" : ""}${c.generation != null && c.generation!.isNotEmpty ? " · ${c.generation}" : ""}',
+                      '${c.subjectName} (${c.subjectCode}) · ${c.department ?? "គ្មានដេប៉ាតឺម៉ង់"}${c.yearLevel != null ? " · ឆ្នាំទី ${c.yearLevel}" : ""}${c.generation != null && c.generation!.isNotEmpty ? " · ${c.generation}" : ""}${ClassService.normalizeShift(c.shift) != null ? " · ${ClassService.shiftLabel(c.shift)}" : ""}',
                       style: TextStyle(fontSize: 12, color: subTextCol),
                       overflow: TextOverflow.ellipsis,
                     ),

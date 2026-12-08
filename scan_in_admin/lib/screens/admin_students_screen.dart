@@ -32,6 +32,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
   String? _filterGeneration;
   String? _filterIntakeYear;
   int? _filterYearLevel;
+  String? _filterShift;
   String? _filterDepartment;
   String? _filterStatus;
   final TextEditingController _searchCtrl = TextEditingController();
@@ -92,6 +93,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
       generation: _filterGeneration,
       intakeYear: _filterIntakeYear,
       yearLevel: _filterYearLevel,
+      shift: _filterShift,
       department: _filterDepartment,
       status: _filterStatus,
     );
@@ -137,6 +139,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
     final generationCtrl = TextEditingController(text: genOptions.length > 2 ? genOptions[2] : genOptions.first);
     final intakeYearCtrl = TextEditingController(text: '${DateTime.now().year}');
     int selectedYearLevel = ClassService.suggestYearLevelFromIntake(intakeYearCtrl.text);
+    String selectedShift = 'weekday_morning';
     String selectedStatus = 'active';
     final phoneCtrl = TextEditingController(text: '098 765 432');
     String selectedGender = 'ប្រុស (Male)';
@@ -413,6 +416,25 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    initialValue: selectedShift,
+                    decoration: InputDecoration(
+                      labelText: AppLanguage.tr('វេនសិក្សា (Study Shift)', 'Study Shift'),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    ),
+                    items: ClassService.presetShifts
+                        .map((sh) => DropdownMenuItem<String>(
+                              value: sh,
+                              child: Text(ClassService.shiftLabel(sh), overflow: TextOverflow.ellipsis),
+                            ))
+                        .toList(),
+                    onChanged: (val) {
+                      if (val != null) setDlgState(() => selectedShift = val);
+                    },
+                  ),
                 ],
               ),
             ),
@@ -459,6 +481,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                   generation: generationCtrl.text.trim(),
                   intakeYear: intakeYearCtrl.text.trim(),
                   yearLevel: selectedYearLevel,
+                  shift: selectedShift,
                   status: selectedStatus,
                   phone: phoneCtrl.text.trim(),
                 );
@@ -537,6 +560,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
         : ClassService.suggestYearLevelFromIntake(intakeYearCtrl.text);
     final rawStatus = (stu['status'] ?? 'active').toString().toLowerCase();
     String selectedStatus = ClassService.presetStatuses.contains(rawStatus) ? rawStatus : 'active';
+    String? selectedShift = ClassService.normalizeShift(stu['shift']?.toString());
     final phoneCtrl = TextEditingController(text: stu['phone'] ?? '');
     String selectedGender = (stu['gender'] != null && stu['gender'].toString().contains('ស្រី')) ? 'ស្រី (Female)' : 'ប្រុស (Male)';
     final dobCtrl = TextEditingController(text: stu['date_of_birth'] ?? '');
@@ -806,6 +830,31 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 14),
+                  DropdownButtonFormField<String?>(
+                    isExpanded: true,
+                    initialValue: selectedShift,
+                    decoration: InputDecoration(
+                      labelText: AppLanguage.tr('វេនសិក្សា (Study Shift)', 'Study Shift'),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    ),
+                    items: [
+                      DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text(AppLanguage.tr('មិនទាន់កំណត់វេន', 'Not specified')),
+                      ),
+                      ...ClassService.presetShifts.map(
+                        (sh) => DropdownMenuItem<String?>(
+                          value: sh,
+                          child: Text(ClassService.shiftLabel(sh), overflow: TextOverflow.ellipsis),
+                        ),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      setDlgState(() => selectedShift = val);
+                    },
+                  ),
                 ],
               ),
             ),
@@ -853,6 +902,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                   generation: generationCtrl.text.trim(),
                   intakeYear: intakeYearCtrl.text.trim(),
                   yearLevel: selectedYearLevel,
+                  shift: selectedShift ?? '',
                   status: selectedStatus,
                   phone: phoneCtrl.text.trim(),
                 );
@@ -904,6 +954,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
     final batchGenCtrl = TextEditingController(text: 'ជំនាន់ទី 16 (Gen 16)');
     final batchIntakeCtrl = TextEditingController(text: '2024');
     int batchYearLevel = 2;
+    String batchShift = 'weekday_morning';
     final batchDeptCtrl = TextEditingController(text: ClassService.presetDepartments.first);
     final deptOptions = ClassService.buildDepartmentOptions(
       _students.map((s) => (s['department'] ?? '').toString()),
@@ -984,6 +1035,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
         String gen = ClassService.normalizeGeneration(batchGenCtrl.text);
         String intake = ClassService.toArabicDigits(batchIntakeCtrl.text).trim();
         int yearLevel = batchYearLevel;
+        String shift = batchShift;
         String phone = '';
 
         if (parts.length >= 10) {
@@ -1008,6 +1060,12 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
             }
           }
           phone = parts.length > 10 ? ClassService.toArabicDigits(parts[10]).trim() : '';
+          if (parts.length > 11 && parts[11].isNotEmpty) {
+            final parsedShift = ClassService.normalizeShift(parts[11]);
+            if (parsedShift != null) {
+              shift = parsedShift;
+            }
+          }
         } else {
           gender = parts.length > 2 && parts[2].isNotEmpty ? parts[2] : 'ប្រុស';
           dob = parts.length > 3 ? ClassService.toArabicDigits(parts[3]).trim() : '';
@@ -1052,6 +1110,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
           'generation': gen,
           'intake_year': intake,
           'year_level': yearLevel,
+          'shift': shift,
           'status': 'active',
           'phone': phone,
         });
@@ -1087,6 +1146,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
         'Intake Year',
         'Year Level',
         'Phone',
+        'Shift',
       ];
       sheet.appendRow(headers.map((h) => TextCellValue(h)).toList());
 
@@ -1102,6 +1162,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
         '2023',
         '4',
         '012345001',
+        'weekday_morning',
       ];
       sheet.appendRow(sample.map((v) => TextCellValue(v)).toList());
 
@@ -1318,6 +1379,28 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                   ),
                                 ),
                               ],
+                            ),
+                            const SizedBox(height: 10),
+                            DropdownButtonFormField<String>(
+                              isExpanded: true,
+                              initialValue: batchShift,
+                              decoration: InputDecoration(
+                                labelText: AppLanguage.tr('វេនសិក្សាលំនាំដើម (Default Shift)', 'Default Study Shift'),
+                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              ),
+                              items: ClassService.presetShifts.map(
+                                (sh) => DropdownMenuItem<String>(
+                                  value: sh,
+                                  child: Text(ClassService.shiftLabel(sh), overflow: TextOverflow.ellipsis),
+                                ),
+                              ).toList(),
+                              onChanged: (val) {
+                                if (val != null) {
+                                  setDlgState(() => batchShift = val);
+                                  parseCsv(csvTextCtrl.text, setDlgState);
+                                }
+                              },
                             ),
                           ],
                         ),
@@ -2159,6 +2242,34 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                 ),
                               ),
                               SizedBox(
+                                width: 190,
+                                child: DropdownButtonFormField<String?>(
+                                  isExpanded: true,
+                                  initialValue: _filterShift,
+                                  decoration: InputDecoration(
+                                    labelText: AppLanguage.tr('វេនសិក្សា', 'Shift'),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  ),
+                                  items: [
+                                    DropdownMenuItem<String?>(
+                                      value: null,
+                                      child: Text(AppLanguage.tr('គ្រប់វេន', 'All Shifts')),
+                                    ),
+                                    ...ClassService.presetShifts.map(
+                                      (sh) => DropdownMenuItem<String?>(
+                                        value: sh,
+                                        child: Text(ClassService.shiftLabel(sh), overflow: TextOverflow.ellipsis),
+                                      ),
+                                    ),
+                                  ],
+                                  onChanged: (val) {
+                                    setState(() => _filterShift = val);
+                                    _loadStudents(page: 1);
+                                  },
+                                ),
+                              ),
+                              SizedBox(
                                 width: 195,
                                 child: DropdownButtonFormField<String?>(
                                   isExpanded: true,
@@ -2189,6 +2300,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                               if (_filterGeneration != null ||
                                   _filterIntakeYear != null ||
                                   _filterYearLevel != null ||
+                                  _filterShift != null ||
                                   _filterDepartment != null ||
                                   _filterStatus != null ||
                                   (_searchQuery != null && _searchQuery!.trim().isNotEmpty))
@@ -2203,6 +2315,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                       _filterGeneration = null;
                                       _filterIntakeYear = null;
                                       _filterYearLevel = null;
+                                      _filterShift = null;
                                       _filterDepartment = null;
                                       _filterStatus = null;
                                     });
@@ -2416,6 +2529,15 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                                                       if (intakeYear.isNotEmpty) 'ចាប់ពី $intakeYear',
                                                     ].join(' · '),
                                                     style: TextStyle(fontSize: 11, color: subTextCol),
+                                                  ),
+                                                if (ClassService.normalizeShift(stu['shift']?.toString()) != null)
+                                                  Text(
+                                                    ClassService.shiftLabel(stu['shift']?.toString()),
+                                                    style: const TextStyle(
+                                                      fontSize: 10.5,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: Color(0xFF0284C7),
+                                                    ),
                                                   ),
                                               ],
                                             ),

@@ -51,6 +51,12 @@ class StudentController extends Controller
         if ($request->filled('year_level')) {
             $studentsQuery->where('year_level', (int)$request->year_level);
         }
+        if ($request->filled('shift')) {
+            $shiftVal = ClassModel::normalizeShift((string)$request->shift);
+            if ($shiftVal !== null) {
+                $studentsQuery->where('shift', $shiftVal);
+            }
+        }
         if ($request->filled('status')) {
             $st = strtolower(trim($request->status));
             if ($st === 'active') {
@@ -151,6 +157,7 @@ class StudentController extends Controller
             'generation' => 'nullable|string|max:255',
             'intake_year' => 'nullable|string|max:20',
             'year_level' => 'nullable|integer|min:1|max:5',
+            'shift' => 'nullable|string|max:50',
             'status' => 'nullable|in:active,graduated,inactive',
             'phone' => 'nullable|string|max:50',
         ]);
@@ -169,6 +176,7 @@ class StudentController extends Controller
             'generation' => $request->filled('generation') ? ClassModel::normalizeGeneration($request->generation) : null,
             'intake_year' => $request->filled('intake_year') ? trim($request->intake_year) : null,
             'year_level' => $request->filled('year_level') ? (int)$request->year_level : null,
+            'shift' => $request->filled('shift') ? ClassModel::normalizeShift($request->shift) : null,
             'status' => $request->filled('status') ? strtolower(trim($request->status)) : 'active',
             'phone' => $request->phone,
         ]);
@@ -263,6 +271,8 @@ class StudentController extends Controller
             $statusVal = in_array($statusRaw, ['active', 'graduated', 'inactive'], true) ? $statusRaw : 'active';
             $rawPhone = (string) ($row['phone'] ?? $row['tel'] ?? '');
             $phone = trim((string) ClassModel::toArabicDigits($rawPhone));
+            $rawShift = (string) ($row['shift'] ?? $row['study_shift'] ?? $row['session'] ?? '');
+            $shift = ClassModel::normalizeShift($rawShift);
             $password = !empty($row['password']) ? $row['password'] : 'password123';
 
             if (empty($studentCode) || empty($name)) {
@@ -311,6 +321,7 @@ class StudentController extends Controller
                     'generation' => $generation ?: null,
                     'intake_year' => $intakeYear ?: null,
                     'year_level' => $yearLevel,
+                    'shift' => $shift,
                     'status' => $statusVal,
                     'phone' => $phone ?: null,
                 ]);
@@ -361,6 +372,7 @@ class StudentController extends Controller
             'generation' => 'nullable|string|max:255',
             'intake_year' => 'nullable|string|max:20',
             'year_level' => 'nullable|integer|min:1|max:5',
+            'shift' => 'nullable|string|max:50',
             'status' => 'nullable|in:active,graduated,inactive',
             'phone' => 'nullable|string|max:50',
         ]);
@@ -397,6 +409,9 @@ class StudentController extends Controller
         }
         if ($request->has('year_level')) {
             $student->year_level = $request->filled('year_level') ? (int)$request->year_level : null;
+        }
+        if ($request->has('shift')) {
+            $student->shift = $request->filled('shift') ? ClassModel::normalizeShift($request->shift) : null;
         }
         if ($request->filled('status')) {
             $student->status = strtolower(trim($request->status));
@@ -616,6 +631,10 @@ class StudentController extends Controller
             } elseif (preg_match('/(\d+)/', $fromYearStr, $matches)) {
                 $updates['from_year_level'] = (int) $matches[1];
             }
+        }
+
+        if ($request->has('shift') && $request->shift !== null) {
+            $updates['shift'] = ClassModel::normalizeShift((string) $request->shift);
         }
 
         if (!empty($updates)) {

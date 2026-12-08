@@ -11,6 +11,7 @@ class UserModel {
   final String? generation;
   final String? intakeYear;
   final int? yearLevel;
+  final String? shift;
   final String status;
   final String? phone;
   final String? avatarUrl;
@@ -29,6 +30,7 @@ class UserModel {
     this.generation,
     this.intakeYear,
     this.yearLevel,
+    this.shift,
     this.status = 'active',
     this.phone,
     this.avatarUrl,
@@ -53,6 +55,7 @@ class UserModel {
       yearLevel: json['year_level'] is int
           ? json['year_level'] as int
           : int.tryParse(json['year_level']?.toString() ?? ''),
+      shift: json['shift']?.toString(),
       status: json['status'] as String? ?? 'active',
       phone: json['phone'] as String?,
       avatarUrl: json['avatar_url'] as String?,
@@ -76,6 +79,7 @@ class UserModel {
       'generation': generation,
       'intake_year': intakeYear,
       'year_level': yearLevel,
+      'shift': shift,
       'status': status,
       'phone': phone,
       'avatar_url': avatarUrl,

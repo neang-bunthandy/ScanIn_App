@@ -48,7 +48,7 @@ class AutoAbsentService
                 $studentQuery->where('year_level', (int)$class->year_level);
             }
 
-            $students = $studentQuery->get(['id', 'generation', 'status']);
+            $students = $studentQuery->get(['id', 'generation', 'status', 'shift']);
 
             $existingUserIds = Attendance::where('class_id', $class->id)
                 ->whereDate('date', $classDateStr)
@@ -64,6 +64,12 @@ class AutoAbsentService
 
                 if (!empty($class->generation)) {
                     if (!ClassModel::matchesGeneration($student->generation, $class->generation)) {
+                        continue;
+                    }
+                }
+
+                if (!empty($class->shift)) {
+                    if (!ClassModel::matchesShift($student->shift, $class->shift)) {
                         continue;
                     }
                 }

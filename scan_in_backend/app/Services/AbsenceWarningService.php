@@ -25,17 +25,23 @@ class AbsenceWarningService
             return 0;
         }
 
-        // Find all class sessions for the same subject
         $classQuery = ClassModel::query();
         if (!empty($class->subject_code)) {
             $classQuery->where('subject_code', $class->subject_code);
         } else {
             $classQuery->where('subject_name', $class->subject_name);
         }
+        $normalizedShift = ClassModel::normalizeShift($class->shift);
+        if ($normalizedShift !== null) {
+            $classQuery->where('shift', $normalizedShift);
+        }
         $subjectClassIds = $classQuery->pluck('id')->toArray();
         if (empty($subjectClassIds)) {
             $subjectClassIds = [$class->id];
         }
+
+        $threshold = ($normalizedShift === 'weekend') ? 3 : self::THRESHOLD;
+        $sessionHours = $class->getDurationHours();
 
         $lecturer = $class->user_id ? User::find($class->user_id) : null;
         $warnedCount = 0;
@@ -54,7 +60,7 @@ class AbsenceWarningService
                 ->where('status', 'absent')
                 ->count();
 
-            if ($absentCount < self::THRESHOLD) {
+            if ($absentCount < $threshold) {
                 continue;
             }
 
@@ -71,8 +77,9 @@ class AbsenceWarningService
                 'warned_at' => now(),
             ]);
 
+            $absentHours = round($absentCount * $sessionHours, 1);
             $title = '⚠️ ព្រមានអវត្តមាន (' . $class->subject_name . ')';
-            $body = 'អ្នកបានអវត្តមានចំនួន ' . $absentCount . ' ដងក្នុងមុខវិជ្ជា ' . $class->subject_name . '។ សូមប្រញាប់ទាក់ទងគ្រូបង្រៀន ឬការិយាល័យសិក្សា ដើម្បីកុំឱ្យបាត់បង់សិទ្ធិប្រឡង!';
+            $body = 'អ្នកបានអវត្តមានចំនួន ' . $absentCount . ' ដង (' . $absentHours . ' ម៉ោង) ក្នុងមុខវិជ្ជា ' . $class->subject_name . '។ សូមប្រញាប់ទាក់ទងគ្រូបង្រៀន ឬការិយាល័យសិក្សា ដើម្បីកុំឱ្យបាត់បង់សិទ្ធិប្រឡង!';
 
             $sentPush = 0;
             if (!empty($student->fcm_token)) {

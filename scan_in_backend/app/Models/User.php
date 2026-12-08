@@ -28,6 +28,7 @@ class User extends Authenticatable
         'generation',
         'intake_year',
         'year_level',
+        'shift',
         'status',
         'phone',
         'avatar_url',
@@ -82,6 +83,9 @@ class User extends Authenticatable
                 if (preg_match('/(\d+)/', $yearStr, $matches)) {
                     $user->year_level = (int) $matches[1];
                 }
+            }
+            if ($user->shift !== null) {
+                $user->shift = ClassModel::normalizeShift((string) $user->shift);
             }
         });
     }

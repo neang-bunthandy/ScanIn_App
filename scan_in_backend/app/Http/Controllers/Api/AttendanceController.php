@@ -133,6 +133,13 @@ class AttendanceController extends Controller
             ], 403);
         }
 
+        if (!empty($class->shift) && !\App\Models\ClassModel::matchesShift($user->shift, $class->shift)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'ថ្នាក់រៀននេះសម្រាប់តែនិស្សិតវេន "' . \App\Models\ClassModel::shiftLabel($class->shift) . '" ប៉ុណ្ណោះ!',
+            ], 403);
+        }
+
         $incomingDeviceId = trim((string)($request->input('device_id') ?? ''));
         if ($incomingDeviceId !== '') {
             if (empty($user->device_id)) {

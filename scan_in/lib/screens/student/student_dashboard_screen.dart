@@ -77,6 +77,10 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     if (student.generation != null && student.generation!.isNotEmpty) {
       headerParts.add(student.generation!);
     }
+    final shiftText = ClassModel.shiftLabel(student.shift);
+    if (shiftText.isNotEmpty) {
+      headerParts.add(shiftText);
+    }
     final String studentSubtitleText = headerParts.isNotEmpty
         ? headerParts.join(' · ')
         : AppDateTime.formatHeaderDate(DateTime.now());
