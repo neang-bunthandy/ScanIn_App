@@ -169,7 +169,7 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
   @override
   Widget build(BuildContext context) {
     return AdminScaffold(
-      title: AppLanguage.tr('សេចក្ដីជូនដំណឹង (Push Notifications)', 'Announcements & Push'),
+      title: AppLanguage.tr('សេចក្ដីជូនដំណឹង', 'Announcements & Push'),
       currentRoute: AppRoutes.announcements,
       body: LayoutBuilder(
         builder: (context, constraints) {
