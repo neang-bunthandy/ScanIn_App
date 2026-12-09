@@ -201,6 +201,44 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
     );
   }
 
+  List<Map<String, dynamic>> _getFilteredClasses() {
+    final List<Map<String, dynamic>> result = [];
+    for (final c in _classes) {
+      if (_selectedDepartment != null && _selectedDepartment!.isNotEmpty) {
+        final classDept = (c['department'] ?? '').toString().trim();
+        if (classDept != _selectedDepartment!.trim()) {
+          continue;
+        }
+      }
+      if (_targetRole != 'lecturer' && _selectedYearLevel != null) {
+        final classYear = c['year_level'] is int
+            ? c['year_level'] as int
+            : int.tryParse('${c['year_level']}');
+        if (classYear != _selectedYearLevel) {
+          continue;
+        }
+      }
+      result.add(c);
+    }
+    return result;
+  }
+
+  void _syncSelectedClassWithFilters() {
+    if (_selectedClassId == null) return;
+    final filtered = _getFilteredClasses();
+    bool found = false;
+    for (final c in filtered) {
+      final id = c['id'] is int ? c['id'] as int : int.tryParse('${c['id']}');
+      if (id == _selectedClassId) {
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      _selectedClassId = null;
+    }
+  }
+
   Widget _buildComposeCard() {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -295,12 +333,66 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
                     if (_targetRole == 'lecturer') {
                       _selectedYearLevel = null;
                     }
+                    _syncSelectedClassWithFilters();
                   });
                 }
               },
             ),
             const SizedBox(height: 14),
+            DropdownButtonFormField<String?>(
+              initialValue: _selectedDepartment,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: AppLanguage.tr('ដេប៉ាតឺម៉ង់ (ស្រេចចិត្ត)', 'Department (Optional)'),
+                filled: true,
+                fillColor: AppColors.inputBg,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(AppLanguage.tr('គ្រប់ដេប៉ាតឺម៉ង់ទាំងអស់', 'All Departments')),
+                ),
+                ..._departments.map((d) => DropdownMenuItem<String?>(value: d, child: Text(d))),
+              ],
+              onChanged: (v) {
+                setState(() {
+                  _selectedDepartment = v;
+                  _syncSelectedClassWithFilters();
+                });
+              },
+            ),
+            if (_targetRole != 'lecturer') ...[
+              const SizedBox(height: 14),
+              DropdownButtonFormField<int?>(
+                key: ValueKey('ann_yl_$_selectedYearLevel'),
+                initialValue: _selectedYearLevel,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: AppLanguage.tr('ឆ្នាំសិក្សា (ស្រេចចិត្ត)', 'Year Level (Optional)'),
+                  filled: true,
+                  fillColor: AppColors.inputBg,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                items: [
+                  DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text(AppLanguage.tr('គ្រប់ឆ្នាំសិក្សាទាំងអស់', 'All Years')),
+                  ),
+                  for (int y = 1; y <= 5; y++)
+                    DropdownMenuItem<int?>(value: y, child: Text(ClassService.yearLevelLabel(y))),
+                ],
+                onChanged: (v) {
+                  setState(() {
+                    _selectedYearLevel = v;
+                    _syncSelectedClassWithFilters();
+                  });
+                },
+              ),
+            ],
+            const SizedBox(height: 14),
             DropdownButtonFormField<int?>(
+              key: ValueKey('ann_cls_${_selectedDepartment}_${_selectedYearLevel}_$_selectedClassId'),
               initialValue: _selectedClassId,
               isExpanded: true,
               decoration: InputDecoration(
@@ -314,17 +406,20 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
                   value: null,
                   child: Text(AppLanguage.tr('មិនរើសថ្នាក់ជាក់លាក់ (ផ្ញើទូទៅ)', 'No specific class (General)')),
                 ),
-                ..._classes.map((c) {
+                ..._getFilteredClasses().map((c) {
                   final id = c['id'] is int ? c['id'] as int : int.tryParse('${c['id']}');
                   final name = (c['subject_name'] ?? '').toString();
                   final dept = (c['department'] ?? '').toString();
                   final year = c['year_level'];
                   final gen = (c['generation'] ?? '').toString();
-                  final meta = <String>[
-                    if (dept.isNotEmpty) dept,
-                    if (year != null) '${AppLanguage.tr('ឆ្នាំទី', 'Y')}$year',
-                    if (gen.isNotEmpty) '${AppLanguage.tr('ជំនាន់', 'Gen')} $gen',
-                  ].join(' • ');
+                  final shiftRaw = c['shift']?.toString();
+                  final shiftNorm = ClassService.normalizeShift(shiftRaw);
+                  final List<String> metaParts = [];
+                  if (dept.isNotEmpty) metaParts.add(dept);
+                  if (year != null) metaParts.add('ឆ្នាំទី$year');
+                  if (gen.isNotEmpty) metaParts.add(gen);
+                  if (shiftNorm != null) metaParts.add(ClassService.shiftLabel(shiftNorm));
+                  final meta = metaParts.join(' • ');
                   return DropdownMenuItem<int?>(
                     value: id,
                     child: Text(
@@ -336,41 +431,6 @@ class _AdminAnnouncementsScreenState extends State<AdminAnnouncementsScreen> {
               ],
               onChanged: (v) => setState(() => _selectedClassId = v),
             ),
-            if (_selectedClassId == null) ...[
-              const SizedBox(height: 14),
-              DropdownButtonFormField<String?>(
-                initialValue: _selectedDepartment,
-                decoration: InputDecoration(
-                  labelText: AppLanguage.tr('ដេប៉ាតឺម៉ង់ (ស្រេចចិត្ត)', 'Department (Optional)'),
-                  filled: true,
-                  fillColor: AppColors.inputBg,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                items: [
-                  DropdownMenuItem<String?>(value: null, child: Text(AppLanguage.tr('គ្រប់ដេប៉ាតឺម៉ង់ទាំងអស់', 'All Departments'))),
-                  ..._departments.map((d) => DropdownMenuItem<String?>(value: d, child: Text(d))),
-                ],
-                onChanged: (v) => setState(() => _selectedDepartment = v),
-              ),
-              if (_targetRole != 'lecturer') ...[
-                const SizedBox(height: 14),
-                DropdownButtonFormField<int?>(
-                  initialValue: _selectedYearLevel,
-                  decoration: InputDecoration(
-                    labelText: AppLanguage.tr('ឆ្នាំសិក្សា (ស្រេចចិត្ត)', 'Year Level (Optional)'),
-                    filled: true,
-                    fillColor: AppColors.inputBg,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  items: [
-                    DropdownMenuItem<int?>(value: null, child: Text(AppLanguage.tr('គ្រប់ឆ្នាំសិក្សាទាំងអស់', 'All Years'))),
-                    for (int y = 1; y <= 5; y++)
-                      DropdownMenuItem<int?>(value: y, child: Text(ClassService.yearLevelLabel(y))),
-                  ],
-                  onChanged: (v) => setState(() => _selectedYearLevel = v),
-                ),
-              ],
-            ],
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
