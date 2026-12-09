@@ -621,6 +621,10 @@
     - **ប្រព័ន្ធវេនសិក្សា ៤ ប្រភេទ + Threshold (`20662dd`, `72b253d`)៖** Migration `shift`, Shift Isolation ក្នុង Class/QR/Auto-Absent/Import Excel, និងកំណត់ Absence Warning (`សៅរ៍–អាទិត្យ = 5 ដង`, `ចន្ទ–សុក្រ = 10 ដង`)។
     - **សម្អាត UI ភាសាខ្មែរ (`af91f94`, `0d9c28c`)៖** លុបវង់ក្រចកអង់គ្លេសមិនចាំបាច់ 225 កន្លែងលើ 19 Files ទាំង Web & Mobile (រក្សាតែពាក្យបច្ចេកទេស និងតម្លៃ DB)។
     - **FFCF Audit បិទវគ្គ (០៨ ធ្នូ 2026)៖** `php artisan test` (**62 passed, 401 assertions**), `flutter analyze --no-pub` ទាំង `scan_in_admin` & `scan_in` (**No issues found!**), Local MySQL ស្អាតគ្មាន Data Test (`admin: 1, sub_admin: 1, lecturer: 1, student: 42, test_emails: []`), អាប់ដេត `DATABASE_SCHEMA.txt` & `NOTEBOOK.md` រួចរាល់ — រង់ចាំ Deploy សរុបឡើង Cloud (`git push` + `firebase deploy` + `flutter build apk`)។
+14. **ជំហានទី ១៣ — Announcement Cascading Filter & FFCF Audit (០៩ ធ្នូ ២០២៦) ✅ រួចរាល់ ១០០%៖**
+    - **Web Admin (`AdminAnnouncementsScreen`) (`78cd19a`)៖** រៀបចំលំដាប់ Dropdown ថ្មីជា Cascading Filter (`ដេប៉ាតឺម៉ង់ ➔ ឆ្នាំសិក្សា ➔ ថ្នាក់រៀនជាក់លាក់` ព្រមទាំងបង្ហាញវេនសិក្សា និង Reset ស្វ័យប្រវត្តិពេលប្ដូរ Filter) និង Build `build/web` រួចរាល់។
+    - **Telegram Bot Sandbox (សម្រាប់គម្រោងអនុ/វិទ្យាល័យ)៖** បានបង្កើតសាកល្បងដំណើរការ Bot `@parenteduBot` ជោគជ័យ និងបានលុប `telegram_bot_sandbox/` + សម្អាត `.gitignore` ចេញវិញស្អាត ១០០%។
+    - **FFCF Audit បិទវគ្គ (០៩ ធ្នូ ២០២៦)៖** `php artisan test` (**62 passed, 401 assertions**), `flutter analyze --no-pub` ទាំង `scan_in_admin` & `scan_in` (**No issues found!**), Local MySQL ស្អាតគ្មាន Data Test (`admin: 1, sub_admin: 1, lecturer: 1, student: 42, test_emails: []`)។
 
 
 
