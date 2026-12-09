@@ -7,3 +7,6 @@
 .DS_Store
 Thumbs.db
 .git_corrupt/
+
+# Isolated Telegram Bot Sandbox (do not deploy to ScanIn repo)
+telegram_bot_sandbox/
